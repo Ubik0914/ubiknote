@@ -1191,6 +1191,55 @@ select,
   }
 }
 
+/* ── The landing page below the fold ──────────────────────────────────────
+   Sections that rise into place as they scroll in, and the product shot that
+   lies back and then sits up.
+
+   Both are scroll-driven (`animation-timeline: view()`), so they need no
+   script and cost nothing once they have played: the animation is tied to
+   where the element is in the viewport, not to a clock. Where the browser
+   has no scroll timelines the rule never applies and the page is simply
+   static — every element's resting state is its unanimated one, so nothing
+   is left invisible waiting for an observer that never fires. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wsd-lp-reveal {
+      animation: wsdLpReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    /* The shot starts tilted away like a page on a desk and is upright by the
+       time a third of it is in view: the one deliberate movement below the
+       hero, so it is allowed to be large. */
+    .wsd-lp-shot {
+      transform-origin: 50% 0%;
+      animation: wsdLpShot linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@keyframes wsdLpReveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wsdLpShot {
+  from {
+    opacity: 0.35;
+    transform: perspective(1800px) rotateX(18deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ── One switch for the whole system ──────────────────────────────────────
    Somebody who has asked their machine for less movement has asked once, and
    this is where that answer is applied. Collapsing the four durations to a

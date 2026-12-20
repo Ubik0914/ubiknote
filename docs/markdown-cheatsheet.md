@@ -156,8 +156,6 @@ console.log("hello");
 | `drawio` | draw.io の図 |
 | `sandbox` | HTML を動かした結果 |
 | `embed` | YouTube・X などの埋め込み |
-| `dataview` | ノートの一覧（[Dataview](/docs/dataview)） |
-| `base` | ノートの表・ボード（[一覧表示](/docs/database-views)） |
 
 > [!info]- draw.io の図
 > draw.io の「Extras ▸ Edit Diagram」で表示される XML を貼ります。四角・楕円・ひし形・矢印・ラベルに対応しています。

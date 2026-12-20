@@ -7,14 +7,6 @@ description: ノートの中のチェックボックスをタスクとして一�
 
 ノートの `- [ ]` と `- [x]` の行がタスクです。閲覧モードでもチェックボックスを押せます。
 
-## タスクの一覧表示
-
-[Dataview](/docs/dataview) に `TASK` を記述すると複数のノートのタスクが 1 か所に並びます。
-
-```dataview
-TASK FROM "Projects" WHERE !completed
-```
-
 ## AI からの操作
 
 AI は MCP の `list_tasks` でタスクを一覧にし `complete_task` でチェックを付けられます（[AI 連携](/docs/mcp)）。

@@ -3,6 +3,21 @@ import type { CSSProperties } from "react";
 
 import { SITE_NAME, SOURCE_URL } from "@/lib/seo/site";
 
+const FOOTER_TEXT = {
+  en: {
+    about: `${SITE_NAME} — Markdown notes in your own GitHub repository.`,
+    docs: "Docs",
+    terms: "Terms",
+    contact: "Contact",
+  },
+  ja: {
+    about: `${SITE_NAME} は自分の GitHub リポジトリに Markdown のノートを置くエディタです。`,
+    docs: "ドキュメント",
+    terms: "利用規約",
+    contact: "お問い合わせ",
+  },
+} as const;
+
 /**
  * The footer the public pages on the black ground share.
  *
@@ -20,23 +35,24 @@ import { SITE_NAME, SOURCE_URL } from "@/lib/seo/site";
  * see the note in app/welcome/page.tsx about what translating the last
  * element on a page does to the scrollbar.
  */
-export function SiteFooter({ delay }: { delay?: string }) {
+export function SiteFooter({ delay, lang = "en" }: { delay?: string; lang?: "en" | "ja" }) {
+  const text = FOOTER_TEXT[lang];
   return (
     <footer className="w-full border-t border-white/10 py-9 text-xs text-ink-dim sm:py-10">
       <div
         className="wsd-lp-in flex flex-col items-center gap-4 text-center"
         style={delay ? ({ "--wsd-lp-delay": delay } as CSSProperties) : undefined}
       >
-        <p>{SITE_NAME} — Markdown notes in your own GitHub repository.</p>
+        <p>{text.about}</p>
         <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <Link href="/docs" className="transition-colors hover:text-zinc-300">
-            Docs
+            {text.docs}
           </Link>
           <Link href="/docs/terms" className="transition-colors hover:text-zinc-300">
-            Terms
+            {text.terms}
           </Link>
           <Link href="/contact" className="transition-colors hover:text-zinc-300">
-            Contact
+            {text.contact}
           </Link>
           <a
             href={SOURCE_URL}

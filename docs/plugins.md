@@ -133,7 +133,7 @@ description: ワークスペースに配置したスクリプトでコードブ�
 | --- | --- |
 | `name` | 設定とコマンドの一覧に出る名前。省くとフォルダ名 |
 | `version`・`description` | 設定の一覧に出る。省ける |
-| `codeBlocks` | 描画するコードブロックの名前。小文字の英字で始まり小文字の英数字と `-` だけ。`mermaid`・`drawio`・`dataview`・`embed`・`bookmark`・`sandbox` など UbikNote が描画する名前は利用できない |
+| `codeBlocks` | 描画するコードブロックの名前。小文字の英字で始まり小文字の英数字と `-` だけ。`mermaid`・`drawio`・`embed`・`bookmark`・`sandbox` など UbikNote が描画する名前は利用できない |
 | `commands` | コマンドの `id`（英数字・`-`・`_`）と一覧に出る `title` |
 
 `codeBlocks` と `commands` は合わせて 1 つ以上必要でそれぞれ 20 個までです。書き方に誤りがあると設定の一覧に理由が表示されスイッチはオンにできません。
