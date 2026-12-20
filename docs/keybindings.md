@@ -27,7 +27,6 @@ description: どの画面でも利用できるキーとその割り当ての変�
 | 検索パレットを開く | `⌘K` / `⌘G` | `search` |
 | ワークスペース内検索 | `⌘⇧F` | `search-in-vault` |
 | 新しい Inbox ノート | `⌘N` | `new-note` |
-| [今日のノート](/docs/daily-note) | `⌘⇧J` | `daily-note` |
 | サイドバーの開閉 | `⌘⇧D` | `toggle-sidebar` |
 | ワークスペースの切り替え | `⌘⇧M` | `switch-profile` |
 | 設定を開く | `⌘,` / `⌘⇧,` | `open-settings` |
@@ -42,7 +41,7 @@ description: どの画面でも利用できるキーとその割り当ての変�
 {
   "search": ["Mod+K", "Mod+G"],
   "new-note": ["Mod+Alt+N"],
-  "daily-note": []
+  "shortcut-help": []
 }
 ```
 

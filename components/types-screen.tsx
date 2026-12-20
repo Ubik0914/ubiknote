@@ -150,7 +150,7 @@ export function TypesScreen({
             <div className="mt-6 rounded-2xl border border-line-subtle p-5 text-sm text-ink-soft">
               <p>{t("types.empty")}</p>
               <pre className="mt-3 rounded-lg bg-fill-soft p-3 font-mono text-xs text-ink">{"---\ntype: 本\nauthor: …\n---"}</pre>
-              <Link href="/docs/database-views#種類ごとの一覧" className="mt-3 inline-block text-[var(--wsd-accent)] hover:underline">
+              <Link href="/docs/note-types" className="mt-3 inline-block text-[var(--wsd-accent)] hover:underline">
                 {t("types.docs")}
               </Link>
             </div>

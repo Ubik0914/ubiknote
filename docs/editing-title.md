@@ -41,7 +41,7 @@ description: ノートの名前・アイコン・プロパティの付け方と�
 | `title` | ファイル名の代わりに表示される名前 |
 | `tags` | タグ |
 | `aliases` | 別名。リンクと検索で利用される |
-| `type` | ノートの種類（[一覧表示](/docs/database-views#種類ごとの一覧)） |
+| `type` | ノートの種類（[種類ごとの一覧](/docs/note-types)） |
 | `status` | 状態 |
 | `icon`・`color` | アイコンと色 |
 

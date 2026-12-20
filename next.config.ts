@@ -161,10 +161,12 @@ const nextConfig: NextConfig = {
       // The 2026-12-19 docs redesign folded these pages into others.
       { source: "/docs/local-workspace", destination: "/docs/getting-started#ローカルでの導入", permanent: true },
       { source: "/docs/comments", destination: "/docs/collaboration#コメント", permanent: true },
-      { source: "/docs/note-types", destination: "/docs/database-views#種類ごとの一覧", permanent: true },
+      { source: "/docs/database-views", destination: "/docs/note-types", permanent: true },
+      { source: "/docs/dataview", destination: "/docs", permanent: true },
+      { source: "/docs/daily-note", destination: "/docs", permanent: true },
       { source: "/docs/capture-media", destination: "/docs/capture-url#画像音声動画pdf", permanent: true },
       { source: "/docs/export", destination: "/docs/publish#出力", permanent: true },
-      { source: "/docs/beta", destination: "/docs/settings#ベータ機能", permanent: true },
+      { source: "/docs/beta", destination: "/docs/settings", permanent: true },
     ];
   },
 

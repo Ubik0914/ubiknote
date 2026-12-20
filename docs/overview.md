@@ -19,7 +19,7 @@ description: UbikNote でできることと始め方です。
 | ノートの編集 | [エディター](/docs/editing-basics) |
 | 複数人での編集 | [共同編集](/docs/collaboration) |
 | ノートの検索・整理 | [検索](/docs/search-palette)・[ファイル管理](/docs/files-tree) |
-| 表やボードでの一覧表示 | [一覧表示](/docs/database-views) |
+| 種類ごとのノートの一覧 | [種類ごとの一覧](/docs/note-types) |
 | Web 記事の取り込み | [取り込み](/docs/capture-url) |
 | ノートの Web 公開 | [出力と公開](/docs/publish) |
 | AI からのノート操作 | [AI 連携](/docs/mcp) |

@@ -83,21 +83,6 @@ description: 設定で変更できる項目とその保存先です。
 
 書き込める GitHub のワークスペースでだけ表示されます。
 
-## ベータ機能
-
-試験中の機能です。見た目や動きが変更されることがあります。
-
-| 機能 | できること |
-| --- | --- |
-| [今日のノート](/docs/daily-note) | 日付ごとに 1 枚のノートを開く |
-| [Dataview](/docs/dataview) | クエリでノートを表や一覧にまとめる |
-| [データベースビュー](/docs/database-views) | ノートを表やボードに並べて書き換える |
-
-オンにする手順は次のとおりです。
-
-1. 設定の左下のビルド番号を 7 回押します
-2. 表示された「Beta」で「ベータ機能」をオンにします
-
 ## 記法の無効化
 
 利用しない記法を停止できます。停止した記法は記述した文字のまま表示されます。設定画面にはない項目なので `.workspace-md/settings.json` に直接書きます。
@@ -109,7 +94,7 @@ description: 設定で変更できる項目とその保存先です。
 > [!info]- 停止できる記法の名前
 > | モード | 名前 |
 > | --- | --- |
-> | 閲覧モード | `gfm`・`math`・`breaks`・`table-lists`・`callouts`・`note-embeds`・`block-refs`・`mark`・`mermaid`・`drawio`・`dataview`・`link-cards`・`sandbox`・`highlight` |
+> | 閲覧モード | `gfm`・`math`・`breaks`・`table-lists`・`callouts`・`note-embeds`・`block-refs`・`mark`・`mermaid`・`drawio`・`link-cards`・`sandbox`・`highlight` |
 > | 編集モード | `tables`・`word-motion`・`footnotes`・`fences`・`fence-autoclose`・`headings`・`blank-lines`・`live-preview`・`link-paste`・`html-paste` |
 
 ## 保存場所
