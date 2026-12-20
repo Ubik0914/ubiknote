@@ -9,6 +9,12 @@ If the branch's previous pull request has already been merged, restart the
 branch from the latest `main` before opening the new pull request (a merged PR
 is finished and must not be reused).
 
+Keep the remote down to `main` and the branches of open pull requests. After a
+pull request is merged or closed, delete its head branch, and delete any other
+branch whose pull request has already been merged or closed. If the
+environment refuses the deletion, list the leftover branches in the reply so
+the owner can delete them.
+
 # Writing Japanese text (docs, UI strings, commit and PR bodies)
 
 Every Japanese text in this repository — `docs/*.md`, the Japanese strings in
