@@ -63,7 +63,8 @@
 
 | ドキュメント | 内容 |
 | --- | --- |
-| [README.md](./README.md) | メインの説明書（機能、セキュリティモデル、設定） |
+| [README.md](./README.md) | メインの説明書（概要・始め方） |
+| [developer/](./developer/) | 開発者向けの説明書（セットアップ・構成・テスト） |
 | [docs/overview.md](./docs/overview.md) | 概要（日本語） |
 | [docs/architecture.md](./docs/architecture.md) | アーキテクチャ設計 |
 | [docs/security.md](./docs/security.md) | セキュリティ詳細 |
@@ -178,7 +179,7 @@ npm run build      # 本番ビルド
 4. ログドレインを設定（監査ログ保持用）
 5. デプロイ実行
 
-詳細は [README.md#Deploy to Vercel](./README.md#deploy-to-vercel) を参照してください。
+詳細は [developer/setup.md](./developer/setup.md#deploy-to-vercel) を参照してください。
 
 ## 🎓 関連リンク
 
