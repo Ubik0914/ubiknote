@@ -1,0 +1,9 @@
+{
+  "name": "Catppuccin",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "A soothing pastel palette adapted from the Catppuccin color scheme. Ships a light (Latte) and dark (Mocha) variant.",
+  "variants": ["Latte (light)", "Mocha (dark)"]
+}

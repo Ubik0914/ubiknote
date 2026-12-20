@@ -1,0 +1,9 @@
+{
+  "name": "Tokyo Night",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "A clean, dark theme that celebrates the lights of downtown Tokyo at night, adapted from the Tokyo Night color scheme (enkia/tokyo-night-vscode-theme, folke/tokyonight.nvim). Ships a light (Day) and dark (Night) variant.",
+  "variants": ["Day (light)", "Night (dark)"]
+}

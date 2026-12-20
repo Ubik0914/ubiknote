@@ -1,0 +1,138 @@
+/*
+ * Andromeda for UbikNote
+ * -----------------------------------------------------------------------------
+ * The Andromeda color scheme (EliverLara/andromeda), known for its teal and purple signature. No official light variant is published, so a coherent light complement is included.
+ * -----------------------------------------------------------------------------
+ */
+
+/* Light (light) — light variant (no .dark on <html>) */
+html.theme-andromeda {
+  --background: #f7f7f9;
+  --foreground: #23262e;
+
+  --wsd-link: #00897b;
+  --wsd-border: color-mix(in srgb, #23262e 12%, #f7f7f9);
+  --wsd-muted: color-mix(in srgb, #23262e 60%, #f7f7f9);
+  --wsd-code-bg: color-mix(in srgb, #23262e 6%, #f7f7f9);
+  --wsd-pre-bg: color-mix(in srgb, #23262e 10%, #f7f7f9);
+  --wsd-heading: #8e24aa;
+  --wsd-accent: #8e24aa;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: color-mix(in srgb, #f7f7f9 96%, white);
+  --color-zinc-50: color-mix(in srgb, #23262e 3%, #f7f7f9);
+  --color-zinc-100: color-mix(in srgb, #23262e 8%, #f7f7f9);
+  --color-zinc-200: color-mix(in srgb, #23262e 16%, #f7f7f9);
+  --color-zinc-300: color-mix(in srgb, #23262e 28%, #f7f7f9);
+  --color-zinc-400: color-mix(in srgb, #23262e 45%, #f7f7f9);
+  --color-zinc-500: color-mix(in srgb, #23262e 62%, #f7f7f9);
+  --color-zinc-600: color-mix(in srgb, #23262e 76%, #f7f7f9);
+  --color-zinc-700: color-mix(in srgb, #23262e 88%, #f7f7f9);
+  --color-zinc-800: color-mix(in srgb, #23262e 95%, #f7f7f9);
+  --color-zinc-900: #23262e;
+  --color-zinc-950: color-mix(in srgb, #23262e 80%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #00897b 12%, #f7f7f9);
+  --color-blue-100: color-mix(in srgb, #00897b 24%, #f7f7f9);
+  --color-blue-300: color-mix(in srgb, #00897b 55%, white);
+  --color-blue-400: color-mix(in srgb, #00897b 80%, white);
+  --color-blue-500: #00897b;
+  --color-blue-600: color-mix(in srgb, #00897b 88%, black);
+  --color-blue-700: color-mix(in srgb, #00897b 74%, black);
+  --color-blue-900: color-mix(in srgb, #00897b 45%, black);
+  --color-blue-950: color-mix(in srgb, #00897b 32%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #d81b60 12%, #f7f7f9);
+  --color-red-200: color-mix(in srgb, #d81b60 35%, white);
+  --color-red-300: color-mix(in srgb, #d81b60 55%, white);
+  --color-red-400: color-mix(in srgb, #d81b60 80%, white);
+  --color-red-500: #d81b60;
+  --color-red-600: color-mix(in srgb, #d81b60 88%, black);
+  --color-red-700: color-mix(in srgb, #d81b60 74%, black);
+  --color-red-900: color-mix(in srgb, #d81b60 45%, black);
+  --color-red-950: color-mix(in srgb, #d81b60 32%, black);
+}
+
+/* Dark (dark) — dark variant (.dark + html.theme-andromeda together on <html>) */
+html.theme-andromeda.dark {
+  --background: #23262e;
+  --foreground: #d5ced9;
+
+  --wsd-link: #00e8c6;
+  --wsd-border: color-mix(in srgb, #d5ced9 20%, #23262e);
+  --wsd-muted: color-mix(in srgb, #d5ced9 55%, #23262e);
+  --wsd-code-bg: color-mix(in srgb, #d5ced9 10%, #23262e);
+  --wsd-pre-bg: color-mix(in srgb, #23262e 92%, black);
+  --wsd-heading: #c74ded;
+  --wsd-accent: #c74ded;
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: color-mix(in srgb, #d5ced9 92%, white);
+  --color-zinc-50: #d5ced9;
+  --color-zinc-100: color-mix(in srgb, #d5ced9 90%, #23262e);
+  --color-zinc-200: color-mix(in srgb, #d5ced9 78%, #23262e);
+  --color-zinc-300: color-mix(in srgb, #d5ced9 64%, #23262e);
+  --color-zinc-400: color-mix(in srgb, #d5ced9 50%, #23262e);
+  --color-zinc-500: color-mix(in srgb, #d5ced9 38%, #23262e);
+  --color-zinc-600: color-mix(in srgb, #d5ced9 26%, #23262e);
+  --color-zinc-700: color-mix(in srgb, #d5ced9 16%, #23262e);
+  --color-zinc-800: color-mix(in srgb, #d5ced9 8%, #23262e);
+  --color-zinc-900: #23262e;
+  --color-zinc-950: color-mix(in srgb, #23262e 85%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #00e8c6 20%, white);
+  --color-blue-100: color-mix(in srgb, #00e8c6 35%, white);
+  --color-blue-300: color-mix(in srgb, #00e8c6 65%, white);
+  --color-blue-400: #00e8c6;
+  --color-blue-500: color-mix(in srgb, #00e8c6 85%, black);
+  --color-blue-600: color-mix(in srgb, #00e8c6 70%, black);
+  --color-blue-700: color-mix(in srgb, #00e8c6 55%, black);
+  --color-blue-900: color-mix(in srgb, #00e8c6 30%, black);
+  --color-blue-950: color-mix(in srgb, #00e8c6 20%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #f0266f 18%, white);
+  --color-red-200: color-mix(in srgb, #f0266f 40%, white);
+  --color-red-300: color-mix(in srgb, #f0266f 60%, white);
+  --color-red-400: #f0266f;
+  --color-red-500: color-mix(in srgb, #f0266f 85%, black);
+  --color-red-600: color-mix(in srgb, #f0266f 70%, black);
+  --color-red-700: color-mix(in srgb, #f0266f 55%, black);
+  --color-red-900: color-mix(in srgb, #f0266f 30%, black);
+  --color-red-950: color-mix(in srgb, #f0266f 20%, black);
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). */
+html.theme-andromeda {
+  --color-amber-50: color-mix(in srgb, #b8860b 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #b8860b 55%, white);
+  --color-amber-400: color-mix(in srgb, #b8860b 80%, white);
+  --color-amber-500: #b8860b;
+  --color-amber-700: color-mix(in srgb, #b8860b 70%, black);
+  --color-amber-950: color-mix(in srgb, #b8860b 40%, black);
+  --color-emerald-50: color-mix(in srgb, #4c8c1c 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #4c8c1c 80%, white);
+  --color-emerald-500: #4c8c1c;
+  --color-emerald-600: color-mix(in srgb, #4c8c1c 88%, black);
+  --color-emerald-700: color-mix(in srgb, #4c8c1c 70%, black);
+  --color-emerald-950: color-mix(in srgb, #4c8c1c 40%, black);
+}
+html.theme-andromeda.dark {
+  --color-amber-50: color-mix(in srgb, #f9c859 22%, white);
+  --color-amber-300: color-mix(in srgb, #f9c859 72%, white);
+  --color-amber-400: color-mix(in srgb, #f9c859 86%, white);
+  --color-amber-500: #f9c859;
+  --color-amber-700: color-mix(in srgb, #f9c859 70%, black);
+  --color-amber-950: color-mix(in srgb, #f9c859 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #96e072 22%, white);
+  --color-emerald-400: color-mix(in srgb, #96e072 86%, white);
+  --color-emerald-500: #96e072;
+  --color-emerald-600: color-mix(in srgb, #96e072 90%, black);
+  --color-emerald-700: color-mix(in srgb, #96e072 70%, black);
+  --color-emerald-950: color-mix(in srgb, #96e072 26%, var(--background));
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Charcoal",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "A classic charcoal-grey dark theme with warm orange keywords, plus a quiet grey-white light variant.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

@@ -1,0 +1,154 @@
+/*
+ * Tokyo Night for UbikNote
+ * -----------------------------------------------------------------------------
+ * A clean, dark theme that celebrates the lights of downtown Tokyo at night,
+ * adapted from the Tokyo Night color scheme (enkia/tokyo-night-vscode-theme,
+ * folke/tokyonight.nvim).
+ *
+ * Two variants are provided:
+ *   - Day   (light) -> active on `html.theme-tokyonight`
+ *   - Night (dark)  -> active on `html.theme-tokyonight.dark`
+ *
+ * Palette reference (Night):
+ *   bg #1a1b26  bg-dark #16161e  bg-highlight #292e42  fg #c0caf5
+ *   comment #565f89  blue #7aa2f7  cyan #7dcfff  green #9ece6a
+ *   magenta #bb9af7  orange #ff9e64  red #f7768e  yellow #e0af68
+ * Palette reference (Day):
+ *   bg #e1e2e7  bg-dark #d5d6db  bg-highlight #c4c8da  fg #3760bf
+ *   comment #848cb5  blue #2e7de9  cyan #007197  green #587539
+ *   magenta #9854f1  orange #b15c00  red #f52a65  yellow #8c6c3e
+ * -----------------------------------------------------------------------------
+ */
+
+/* Day — light variant (no .dark on <html>) */
+html.theme-tokyonight {
+  --background: #e1e2e7;
+  --foreground: #3760bf;
+
+  --wsd-link: #2e7de9; /* blue   */
+  --wsd-border: #c4c8da;
+  --wsd-muted: #848cb5; /* comment */
+  --wsd-code-bg: #d5d6db;
+  --wsd-pre-bg: #cbccd1;
+  --wsd-heading: #9854f1; /* magenta */
+  --wsd-accent: #b15c00; /* orange  */
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: #ecedf1;
+  --color-zinc-50: #e1e2e7;
+  --color-zinc-100: #d5d6db;
+  --color-zinc-200: #c4c8da;
+  --color-zinc-300: #a8aecb;
+  --color-zinc-400: #848cb5;
+  --color-zinc-500: #6172b9;
+  --color-zinc-600: #4d62b1;
+  --color-zinc-700: #3760bf;
+  --color-zinc-800: #2e548a;
+  --color-zinc-900: #1f3a6a;
+  --color-zinc-950: #14264a;
+
+  /* Accent — blue family */
+  --color-blue-50: #e2ebfa;
+  --color-blue-100: #c7d7f4;
+  --color-blue-300: #7da3e8;
+  --color-blue-400: #5489dc;
+  --color-blue-500: #2e7de9;
+  --color-blue-600: #2769c7;
+  --color-blue-700: #2057a4;
+  --color-blue-900: #143a73;
+  --color-blue-950: #0c2854;
+
+  /* Destructive / error — red family */
+  --color-red-50: #fce1e8;
+  --color-red-200: #f9b4c2;
+  --color-red-300: #f786a0;
+  --color-red-400: #f5547e;
+  --color-red-500: #f52a65;
+  --color-red-600: #d8245a;
+  --color-red-700: #b21e4b;
+  --color-red-900: #6b122d;
+  --color-red-950: #480a1e;
+}
+
+/* Night — dark variant (.dark + html.theme-tokyonight together on <html>) */
+html.theme-tokyonight.dark {
+  --background: #1a1b26;
+  --foreground: #c0caf5;
+
+  --wsd-link: #7aa2f7; /* blue    */
+  --wsd-border: #292e42;
+  --wsd-muted: #565f89; /* comment */
+  --wsd-code-bg: #292e42;
+  --wsd-pre-bg: #16161e;
+  --wsd-heading: #bb9af7; /* magenta */
+  --wsd-accent: #ff9e64; /* orange  */
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: #c0caf5;
+  --color-zinc-50: #d5d8ed;
+  --color-zinc-100: #c0caf5;
+  --color-zinc-200: #a9b1d6;
+  --color-zinc-300: #9aa5ce;
+  --color-zinc-400: #737aa2;
+  --color-zinc-500: #565f89;
+  --color-zinc-600: #414868;
+  --color-zinc-700: #343a55;
+  --color-zinc-800: #292e42;
+  --color-zinc-900: #1a1b26;
+  --color-zinc-950: #16161e;
+
+  /* Accent — blue / cyan family */
+  --color-blue-50: #e6edfd;
+  --color-blue-100: #c8d6fa;
+  --color-blue-300: #9bb6f7;
+  --color-blue-400: #7dcfff; /* cyan */
+  --color-blue-500: #7aa2f7; /* blue */
+  --color-blue-600: #6a8fdf;
+  --color-blue-700: #5478c4;
+  --color-blue-900: #324980;
+  --color-blue-950: #243460;
+
+  /* Destructive / error — red family */
+  --color-red-50: #fbe3e8;
+  --color-red-200: #f5b7c1;
+  --color-red-300: #ef929e;
+  --color-red-400: #f7768e;
+  --color-red-500: #db4b6a;
+  --color-red-600: #c23a59;
+  --color-red-700: #9b2e48;
+  --color-red-900: #5a1a2a;
+  --color-red-950: #3d101c;
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). Ramps are derived from a single hue per
+   family; only the shades the app actually uses are defined. */
+html.theme-tokyonight {
+  --color-amber-50: color-mix(in srgb, #c98a2e 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #c98a2e 55%, white);
+  --color-amber-400: color-mix(in srgb, #c98a2e 80%, white);
+  --color-amber-500: #c98a2e;
+  --color-amber-700: color-mix(in srgb, #c98a2e 70%, black);
+  --color-amber-950: color-mix(in srgb, #c98a2e 40%, black);
+  --color-emerald-50: color-mix(in srgb, #587539 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #587539 80%, white);
+  --color-emerald-500: #587539;
+  --color-emerald-600: color-mix(in srgb, #587539 88%, black);
+  --color-emerald-700: color-mix(in srgb, #587539 70%, black);
+  --color-emerald-950: color-mix(in srgb, #587539 40%, black);
+}
+html.theme-tokyonight.dark {
+  --color-amber-50: color-mix(in srgb, #e0af68 22%, white);
+  --color-amber-300: color-mix(in srgb, #e0af68 72%, white);
+  --color-amber-400: color-mix(in srgb, #e0af68 86%, white);
+  --color-amber-500: #e0af68;
+  --color-amber-700: color-mix(in srgb, #e0af68 70%, black);
+  --color-amber-950: color-mix(in srgb, #e0af68 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #9ece6a 22%, white);
+  --color-emerald-400: color-mix(in srgb, #9ece6a 86%, white);
+  --color-emerald-500: #9ece6a;
+  --color-emerald-600: color-mix(in srgb, #9ece6a 90%, black);
+  --color-emerald-700: color-mix(in srgb, #9ece6a 70%, black);
+  --color-emerald-950: color-mix(in srgb, #9ece6a 26%, var(--background));
+}

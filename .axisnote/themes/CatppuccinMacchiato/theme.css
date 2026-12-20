@@ -1,0 +1,138 @@
+/*
+ * Catppuccin Macchiato for UbikNote
+ * -----------------------------------------------------------------------------
+ * Catppuccin's official 'Macchiato' flavor, adapted from catppuccin/catppuccin. Pairs with the Latte light flavor.
+ * -----------------------------------------------------------------------------
+ */
+
+/* Latte (light) — light variant (no .dark on <html>) */
+html.theme-catppuccinmacchiato {
+  --background: #eff1f5;
+  --foreground: #4c4f69;
+
+  --wsd-link: #1e66f5;
+  --wsd-border: color-mix(in srgb, #4c4f69 12%, #eff1f5);
+  --wsd-muted: color-mix(in srgb, #4c4f69 60%, #eff1f5);
+  --wsd-code-bg: color-mix(in srgb, #4c4f69 6%, #eff1f5);
+  --wsd-pre-bg: color-mix(in srgb, #4c4f69 10%, #eff1f5);
+  --wsd-heading: #8839ef;
+  --wsd-accent: #ea76cb;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: color-mix(in srgb, #eff1f5 96%, white);
+  --color-zinc-50: color-mix(in srgb, #4c4f69 3%, #eff1f5);
+  --color-zinc-100: color-mix(in srgb, #4c4f69 8%, #eff1f5);
+  --color-zinc-200: color-mix(in srgb, #4c4f69 16%, #eff1f5);
+  --color-zinc-300: color-mix(in srgb, #4c4f69 28%, #eff1f5);
+  --color-zinc-400: color-mix(in srgb, #4c4f69 45%, #eff1f5);
+  --color-zinc-500: color-mix(in srgb, #4c4f69 62%, #eff1f5);
+  --color-zinc-600: color-mix(in srgb, #4c4f69 76%, #eff1f5);
+  --color-zinc-700: color-mix(in srgb, #4c4f69 88%, #eff1f5);
+  --color-zinc-800: color-mix(in srgb, #4c4f69 95%, #eff1f5);
+  --color-zinc-900: #4c4f69;
+  --color-zinc-950: color-mix(in srgb, #4c4f69 80%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #1e66f5 12%, #eff1f5);
+  --color-blue-100: color-mix(in srgb, #1e66f5 24%, #eff1f5);
+  --color-blue-300: color-mix(in srgb, #1e66f5 55%, white);
+  --color-blue-400: color-mix(in srgb, #1e66f5 80%, white);
+  --color-blue-500: #1e66f5;
+  --color-blue-600: color-mix(in srgb, #1e66f5 88%, black);
+  --color-blue-700: color-mix(in srgb, #1e66f5 74%, black);
+  --color-blue-900: color-mix(in srgb, #1e66f5 45%, black);
+  --color-blue-950: color-mix(in srgb, #1e66f5 32%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #d20f39 12%, #eff1f5);
+  --color-red-200: color-mix(in srgb, #d20f39 35%, white);
+  --color-red-300: color-mix(in srgb, #d20f39 55%, white);
+  --color-red-400: color-mix(in srgb, #d20f39 80%, white);
+  --color-red-500: #d20f39;
+  --color-red-600: color-mix(in srgb, #d20f39 88%, black);
+  --color-red-700: color-mix(in srgb, #d20f39 74%, black);
+  --color-red-900: color-mix(in srgb, #d20f39 45%, black);
+  --color-red-950: color-mix(in srgb, #d20f39 32%, black);
+}
+
+/* Macchiato (dark) — dark variant (.dark + html.theme-catppuccinmacchiato together on <html>) */
+html.theme-catppuccinmacchiato.dark {
+  --background: #24273a;
+  --foreground: #cad3f5;
+
+  --wsd-link: #8aadf4;
+  --wsd-border: color-mix(in srgb, #cad3f5 20%, #24273a);
+  --wsd-muted: color-mix(in srgb, #cad3f5 55%, #24273a);
+  --wsd-code-bg: color-mix(in srgb, #cad3f5 10%, #24273a);
+  --wsd-pre-bg: color-mix(in srgb, #24273a 92%, black);
+  --wsd-heading: #c6a0f6;
+  --wsd-accent: #f5bde6;
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: color-mix(in srgb, #cad3f5 92%, white);
+  --color-zinc-50: #cad3f5;
+  --color-zinc-100: color-mix(in srgb, #cad3f5 90%, #24273a);
+  --color-zinc-200: color-mix(in srgb, #cad3f5 78%, #24273a);
+  --color-zinc-300: color-mix(in srgb, #cad3f5 64%, #24273a);
+  --color-zinc-400: color-mix(in srgb, #cad3f5 50%, #24273a);
+  --color-zinc-500: color-mix(in srgb, #cad3f5 38%, #24273a);
+  --color-zinc-600: color-mix(in srgb, #cad3f5 26%, #24273a);
+  --color-zinc-700: color-mix(in srgb, #cad3f5 16%, #24273a);
+  --color-zinc-800: color-mix(in srgb, #cad3f5 8%, #24273a);
+  --color-zinc-900: #24273a;
+  --color-zinc-950: color-mix(in srgb, #24273a 85%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #8aadf4 20%, white);
+  --color-blue-100: color-mix(in srgb, #8aadf4 35%, white);
+  --color-blue-300: color-mix(in srgb, #8aadf4 65%, white);
+  --color-blue-400: #8aadf4;
+  --color-blue-500: color-mix(in srgb, #8aadf4 85%, black);
+  --color-blue-600: color-mix(in srgb, #8aadf4 70%, black);
+  --color-blue-700: color-mix(in srgb, #8aadf4 55%, black);
+  --color-blue-900: color-mix(in srgb, #8aadf4 30%, black);
+  --color-blue-950: color-mix(in srgb, #8aadf4 20%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #ed8796 18%, white);
+  --color-red-200: color-mix(in srgb, #ed8796 40%, white);
+  --color-red-300: color-mix(in srgb, #ed8796 60%, white);
+  --color-red-400: #ed8796;
+  --color-red-500: color-mix(in srgb, #ed8796 85%, black);
+  --color-red-600: color-mix(in srgb, #ed8796 70%, black);
+  --color-red-700: color-mix(in srgb, #ed8796 55%, black);
+  --color-red-900: color-mix(in srgb, #ed8796 30%, black);
+  --color-red-950: color-mix(in srgb, #ed8796 20%, black);
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). */
+html.theme-catppuccinmacchiato {
+  --color-amber-50: color-mix(in srgb, #df8e1d 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #df8e1d 55%, white);
+  --color-amber-400: color-mix(in srgb, #df8e1d 80%, white);
+  --color-amber-500: #df8e1d;
+  --color-amber-700: color-mix(in srgb, #df8e1d 70%, black);
+  --color-amber-950: color-mix(in srgb, #df8e1d 40%, black);
+  --color-emerald-50: color-mix(in srgb, #40a02b 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #40a02b 80%, white);
+  --color-emerald-500: #40a02b;
+  --color-emerald-600: color-mix(in srgb, #40a02b 88%, black);
+  --color-emerald-700: color-mix(in srgb, #40a02b 70%, black);
+  --color-emerald-950: color-mix(in srgb, #40a02b 40%, black);
+}
+html.theme-catppuccinmacchiato.dark {
+  --color-amber-50: color-mix(in srgb, #eed49f 22%, white);
+  --color-amber-300: color-mix(in srgb, #eed49f 72%, white);
+  --color-amber-400: color-mix(in srgb, #eed49f 86%, white);
+  --color-amber-500: #eed49f;
+  --color-amber-700: color-mix(in srgb, #eed49f 70%, black);
+  --color-amber-950: color-mix(in srgb, #eed49f 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #a6da95 22%, white);
+  --color-emerald-400: color-mix(in srgb, #a6da95 86%, white);
+  --color-emerald-500: #a6da95;
+  --color-emerald-600: color-mix(in srgb, #a6da95 90%, black);
+  --color-emerald-700: color-mix(in srgb, #a6da95 70%, black);
+  --color-emerald-950: color-mix(in srgb, #a6da95 26%, var(--background));
+}

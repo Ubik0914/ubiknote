@@ -1,0 +1,138 @@
+/*
+ * Rosé Pine Moon for UbikNote
+ * -----------------------------------------------------------------------------
+ * Rosé Pine's official 'Moon' variant, adapted from rose-pine/rose-pine-theme. Pairs with Rosé Pine's Dawn light variant.
+ * -----------------------------------------------------------------------------
+ */
+
+/* Dawn (light) — light variant (no .dark on <html>) */
+html.theme-rosepinemoon {
+  --background: #faf4ed;
+  --foreground: #575279;
+
+  --wsd-link: #286983;
+  --wsd-border: color-mix(in srgb, #575279 12%, #faf4ed);
+  --wsd-muted: color-mix(in srgb, #575279 60%, #faf4ed);
+  --wsd-code-bg: color-mix(in srgb, #575279 6%, #faf4ed);
+  --wsd-pre-bg: color-mix(in srgb, #575279 10%, #faf4ed);
+  --wsd-heading: #907aa9;
+  --wsd-accent: #d7827e;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: color-mix(in srgb, #faf4ed 96%, white);
+  --color-zinc-50: color-mix(in srgb, #575279 3%, #faf4ed);
+  --color-zinc-100: color-mix(in srgb, #575279 8%, #faf4ed);
+  --color-zinc-200: color-mix(in srgb, #575279 16%, #faf4ed);
+  --color-zinc-300: color-mix(in srgb, #575279 28%, #faf4ed);
+  --color-zinc-400: color-mix(in srgb, #575279 45%, #faf4ed);
+  --color-zinc-500: color-mix(in srgb, #575279 62%, #faf4ed);
+  --color-zinc-600: color-mix(in srgb, #575279 76%, #faf4ed);
+  --color-zinc-700: color-mix(in srgb, #575279 88%, #faf4ed);
+  --color-zinc-800: color-mix(in srgb, #575279 95%, #faf4ed);
+  --color-zinc-900: #575279;
+  --color-zinc-950: color-mix(in srgb, #575279 80%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #286983 12%, #faf4ed);
+  --color-blue-100: color-mix(in srgb, #286983 24%, #faf4ed);
+  --color-blue-300: color-mix(in srgb, #286983 55%, white);
+  --color-blue-400: color-mix(in srgb, #286983 80%, white);
+  --color-blue-500: #286983;
+  --color-blue-600: color-mix(in srgb, #286983 88%, black);
+  --color-blue-700: color-mix(in srgb, #286983 74%, black);
+  --color-blue-900: color-mix(in srgb, #286983 45%, black);
+  --color-blue-950: color-mix(in srgb, #286983 32%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #b4637a 12%, #faf4ed);
+  --color-red-200: color-mix(in srgb, #b4637a 35%, white);
+  --color-red-300: color-mix(in srgb, #b4637a 55%, white);
+  --color-red-400: color-mix(in srgb, #b4637a 80%, white);
+  --color-red-500: #b4637a;
+  --color-red-600: color-mix(in srgb, #b4637a 88%, black);
+  --color-red-700: color-mix(in srgb, #b4637a 74%, black);
+  --color-red-900: color-mix(in srgb, #b4637a 45%, black);
+  --color-red-950: color-mix(in srgb, #b4637a 32%, black);
+}
+
+/* Moon (dark) — dark variant (.dark + html.theme-rosepinemoon together on <html>) */
+html.theme-rosepinemoon.dark {
+  --background: #232136;
+  --foreground: #e0def4;
+
+  --wsd-link: #3e8fb0;
+  --wsd-border: color-mix(in srgb, #e0def4 20%, #232136);
+  --wsd-muted: color-mix(in srgb, #e0def4 55%, #232136);
+  --wsd-code-bg: color-mix(in srgb, #e0def4 10%, #232136);
+  --wsd-pre-bg: color-mix(in srgb, #232136 92%, black);
+  --wsd-heading: #c4a7e7;
+  --wsd-accent: #ea9a97;
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: color-mix(in srgb, #e0def4 92%, white);
+  --color-zinc-50: #e0def4;
+  --color-zinc-100: color-mix(in srgb, #e0def4 90%, #232136);
+  --color-zinc-200: color-mix(in srgb, #e0def4 78%, #232136);
+  --color-zinc-300: color-mix(in srgb, #e0def4 64%, #232136);
+  --color-zinc-400: color-mix(in srgb, #e0def4 50%, #232136);
+  --color-zinc-500: color-mix(in srgb, #e0def4 38%, #232136);
+  --color-zinc-600: color-mix(in srgb, #e0def4 26%, #232136);
+  --color-zinc-700: color-mix(in srgb, #e0def4 16%, #232136);
+  --color-zinc-800: color-mix(in srgb, #e0def4 8%, #232136);
+  --color-zinc-900: #232136;
+  --color-zinc-950: color-mix(in srgb, #232136 85%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #3e8fb0 20%, white);
+  --color-blue-100: color-mix(in srgb, #3e8fb0 35%, white);
+  --color-blue-300: color-mix(in srgb, #3e8fb0 65%, white);
+  --color-blue-400: #3e8fb0;
+  --color-blue-500: color-mix(in srgb, #3e8fb0 85%, black);
+  --color-blue-600: color-mix(in srgb, #3e8fb0 70%, black);
+  --color-blue-700: color-mix(in srgb, #3e8fb0 55%, black);
+  --color-blue-900: color-mix(in srgb, #3e8fb0 30%, black);
+  --color-blue-950: color-mix(in srgb, #3e8fb0 20%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #eb6f92 18%, white);
+  --color-red-200: color-mix(in srgb, #eb6f92 40%, white);
+  --color-red-300: color-mix(in srgb, #eb6f92 60%, white);
+  --color-red-400: #eb6f92;
+  --color-red-500: color-mix(in srgb, #eb6f92 85%, black);
+  --color-red-600: color-mix(in srgb, #eb6f92 70%, black);
+  --color-red-700: color-mix(in srgb, #eb6f92 55%, black);
+  --color-red-900: color-mix(in srgb, #eb6f92 30%, black);
+  --color-red-950: color-mix(in srgb, #eb6f92 20%, black);
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). */
+html.theme-rosepinemoon {
+  --color-amber-50: color-mix(in srgb, #ea9d34 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #ea9d34 55%, white);
+  --color-amber-400: color-mix(in srgb, #ea9d34 80%, white);
+  --color-amber-500: #ea9d34;
+  --color-amber-700: color-mix(in srgb, #ea9d34 70%, black);
+  --color-amber-950: color-mix(in srgb, #ea9d34 40%, black);
+  --color-emerald-50: color-mix(in srgb, #618774 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #618774 80%, white);
+  --color-emerald-500: #618774;
+  --color-emerald-600: color-mix(in srgb, #618774 88%, black);
+  --color-emerald-700: color-mix(in srgb, #618774 70%, black);
+  --color-emerald-950: color-mix(in srgb, #618774 40%, black);
+}
+html.theme-rosepinemoon.dark {
+  --color-amber-50: color-mix(in srgb, #f6c177 22%, white);
+  --color-amber-300: color-mix(in srgb, #f6c177 72%, white);
+  --color-amber-400: color-mix(in srgb, #f6c177 86%, white);
+  --color-amber-500: #f6c177;
+  --color-amber-700: color-mix(in srgb, #f6c177 70%, black);
+  --color-amber-950: color-mix(in srgb, #f6c177 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #9ccfd8 22%, white);
+  --color-emerald-400: color-mix(in srgb, #9ccfd8 86%, white);
+  --color-emerald-500: #9ccfd8;
+  --color-emerald-600: color-mix(in srgb, #9ccfd8 90%, black);
+  --color-emerald-700: color-mix(in srgb, #9ccfd8 70%, black);
+  --color-emerald-950: color-mix(in srgb, #9ccfd8 26%, var(--background));
+}

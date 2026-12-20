@@ -1,0 +1,138 @@
+/*
+ * Gruvbox Material for UbikNote
+ * -----------------------------------------------------------------------------
+ * Gruvbox Material (sainnhe/gruvbox-material), a softer, less saturated take on Gruvbox designed to reduce eye strain. Ships a light and dark variant.
+ * -----------------------------------------------------------------------------
+ */
+
+/* Light (light) — light variant (no .dark on <html>) */
+html.theme-gruvboxmaterial {
+  --background: #f9f5d7;
+  --foreground: #654735;
+
+  --wsd-link: #45707a;
+  --wsd-border: color-mix(in srgb, #654735 12%, #f9f5d7);
+  --wsd-muted: color-mix(in srgb, #654735 60%, #f9f5d7);
+  --wsd-code-bg: color-mix(in srgb, #654735 6%, #f9f5d7);
+  --wsd-pre-bg: color-mix(in srgb, #654735 10%, #f9f5d7);
+  --wsd-heading: #945e80;
+  --wsd-accent: #944927;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: color-mix(in srgb, #f9f5d7 96%, white);
+  --color-zinc-50: color-mix(in srgb, #654735 3%, #f9f5d7);
+  --color-zinc-100: color-mix(in srgb, #654735 8%, #f9f5d7);
+  --color-zinc-200: color-mix(in srgb, #654735 16%, #f9f5d7);
+  --color-zinc-300: color-mix(in srgb, #654735 28%, #f9f5d7);
+  --color-zinc-400: color-mix(in srgb, #654735 45%, #f9f5d7);
+  --color-zinc-500: color-mix(in srgb, #654735 62%, #f9f5d7);
+  --color-zinc-600: color-mix(in srgb, #654735 76%, #f9f5d7);
+  --color-zinc-700: color-mix(in srgb, #654735 88%, #f9f5d7);
+  --color-zinc-800: color-mix(in srgb, #654735 95%, #f9f5d7);
+  --color-zinc-900: #654735;
+  --color-zinc-950: color-mix(in srgb, #654735 80%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #45707a 12%, #f9f5d7);
+  --color-blue-100: color-mix(in srgb, #45707a 24%, #f9f5d7);
+  --color-blue-300: color-mix(in srgb, #45707a 55%, white);
+  --color-blue-400: color-mix(in srgb, #45707a 80%, white);
+  --color-blue-500: #45707a;
+  --color-blue-600: color-mix(in srgb, #45707a 88%, black);
+  --color-blue-700: color-mix(in srgb, #45707a 74%, black);
+  --color-blue-900: color-mix(in srgb, #45707a 45%, black);
+  --color-blue-950: color-mix(in srgb, #45707a 32%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #c14a4a 12%, #f9f5d7);
+  --color-red-200: color-mix(in srgb, #c14a4a 35%, white);
+  --color-red-300: color-mix(in srgb, #c14a4a 55%, white);
+  --color-red-400: color-mix(in srgb, #c14a4a 80%, white);
+  --color-red-500: #c14a4a;
+  --color-red-600: color-mix(in srgb, #c14a4a 88%, black);
+  --color-red-700: color-mix(in srgb, #c14a4a 74%, black);
+  --color-red-900: color-mix(in srgb, #c14a4a 45%, black);
+  --color-red-950: color-mix(in srgb, #c14a4a 32%, black);
+}
+
+/* Dark (dark) — dark variant (.dark + html.theme-gruvboxmaterial together on <html>) */
+html.theme-gruvboxmaterial.dark {
+  --background: #282828;
+  --foreground: #d4be98;
+
+  --wsd-link: #7daea3;
+  --wsd-border: color-mix(in srgb, #d4be98 20%, #282828);
+  --wsd-muted: color-mix(in srgb, #d4be98 55%, #282828);
+  --wsd-code-bg: color-mix(in srgb, #d4be98 10%, #282828);
+  --wsd-pre-bg: color-mix(in srgb, #282828 92%, black);
+  --wsd-heading: #d3869b;
+  --wsd-accent: #e78a4e;
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: color-mix(in srgb, #d4be98 92%, white);
+  --color-zinc-50: #d4be98;
+  --color-zinc-100: color-mix(in srgb, #d4be98 90%, #282828);
+  --color-zinc-200: color-mix(in srgb, #d4be98 78%, #282828);
+  --color-zinc-300: color-mix(in srgb, #d4be98 64%, #282828);
+  --color-zinc-400: color-mix(in srgb, #d4be98 50%, #282828);
+  --color-zinc-500: color-mix(in srgb, #d4be98 38%, #282828);
+  --color-zinc-600: color-mix(in srgb, #d4be98 26%, #282828);
+  --color-zinc-700: color-mix(in srgb, #d4be98 16%, #282828);
+  --color-zinc-800: color-mix(in srgb, #d4be98 8%, #282828);
+  --color-zinc-900: #282828;
+  --color-zinc-950: color-mix(in srgb, #282828 85%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #7daea3 20%, white);
+  --color-blue-100: color-mix(in srgb, #7daea3 35%, white);
+  --color-blue-300: color-mix(in srgb, #7daea3 65%, white);
+  --color-blue-400: #7daea3;
+  --color-blue-500: color-mix(in srgb, #7daea3 85%, black);
+  --color-blue-600: color-mix(in srgb, #7daea3 70%, black);
+  --color-blue-700: color-mix(in srgb, #7daea3 55%, black);
+  --color-blue-900: color-mix(in srgb, #7daea3 30%, black);
+  --color-blue-950: color-mix(in srgb, #7daea3 20%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #ea6962 18%, white);
+  --color-red-200: color-mix(in srgb, #ea6962 40%, white);
+  --color-red-300: color-mix(in srgb, #ea6962 60%, white);
+  --color-red-400: #ea6962;
+  --color-red-500: color-mix(in srgb, #ea6962 85%, black);
+  --color-red-600: color-mix(in srgb, #ea6962 70%, black);
+  --color-red-700: color-mix(in srgb, #ea6962 55%, black);
+  --color-red-900: color-mix(in srgb, #ea6962 30%, black);
+  --color-red-950: color-mix(in srgb, #ea6962 20%, black);
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). */
+html.theme-gruvboxmaterial {
+  --color-amber-50: color-mix(in srgb, #b47109 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #b47109 55%, white);
+  --color-amber-400: color-mix(in srgb, #b47109 80%, white);
+  --color-amber-500: #b47109;
+  --color-amber-700: color-mix(in srgb, #b47109 70%, black);
+  --color-amber-950: color-mix(in srgb, #b47109 40%, black);
+  --color-emerald-50: color-mix(in srgb, #6c782e 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #6c782e 80%, white);
+  --color-emerald-500: #6c782e;
+  --color-emerald-600: color-mix(in srgb, #6c782e 88%, black);
+  --color-emerald-700: color-mix(in srgb, #6c782e 70%, black);
+  --color-emerald-950: color-mix(in srgb, #6c782e 40%, black);
+}
+html.theme-gruvboxmaterial.dark {
+  --color-amber-50: color-mix(in srgb, #d8a657 22%, white);
+  --color-amber-300: color-mix(in srgb, #d8a657 72%, white);
+  --color-amber-400: color-mix(in srgb, #d8a657 86%, white);
+  --color-amber-500: #d8a657;
+  --color-amber-700: color-mix(in srgb, #d8a657 70%, black);
+  --color-amber-950: color-mix(in srgb, #d8a657 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #a9b665 22%, white);
+  --color-emerald-400: color-mix(in srgb, #a9b665 86%, white);
+  --color-emerald-500: #a9b665;
+  --color-emerald-600: color-mix(in srgb, #a9b665 90%, black);
+  --color-emerald-700: color-mix(in srgb, #a9b665 70%, black);
+  --color-emerald-950: color-mix(in srgb, #a9b665 26%, var(--background));
+}

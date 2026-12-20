@@ -1,0 +1,9 @@
+{
+  "name": "Gruvbox",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "A retro-groove, warm palette adapted from the Gruvbox color scheme. Ships a light and a dark variant.",
+  "variants": ["Light", "Dark"]
+}

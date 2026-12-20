@@ -1,0 +1,12 @@
+{
+  "name": "Tokyo Night Storm",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Tokyo Night's official 'Storm' variant — a slightly lighter dark background than the base theme, adapted from folke/tokyonight.nvim. Pairs with Tokyo Night's Day light variant.",
+  "variants": [
+    "Day (light)",
+    "Storm (dark)"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Everforest",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "The Everforest color scheme (sainnhe/everforest), a warm forest-green palette designed for comfortable reading. Ships a light and dark variant.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

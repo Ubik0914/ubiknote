@@ -1,0 +1,12 @@
+{
+  "name": "One Dark",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Atom's iconic One Dark/One Light pair, adapted from the original Atom editor theme (also the basis for the popular 'One Dark Pro' and Atom One themes). Ships a light (One Light) and dark (One Dark) variant.",
+  "variants": [
+    "One Light (light)",
+    "One Dark (dark)"
+  ]
+}

@@ -1,0 +1,154 @@
+/*
+ * Catppuccin for UbikNote
+ * -----------------------------------------------------------------------------
+ * A soothing pastel palette, adapted from the Catppuccin color scheme
+ * (catppuccin/catppuccin). Uses the Latte and Mocha flavors.
+ *
+ * Two variants are provided:
+ *   - Latte (light) -> active on `html.theme-catppuccin`
+ *   - Mocha (dark)  -> active on `html.theme-catppuccin.dark`
+ *
+ * Palette reference (Mocha):
+ *   base #1E1E2E  mantle #181825  crust #11111B
+ *   surface0 #313244  surface1 #45475A  surface2 #585B70
+ *   text #CDD6F4  subtext1 #BAC2DE  overlay2 #9399B2
+ *   blue #89B4FA  mauve #CBA6F7  pink #F5C2E7  red #F38BA8
+ * Palette reference (Latte):
+ *   base #EFF1F5  mantle #E6E9EF  crust #DCE0E8
+ *   surface0 #CCD0DA  text #4C4F69  subtext0 #6C6F85
+ *   blue #1E66F5  mauve #8839EF  pink #EA76CB  red #D20F39
+ * -----------------------------------------------------------------------------
+ */
+
+/* Latte — light variant (no .dark on <html>) */
+html.theme-catppuccin {
+  --background: #eff1f5; /* base */
+  --foreground: #4c4f69; /* text */
+
+  --wsd-link: #1e66f5; /* blue */
+  --wsd-border: #ccd0da; /* surface0 */
+  --wsd-muted: #6c6f85; /* subtext0 */
+  --wsd-code-bg: #e6e9ef; /* mantle */
+  --wsd-pre-bg: #dce0e8; /* crust */
+  --wsd-heading: #8839ef; /* mauve */
+  --wsd-accent: #ea76cb; /* pink */
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: #f6f7f9;
+  --color-zinc-50: #e9ecf1;
+  --color-zinc-100: #e6e9ef; /* mantle */
+  --color-zinc-200: #ccd0da; /* surface0 */
+  --color-zinc-300: #bcc0cc; /* surface1 */
+  --color-zinc-400: #acb0be; /* surface2 */
+  --color-zinc-500: #8c8fa1; /* overlay1 */
+  --color-zinc-600: #6c6f85; /* subtext0 */
+  --color-zinc-700: #5c5f77; /* subtext1 */
+  --color-zinc-800: #4c4f69; /* text */
+  --color-zinc-900: #3a3c52;
+  --color-zinc-950: #292a3b;
+
+  /* Accent — blue */
+  --color-blue-50: #e1eafe;
+  --color-blue-100: #c8d8fd;
+  --color-blue-300: #88a9f9;
+  --color-blue-400: #4f86f7;
+  --color-blue-500: #1e66f5;
+  --color-blue-600: #1b5cdc;
+  --color-blue-700: #174db8;
+  --color-blue-900: #0f3377;
+  --color-blue-950: #0b265a;
+
+  /* Destructive / error — red */
+  --color-red-50: #fadde2;
+  --color-red-200: #f2b0bc;
+  --color-red-300: #e98295;
+  --color-red-400: #de4467;
+  --color-red-500: #d20f39;
+  --color-red-600: #bd0d33;
+  --color-red-700: #9e0b2b;
+  --color-red-900: #64071b;
+  --color-red-950: #480513;
+}
+
+/* Mocha — dark variant (.dark + html.theme-catppuccin together on <html>) */
+html.theme-catppuccin.dark {
+  --background: #1e1e2e; /* base */
+  --foreground: #cdd6f4; /* text */
+
+  --wsd-link: #89b4fa; /* blue */
+  --wsd-border: #45475a; /* surface1 */
+  --wsd-muted: #9399b2; /* overlay2 */
+  --wsd-code-bg: #313244; /* surface0 */
+  --wsd-pre-bg: #181825; /* mantle */
+  --wsd-heading: #cba6f7; /* mauve */
+  --wsd-accent: #f5c2e7; /* pink */
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: #cdd6f4; /* text */
+  --color-zinc-50: #e6e9f4;
+  --color-zinc-100: #cdd6f4; /* text */
+  --color-zinc-200: #bac2de; /* subtext1 */
+  --color-zinc-300: #a6adc8; /* subtext0 */
+  --color-zinc-400: #9399b2; /* overlay2 */
+  --color-zinc-500: #7f849c; /* overlay1 */
+  --color-zinc-600: #585b70; /* surface2 */
+  --color-zinc-700: #45475a; /* surface1 */
+  --color-zinc-800: #313244; /* surface0 */
+  --color-zinc-900: #1e1e2e; /* base */
+  --color-zinc-950: #11111b; /* crust */
+
+  /* Accent — blue */
+  --color-blue-50: #e7eefe;
+  --color-blue-100: #cfddfd;
+  --color-blue-300: #a9c8fb;
+  --color-blue-400: #89b4fa; /* blue */
+  --color-blue-500: #6e9bf0;
+  --color-blue-600: #5b84d8;
+  --color-blue-700: #4a6cb3;
+  --color-blue-900: #2f4470;
+  --color-blue-950: #243454;
+
+  /* Destructive / error — red */
+  --color-red-50: #fde7ec;
+  --color-red-200: #f9bccb;
+  --color-red-300: #f59fb3;
+  --color-red-400: #f38ba8; /* red */
+  --color-red-500: #eb6f91;
+  --color-red-600: #d75a7d;
+  --color-red-700: #b34864;
+  --color-red-900: #6e2c3d;
+  --color-red-950: #52212e;
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). Ramps are derived from a single hue per
+   family; only the shades the app actually uses are defined. */
+html.theme-catppuccin {
+  --color-amber-50: color-mix(in srgb, #df8e1d 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #df8e1d 55%, white);
+  --color-amber-400: color-mix(in srgb, #df8e1d 80%, white);
+  --color-amber-500: #df8e1d;
+  --color-amber-700: color-mix(in srgb, #df8e1d 70%, black);
+  --color-amber-950: color-mix(in srgb, #df8e1d 40%, black);
+  --color-emerald-50: color-mix(in srgb, #40a02b 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #40a02b 80%, white);
+  --color-emerald-500: #40a02b;
+  --color-emerald-600: color-mix(in srgb, #40a02b 88%, black);
+  --color-emerald-700: color-mix(in srgb, #40a02b 70%, black);
+  --color-emerald-950: color-mix(in srgb, #40a02b 40%, black);
+}
+html.theme-catppuccin.dark {
+  --color-amber-50: color-mix(in srgb, #f9e2af 22%, white);
+  --color-amber-300: color-mix(in srgb, #f9e2af 72%, white);
+  --color-amber-400: color-mix(in srgb, #f9e2af 86%, white);
+  --color-amber-500: #f9e2af;
+  --color-amber-700: color-mix(in srgb, #f9e2af 70%, black);
+  --color-amber-950: color-mix(in srgb, #f9e2af 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #a6e3a1 22%, white);
+  --color-emerald-400: color-mix(in srgb, #a6e3a1 86%, white);
+  --color-emerald-500: #a6e3a1;
+  --color-emerald-600: color-mix(in srgb, #a6e3a1 90%, black);
+  --color-emerald-700: color-mix(in srgb, #a6e3a1 70%, black);
+  --color-emerald-950: color-mix(in srgb, #a6e3a1 26%, var(--background));
+}

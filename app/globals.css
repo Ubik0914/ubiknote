@@ -1,0 +1,5632 @@
+@import "tailwindcss";
+/* CSS themes living in .axisnote/themes. Each scopes its variables under a
+   `.theme-<slug>` class that is toggled on <html> to activate it. */
+@import "../.axisnote/themes/Kanagawa/theme.css";
+@import "../.axisnote/themes/Nord/theme.css";
+@import "../.axisnote/themes/Dracula/theme.css";
+@import "../.axisnote/themes/Gruvbox/theme.css";
+@import "../.axisnote/themes/Catppuccin/theme.css";
+@import "../.axisnote/themes/TokyoNight/theme.css";
+@import "../.axisnote/themes/Solarized/theme.css";
+@import "../.axisnote/themes/RosePine/theme.css";
+@import "../.axisnote/themes/OneDark/theme.css";
+@import "../.axisnote/themes/Harbor/theme.css";
+@import "../.axisnote/themes/HarborDusk/theme.css";
+@import "../.axisnote/themes/Monokai/theme.css";
+@import "../.axisnote/themes/Spectrum/theme.css";
+@import "../.axisnote/themes/NightOwl/theme.css";
+@import "../.axisnote/themes/Ayu/theme.css";
+@import "../.axisnote/themes/AyuMirage/theme.css";
+@import "../.axisnote/themes/Everforest/theme.css";
+@import "../.axisnote/themes/Flexoki/theme.css";
+@import "../.axisnote/themes/Charcoal/theme.css";
+@import "../.axisnote/themes/Workbench/theme.css";
+@import "../.axisnote/themes/QuietLight/theme.css";
+@import "../.axisnote/themes/Tomorrow/theme.css";
+@import "../.axisnote/themes/DarkModern/theme.css";
+@import "../.axisnote/themes/Andromeda/theme.css";
+@import "../.axisnote/themes/Palenight/theme.css";
+@import "../.axisnote/themes/Slate/theme.css";
+@import "../.axisnote/themes/Horizon/theme.css";
+@import "../.axisnote/themes/Cobalt2/theme.css";
+@import "../.axisnote/themes/SynthWave84/theme.css";
+@import "../.axisnote/themes/Poimandres/theme.css";
+@import "../.axisnote/themes/Oxocarbon/theme.css";
+@import "../.axisnote/themes/GruvboxMaterial/theme.css";
+@import "../.axisnote/themes/Nightfox/theme.css";
+@import "../.axisnote/themes/TokyoNightStorm/theme.css";
+@import "../.axisnote/themes/TokyoNightMoon/theme.css";
+@import "../.axisnote/themes/RosePineMoon/theme.css";
+@import "../.axisnote/themes/CatppuccinMacchiato/theme.css";
+@import "../.axisnote/themes/CatppuccinFrappe/theme.css";
+@import "../.axisnote/themes/Graphite/theme.css";
+@import "../.axisnote/themes/Terracotta/theme.css";
+@import "../.axisnote/themes/Ember/theme.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Two axes, not one.
+   Layout is decided by width (`md:`), as it always has been: how much room
+   there is is a question about the window. How big a control has to be is a
+   different question, about what is doing the pointing — and a tablet answers
+   the two differently, being as wide as a laptop and operated with a thumb.
+   Before this, everything keyed off width alone, so an iPad got the desktop
+   layout at mouse-sized hit targets.
+   `touch:` is that second axis. Stack it on `md:` (`md:touch:h-11`) to say
+   "desktop layout, finger-sized". A tablet with a trackpad case attached
+   reports a fine pointer and correctly gets the compact sizes back. */
+@custom-variant touch (@media (pointer: coarse));
+
+:root {
+  --background: #ffffff;
+
+/* ── Motion ───────────────────────────────────────────────────────────────
+   The same story as the accent above. Animation was written into the
+   stylesheet one declaration at a time — seventeen distinct durations and a
+   handful of easings across thirty-odd keyframes — which meant the app had no
+   motion, it had thirty animations that happened to be roughly similar
+   speeds. Four durations and three curves are the motion now.
+
+   The durations are a scale, not a palette: pick by how far a thing travels
+   and how much of the screen it is, not by feel. `1` is for something that
+   does not move, only changes colour or depth under the pointer; `4` is for a
+   panel crossing the viewport. Anything that wants a fifth value usually
+   wants one of these four and a different transform.
+
+   These are `--wsd-*`, so they are a public contract: a theme in somebody's
+   own Vault can slow the whole app down, or speed it up, by redefining four
+   variables. Every use carries a fallback so a theme that predates them is
+   not left with `animation-duration: ;`.
+
+   `--wsd-ease-out` is the one almost everything uses: fast at the start,
+   settling at the end, which is what makes something feel like it arrived
+   rather than drifted. `-in` is its mirror for things leaving, and `-io` is
+   for the few that travel in both directions under their own steam. */
+  --wsd-dur-1: 120ms;
+  --wsd-dur-2: 180ms;
+  --wsd-dur-3: 240ms;
+  --wsd-dur-4: 320ms;
+  --wsd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --wsd-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --wsd-ease-io: cubic-bezier(0.4, 0, 0.6, 1);
+
+/* ── The accent ────────────────────────────────────────────────────────────
+   One colour runs through this app: the FAB, a pressed toggle, a link, the
+   caret, a focused field's ring, the slider's thumb. It was written into the
+   components as `blue-500` and its neighbours — about a hundred and twenty
+   times across twenty-five files — which meant the app had no accent, it had
+   a hundred and twenty blues that happened to agree.
+
+   These four variables are the accent now, and Tailwind's blue scale is
+   pointed at them below. Nothing in the components had to change for that:
+   every `bg-blue-600`, `text-blue-500`, `ring-blue-400` in the app already
+   resolves through here, so redefining one variable — in a CSS theme, in a
+   future setting, under a media query — retints all of it at once.
+
+   The names stay `blue-*` because that is what the classes say, and a rename
+   of a hundred and twenty call sites is a separate, purely cosmetic change.
+   What matters is that there is now one place to change. */
+  /* 50, 300 and 950 are here for the same reason as the other four, and were
+     added when the docs were repainted: a selected row in the docs sidebar is
+     `bg-blue-50 text-blue-700` light and `dark:bg-blue-950/40 dark:text-blue-300`
+     dark, and with only four steps wired the light half followed the accent
+     while the dark half stayed blue. Every step a component actually names
+     has to resolve through here, or re-pouring the accent paints some of the
+     surface and leaves the rest behind. 100, 200, 800 and 900 joined for the
+     same reason when the accent went red: a hover, a drop target's ring and
+     the file tree's selected row named them and stayed Tailwind's blue. */
+  /* Grey, the landing page's eclipse: the default theme wears the same
+     white-and-grey on black as /welcome and the docs, with no hue in it.
+     The light steps stop short of white and the dark steps short of the
+     black ground, so a selected row tinted `bg-blue-50` on white or
+     `dark:bg-blue-950/40` on black still shows. 600 is 7.5:1 on white, so a
+     link or label in it reads as well as the red it replaces did. */
+  --wsd-accent-50: #f0f0f0;
+  --wsd-accent-100: #e5e5e5;
+  --wsd-accent-200: #d6d6d6;
+  --wsd-accent-300: #c4c4c4;
+  --wsd-accent-400: #a1a1a1;
+  --wsd-accent-500: #7a7a7a;
+  --wsd-accent-600: #555555;
+  --wsd-accent-700: #404040;
+  --wsd-accent-800: #363636;
+  --wsd-accent-900: #2f2f2f;
+  --wsd-accent-950: #262626;
+  --foreground: #171717;
+
+  /* Global fallback for the workspace header height. WorkspaceShell overrides this on
+     its own subtree; the default keeps top-anchored fixed overlays (the toast
+     stack portals to <body>, outside that subtree) positioned correctly. */
+  --header-h: 60px;
+
+  /* Empty room below the last line of a note, so the end of a note can be
+     scrolled up to where you are actually looking instead of being pinned to
+     the bottom edge of the window. The same idea as an editor's scrolloff.
+
+     One number for both views on purpose: the read pane and the editor are
+     two different scrollers, and if they disagreed, toggling ⌘⇧R would change
+     how far the note scrolls under you.
+
+     `dvh` rather than `vh` because a phone's browser chrome collapses as you
+     scroll — `vh` is frozen at the tallest viewport, which would leave the
+     tail a little short exactly when the bars are showing. */
+  --wsd-note-tail: 33dvh;
+
+  /* What sits above the app's own floating chrome — the sidebar's icon row,
+     the desktop cluster, the phone's hamburger — and, below it, the note's
+     clearance, which is measured from the same edge so the air between the
+     chrome and the first line of text stays what it was designed to be.
+
+     Backgrounds run edge to edge, under the status bar and down to the home
+     indicator — the screen's whole height is the app's. Buttons do not: a
+     control under the clock or on the home indicator is one a thumb cannot
+     reliably press, so everything pressable is laid out from the safe area
+     (--wsd-safe-top / --wsd-safe-bottom), and only its backdrop reaches the
+     edge. The desktop app's title-bar strip (below) counts the same way.
+     In a browser window the toolbar above the page keeps the chrome off the
+     screen's physical edge. */
+  --wsd-top-inset: max(var(--wsd-safe-top), var(--wsd-titlebar-h));
+
+  /* The screen's unsafe edges: the status bar and notch above, the home
+     indicator below. Zero in a browser tab and on a desktop; non-zero in the
+     installed app (viewport-fit=cover, app/layout.tsx). Read wherever a
+     button is placed near an edge, never for a background. */
+  --wsd-safe-top: env(safe-area-inset-top, 0px);
+  --wsd-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* The strip the window's own buttons sit in when the installed desktop app
+     runs without a title bar (app/manifest.ts, `window-controls-overlay`).
+     Zero everywhere else — a browser tab, a phone, a desktop app whose owner
+     switched the title bar back on — so nothing moves unless that strip is
+     there. Everything that starts at the top of the window reads it, through
+     --wsd-top-inset above or directly. */
+  --wsd-titlebar-h: 0px;
+  /* The docs top bar's height: its 3.5rem row, plus that strip. The docs
+     sidebar, outline and search results all hang from it. On :root rather
+     than html.wsd-docs, so it exists on the first frame of a client-side
+     navigation into the docs, before that class has been put on. */
+  --wsd-docs-top: calc(3.5rem + var(--wsd-top-edge));
+  /* The top edge a bar's buttons start below: the title-bar strip or the
+     status bar, whichever there is. */
+  --wsd-top-edge: max(var(--wsd-safe-top), var(--wsd-titlebar-h));
+
+  /* The line a page starts on: where an open note puts its title.
+     Measured from the same top inset as the chrome above it. */
+  --wsd-page-top: calc(var(--wsd-top-inset) + 6.5rem);
+
+  /* How far the editor's text column is inset beyond the note's own side
+     padding. It is one half of --wsd-cm-line-pad-left/right below, which
+     `.cm-line`'s padding (set in markdown-editor.tsx's theme) and every block
+     widget's horizontal margin both read — so a rendered table, fence or rule
+     lines up with the prose around it instead of each carrying its own number.
+     Zero on desktop, where the handle rail to the text's left already provides
+     the gap; phones keep a small one — see the media query below. */
+  --wsd-cm-inset: 0rem;
+
+  /* Editor block-handle gutter width — the rail holding each block's "+" and
+     grip. The rail is an ordinary flex item inside .cm-scroller, which means
+     it cannot hang outside it: the scroller's `overflow: auto` clips anything
+     that tries, which is exactly how a negative margin on it used to make
+     every handle invisible. Being pinned to the scroller's left edge is also
+     why the rail cannot simply stay put while the text is centred: it has to
+     travel with the text.
+
+     So the editor centres the rail and the text *together* — .cm-scroller
+     centres its flex row, and the rail stands in for the read view's left
+     page padding, which is one rail wide for exactly this reason. Both modes
+     end up with the same centred unit inside a scroller that spans the whole
+     pane (see .wsd-note-frame below), which is what puts the scrollbar at the
+     pane's outer edge in both. Keep this width and --wsd-note-pad-left in
+     step. */
+  --wsd-block-gutter: 3rem;
+  /* How far the formatting bar's ground fades out past its own edge.
+     The bar floats over the note's own text, so with nothing behind it the
+     words underneath read straight through the buttons — 24px of blur is not
+     enough to stop that. Its ground is the page's own colour, solid across
+     the buttons, and this is the gradient that joins it to the page: a strip
+     just outside the bar where the note fades away as it slides under,
+     instead of ending abruptly against a panel edge. */
+  --wsd-md-toolbar-fade: 1.25rem;
+
+  /* Themeable tokens for rendered notes. Defaults reproduce the built-in look;
+     a CSS theme (see .axisnote/themes) overrides these. */
+  /* The accent's 600 on white; links are told apart by their underline, not
+     a hue. The dark side lifts it to 300 (see `.dark` below). */
+  --wsd-link: #555555;
+  --wsd-border: #d4d4d8;
+  --wsd-muted: #71717a;
+  --wsd-code-bg: rgba(127, 127, 127, 0.15);
+  --wsd-pre-bg: rgba(127, 127, 127, 0.12);
+  --wsd-heading: inherit;
+  --wsd-accent: #7a7a7a;
+  /* Text-selection highlight. A themeable accent tint, strong enough to read
+     against light and dark backgrounds (and any color theme's accent). */
+  --wsd-selection: color-mix(in srgb, var(--wsd-accent) 40%, transparent);
+
+  /* Font-family choices (Settings → Text): three independent pickers — note
+     body/title (--wsd-note-font), app UI chrome (--wsd-ui-font) and
+     code/frontmatter (--wsd-code-font) — share one catalog,
+     lib/workspace/font-catalog.ts. It defines a `--wsd-stack-<value>` per font
+     and the .wsd-font-* / .wsd-ui-* / .wsd-code-* classes that point the
+     tokens at one; app/layout.tsx writes that into the head, so the stacks
+     the defaults below name (system, mono) come from there too. */
+  /* Zen Old Mincho, loaded by app/layout.tsx, for the Japanese in the docs
+     site's Elegant face (see `html.wsd-docs` below), the one surface whose
+     typography the operator fixes. The catalog offers it to workspaces as
+     well, as zen-old-mincho. */
+  --wsd-stack-mincho: var(--font-zen-old-mincho), "Hiragino Mincho ProN",
+    "Yu Mincho", YuMincho, Georgia, serif;
+
+  /* Note font: read by the read view, the editor, and the inline title. */
+  --wsd-note-font: var(--wsd-stack-system);
+  /* Base size (px) for note body text; headings/etc. below scale off it via
+     em units, so this single token resizes the whole read view/editor. */
+  --wsd-note-font-size: 16px;
+  /* Line height of note body text (Settings → Appearance). A ratio, so it
+     follows the font size rather than fighting it. */
+  --wsd-note-line-height: 1.7;
+  /* Note column max-width, as a vw percentage (see .wsd-note-frame below). 100vw
+     is never narrower than the space next to a pinned sidebar, so this
+     matches the historical uncapped layout until the user turns it down. */
+  --wsd-note-width: 100vw;
+  /* How much air a blank line puts between two blocks.
+
+     The same gap has to be produced two different ways: in the editor a blank
+     line is a real line box (`.cm-blank-line`, whose line-height this is), and
+     in the read view it is the margin between adjacent blocks
+     (`.websidian-prose > * + *`). They were separate numbers, which is exactly
+     how the two modes drift apart — one token so they can only move together.
+     Below a body line (1.7 × 16px ≈ 27px) on purpose: a blank line is a
+     separator, and at a full line's height it reads as a lost line of text. */
+  --wsd-blank-line: 1.5rem;
+  /* Air between the note's title row and its first block. Same reasoning as
+     --wsd-blank-line above: read mode produces it as the title row's bottom
+     margin, the editor as its scroller's top padding, and two numbers is how
+     the modes drift — the first line used to sit 38px higher in the editor
+     than in the read view, so toggling made the note jump. */
+  --wsd-note-title-gap: 2.5rem;
+  /* App UI chrome font: sidebar, menus, buttons — everything outside note
+     content (applied to <body>, see below). */
+  --wsd-ui-font: var(--wsd-stack-system);
+  /* Code blocks / inline code / frontmatter font. Defaults to the app's
+     bundled Geist Mono — identical to the pre-existing hardcoded look. */
+  --wsd-code-font: var(--wsd-stack-mono);
+}
+
+@media (display-mode: window-controls-overlay) {
+  :root {
+    --wsd-titlebar-h: env(titlebar-area-height, 0px);
+  }
+}
+
+/* Something to hold the window by. With the title bar gone the window has
+   no handle of its own, so the empty strip beside its buttons becomes one.
+   Only the strip: every control in the app sits below it (via
+   --wsd-titlebar-h), so a drag region here can never swallow a click meant
+   for a button. Rendered once, in app/layout.tsx. */
+.wsd-titlebar-drag {
+  display: none;
+}
+@media (display-mode: window-controls-overlay) {
+  .wsd-titlebar-drag {
+    display: block;
+    position: fixed;
+    top: env(titlebar-area-y, 0px);
+    left: env(titlebar-area-x, 0px);
+    width: env(titlebar-area-width, 100%);
+    height: env(titlebar-area-height, 0px);
+    z-index: 80;
+    app-region: drag;
+    -webkit-app-region: drag;
+  }
+}
+
+/* The docs site's typography (lib/docs/appearance.ts puts this class on <html>
+   for /docs routes). Only the document text moves to the Elegant face — the
+   catalog's `elegant` (lib/workspace/font-catalog.ts): Didot or Bodoni for
+   Latin, with the bundled Zen Old Mincho for Japanese, so every reader gets
+   the same mincho rather than whatever serif the device has. --wsd-ui-font
+   is deliberately left alone, so the surrounding chrome — top bar,
+   navigation rail, on-page outline, footer — keeps the interface font and
+   the serif reads as the document's own voice rather than the whole app's.
+   Code keeps --wsd-code-font: a mincho monospace does not exist. */
+html.wsd-docs {
+  --wsd-note-font: Didot, "Bodoni MT", Georgia, var(--wsd-stack-mincho);
+
+  /* The docs wear the landing page's identity: its grey, its black, its
+     typeface. One site, one look — somebody arriving from /welcome should not
+     feel they have been handed off to a different product.
+
+     The accent is four variables because every blue in the app already
+     resolves through them (see "The accent" at the top of this file): a link,
+     a selected row in the navigation rail, a heading, the search field's
+     focus ring. Re-pouring them here recolours all of it without touching a
+     component, which is the whole reason they exist. These are the same
+     greys as the app's own accent (see "The accent"), so the docs and the
+     app cannot drift apart in colour. */
+  --wsd-accent-50: #f0f0f0;
+  --wsd-accent-300: #c4c4c4;
+  --wsd-accent-400: #a1a1a1;
+  --wsd-accent-500: #7a7a7a;
+  --wsd-accent-600: #555555;
+  --wsd-accent-700: #404040;
+  --wsd-accent-950: #262626;
+
+  /* The rendered-note tokens are a second family, and they have to be moved
+     too. `--wsd-accent-*` is the *interface's* accent — what `text-blue-600`
+     on a component resolves to — while these are what a theme sets for note
+     content, and a link inside a documentation page is content. Missing them
+     left the chrome red and every link in the prose still blue, which is
+     worse than not having started. */
+  --wsd-link: #555555;
+  --wsd-accent: #7a7a7a;
+}
+
+/* The dark docs' link. `html.wsd-docs` above outranks `.dark`, so the dark
+   lift has to be repeated here or dark docs would draw links in the grey
+   meant for white paper. */
+html.wsd-docs.dark {
+  --wsd-link: #c4c4c4;
+}
+
+/* The light it is lit by, in the one place it cannot cost a reader anything:
+   above the text, fading out before the first line.
+
+   Not the landing page's backdrop. That is the setting for nine words; a
+   documentation page is a screenful of small type and a reader will be on it
+   for minutes, and light running under prose is light you are reading
+   through. A single wash at the top says the same thing and then gets out of
+   the way.
+
+   On the page's own ground rather than as an overlay. A fixed `::before` was
+   the first attempt and it sits *above* the content — the text stayed legible
+   because the gradient is faint, which is exactly the kind of thing that is
+   fine until somebody picks a stronger colour. The layout paints an opaque
+   background of its own, so a gradient on `body` would be covered; it goes on
+   the element doing the painting. */
+.wsd-docs-ground {
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+html.wsd-docs.dark .wsd-docs-ground {
+  background-image: radial-gradient(
+    120% 60% at 50% -10%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 38%,
+    transparent 72%
+  );
+}
+
+/* The docs article column: a page's own title plus its rendered Markdown.
+   `.websidian-prose` already reads --wsd-note-font by itself; this carries the
+   same face onto the title, which sits outside it (see app/docs/[[...slug]]/
+   page.tsx, where the title is lifted out of the Markdown body so it renders
+   exactly once). Everything else on the page keeps --wsd-ui-font. */
+.wsd-docs-article {
+  font-family: var(--wsd-note-font);
+}
+
+/* ------------------------------ Docs motion ------------------------------
+   The docs site moves wherever something changes, so the reader can see
+   what changed:
+   - a page arrives with a short rise;
+   - blocks of the article rise into place as they scroll into view
+     (a scroll-driven animation, so no script runs while reading);
+   - a thin bar under the top bar fills as the page is read;
+   - in the left rail, a group unfolds and the opened page's sections roll
+     out one after another; a link's text leans in on hover;
+   - the search results drop open, and the theme spreads from its button
+     (components/docs/docs-topbar.tsx).
+   All of it is left out with reduced motion, except the reading bar, which
+   only ever moves with the reader's own scroll. Browsers without
+   scroll-driven animations show the blocks as they are and no reading bar. */
+.wsd-docs-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .wsd-docs-progress {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    z-index: 1;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--color-blue-500), var(--color-sky-400));
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: wsdDocsProgress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes wsdDocsProgress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* An in-page link glides to its section. A route change still jumps:
+     <html data-scroll-behavior="smooth"> in app/layout.tsx asks Next to. */
+  html.wsd-docs {
+    scroll-behavior: smooth;
+  }
+
+  html.wsd-docs .wsd-docs-article {
+    animation: wsdDocsArrive 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* `:target` and `.wsd-arrived` keep their own flash (`.websidian-prose
+     :target` below), which this rule would otherwise outrank. */
+  @supports (animation-timeline: view()) {
+    html.wsd-docs .wsd-docs-article .websidian-prose > :not(:target):not(.wsd-arrived) {
+      animation: wsdDocsReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+
+  .wsd-docs-stagger {
+    animation: wsdDocsStagger 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 28ms + 60ms);
+  }
+  .wsd-docs-unfold {
+    animation: wsdDocsUnfold 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* The rail under the open page's sections draws downward; the negative
+     left inset keeps the links' 1px marker, which sits on that rail. */
+  .wsd-docs-sections {
+    animation: wsdDocsDraw 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* Only the text leans in: the link's box, which is what the pointer hits,
+     stays put. Moving the box itself slid its edge out from under a pointer
+     resting near it, which ended the hover, which moved it back. */
+  .wsd-docs-nudge {
+    display: inline-block;
+    transition: transform 0.15s ease-out;
+  }
+  .wsd-docs-navlink:not([aria-current]):hover .wsd-docs-nudge,
+  .wsd-docs-sections a:not([aria-current]):hover .wsd-docs-nudge {
+    transform: translateX(2px);
+  }
+  .wsd-docs-pop {
+    transform-origin: top left;
+    animation: wsdDocsPop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .wsd-docs-spin-in {
+    display: inline-flex;
+    animation: wsdDocsSpin 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  html.wsd-docs .websidian-prose a {
+    text-underline-offset: 2px;
+    transition:
+      color 0.15s,
+      text-underline-offset 0.2s,
+      text-decoration-color 0.2s;
+  }
+  html.wsd-docs .websidian-prose a:hover {
+    text-underline-offset: 4px;
+  }
+}
+
+/* The theme toggle's circle: the new snapshot is clipped by the script, so the
+   default cross-fade is turned off for that one transition only. */
+:root.wsd-theme-vt::view-transition-old(root),
+:root.wsd-theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes wsdDocsArrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wsdDocsReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The rail's and the outline's items fade in where they are: they are
+   things to click, and a box that is still sliding is not where it looks. */
+@keyframes wsdDocsStagger {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wsdDocsUnfold {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wsdDocsDraw {
+  from {
+    clip-path: inset(0 0 100% -4px);
+  }
+  to {
+    clip-path: inset(0 0 0 -4px);
+  }
+}
+@keyframes wsdDocsPop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wsdDocsSpin {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* iOS and iPadOS size `height: 100%` on <html> against the *small* viewport —
+   the visible area with the browser's chrome fully shown. The workspace is a
+   fixed-height shell, so it takes that height once and keeps it; when the
+   chrome then collapses on a scroll gesture the window gets taller and the
+   app does not, and the difference shows as a strip of bare canvas along the
+   bottom edge (reported on an iPad, where the chrome is tall enough for it to
+   be obvious).
+      `dvh` is defined as exactly the height that tracks that chrome, so the
+   shell follows it instead of being measured once against a height it may no
+   longer have. Declared here rather than swapping the class in the layout so
+   `h-full` stays as the fallback for anything without `dvh` support.
+      Scoped away from the docs site, which is an ordinary document that
+   scrolls the window and wants `height: auto` (see just below). Written with
+   `:not()` rather than relying on source order, since that rule and this one
+   would otherwise have the same specificity. */
+html:not(.wsd-docs).h-full,
+html:not(.wsd-docs).h-full body {
+  height: 100dvh;
+}
+
+/* <html>/<body> carry `h-full` for the workspace, which is a fixed-height flex
+   column that scrolls inside inner panes. The docs site is an ordinary
+   document that scrolls the window instead, and that clamp capped its shell —
+   a flex item — at exactly one viewport: the shell's background stopped at
+   100vh while its content carried on down the page, so everything past the
+   first screenful was painted by the canvas (body's --background) in a
+   different colour. Let the docs page grow with its content; the shell's own
+   `min-h-screen` still floors it at a full viewport on short pages. */
+html.wsd-docs,
+html.wsd-docs body {
+  height: auto;
+}
+
+
+
+.dark {
+  /* The landing page's black (app/welcome/page.tsx paints #0a0a0a too). */
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --wsd-link: #c4c4c4;
+}
+
+/* ── Interface colours, by role (#473) ─────────────────────────────────────
+   The app's chrome used to be coloured straight from the Tailwind ramp —
+   `text-zinc-500 dark:text-zinc-400` — so a theme that wanted to recolour it
+   could only redefine `--color-zinc-50…950` and guess which step meant what.
+   These name the role instead. Each defaults to exactly the step the
+   components used, light and dark, so nothing looks different; and because
+   the defaults read the zinc ramp on the same element a theme sets it, every
+   existing theme that redefines the ramp still recolours them.
+
+   A theme can now set these directly instead (docs/custom-themes.md lists
+   them). The components are moving over in slices; until they all have, a
+   theme sets both. */
+:root {
+  /* Text, strongest to faintest. */
+  --wsd-ink-strong: var(--color-zinc-900);
+  --wsd-ink: var(--color-zinc-900);
+  --wsd-ink-soft: var(--color-zinc-700);
+  --wsd-ink-secondary: var(--color-zinc-600);
+  --wsd-ink-muted: var(--color-zinc-500);
+  --wsd-ink-faint: var(--color-zinc-400);
+  /* A row's own title or a menu item; the emphasis inside secondary text;
+     an empty-state hint or a choice that cannot be made. */
+  --wsd-ink-label: var(--color-zinc-700);
+  --wsd-ink-detail: var(--color-zinc-600);
+  --wsd-ink-hint: var(--color-zinc-400);
+  /* Borders: a visible edge, a quieter divider, and an edge that has to hold
+     its own against a filled background. */
+  --wsd-line: var(--color-zinc-200);
+  --wsd-line-subtle: var(--color-zinc-200);
+  --wsd-line-strong: var(--color-zinc-300);
+  /* Fills behind a hovered or selected row, a pressed button; and the heavier
+     fill of a placeholder block or a slider's track. */
+  --wsd-fill: var(--color-zinc-100);
+  --wsd-fill-soft: var(--color-zinc-50);
+  --wsd-fill-strong: var(--color-zinc-200);
+  /* Grey text that is the same step in light and dark: the quiet metadata
+     beside a row (a path, a count, a shortcut). */
+  --wsd-ink-quiet: var(--color-zinc-400);
+  --wsd-ink-dim: var(--color-zinc-500);
+  /* The edge of an input or a select. */
+  --wsd-line-control: var(--color-zinc-300);
+  /* Surfaces things sit on: a card or a dialog, a menu raised above one, and
+     the deepest panel. */
+  --wsd-surface: #fff;
+  --wsd-surface-raised: #fff;
+  --wsd-surface-deep: #fff;
+  /* The dark-on-light button (light-on-dark in dark mode), its text, and its
+     hover. */
+  --wsd-inverse: var(--color-zinc-900);
+  --wsd-inverse-hover: var(--color-zinc-700);
+  --wsd-on-inverse: #fff;
+}
+
+.dark {
+  --wsd-ink-strong: var(--color-zinc-50);
+  --wsd-ink: var(--color-zinc-100);
+  --wsd-ink-soft: var(--color-zinc-300);
+  --wsd-ink-secondary: var(--color-zinc-400);
+  --wsd-ink-muted: var(--color-zinc-400);
+  --wsd-ink-faint: var(--color-zinc-500);
+  --wsd-ink-label: var(--color-zinc-200);
+  --wsd-ink-detail: var(--color-zinc-300);
+  --wsd-ink-hint: var(--color-zinc-600);
+  --wsd-line: var(--color-zinc-700);
+  --wsd-line-subtle: var(--color-zinc-800);
+  --wsd-line-strong: var(--color-zinc-600);
+  --wsd-fill: var(--color-zinc-800);
+  --wsd-fill-soft: var(--color-zinc-800);
+  --wsd-fill-strong: var(--color-zinc-800);
+  --wsd-ink-quiet: var(--color-zinc-400);
+  --wsd-ink-dim: var(--color-zinc-500);
+  --wsd-line-control: var(--color-zinc-700);
+  --wsd-surface: var(--color-zinc-900);
+  --wsd-surface-raised: var(--color-zinc-800);
+  --wsd-surface-deep: var(--color-zinc-950);
+  --wsd-inverse: #fff;
+  --wsd-inverse-hover: var(--color-zinc-200);
+  --wsd-on-inverse: var(--color-zinc-900);
+}
+
+/* As utilities: `text-ink-muted`, `border-line`, `hover:bg-fill`, with the
+   usual `/60` opacity steps. Inline, so each reads the role's variable where
+   it is used — light or dark, theme or not. */
+@theme inline {
+  --color-ink-strong: var(--wsd-ink-strong);
+  --color-ink: var(--wsd-ink);
+  --color-ink-soft: var(--wsd-ink-soft);
+  --color-ink-secondary: var(--wsd-ink-secondary);
+  --color-ink-muted: var(--wsd-ink-muted);
+  --color-ink-faint: var(--wsd-ink-faint);
+  --color-ink-label: var(--wsd-ink-label);
+  --color-ink-detail: var(--wsd-ink-detail);
+  --color-ink-hint: var(--wsd-ink-hint);
+  --color-line: var(--wsd-line);
+  --color-line-subtle: var(--wsd-line-subtle);
+  --color-line-strong: var(--wsd-line-strong);
+  --color-fill: var(--wsd-fill);
+  --color-fill-soft: var(--wsd-fill-soft);
+  --color-fill-strong: var(--wsd-fill-strong);
+  --color-ink-quiet: var(--wsd-ink-quiet);
+  --color-ink-dim: var(--wsd-ink-dim);
+  --color-line-control: var(--wsd-line-control);
+  --color-surface: var(--wsd-surface);
+  --color-surface-raised: var(--wsd-surface-raised);
+  --color-surface-deep: var(--wsd-surface-deep);
+  --color-inverse: var(--wsd-inverse);
+  --color-inverse-hover: var(--wsd-inverse-hover);
+  --color-on-inverse: var(--wsd-on-inverse);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* The accent, as the scale the components already name (`bg-blue-500`,
+   `text-blue-600`, `ring-blue-400`…).
+
+   Not `inline`, and that is the point. Inline, Tailwind wrote
+   `var(--wsd-accent-500)` straight into every utility, so a CSS theme's own
+   `--color-blue-*` — every theme in .axisnote/themes sets one, as its accent
+   for the app's controls — was never read: switches, sliders, selected rows
+   and focus rings stayed the default red under every theme. Here the
+   utilities read `--color-blue-*`, which defaults to the accent below and is
+   replaced by a theme's wherever the theme gives one.
+
+   200 and 800 are the steps no theme gives, so they are made from their
+   neighbours rather than falling back to the default red in the middle of a
+   theme's scale. On the same element as the theme's own steps, the mix is of
+   the theme's colours. */
+@theme {
+  --color-blue-50: var(--wsd-accent-50);
+  --color-blue-100: var(--wsd-accent-100);
+  --color-blue-200: color-mix(in oklab, var(--color-blue-100), var(--color-blue-300));
+  --color-blue-300: var(--wsd-accent-300);
+  --color-blue-400: var(--wsd-accent-400);
+  --color-blue-500: var(--wsd-accent-500);
+  --color-blue-600: var(--wsd-accent-600);
+  --color-blue-700: var(--wsd-accent-700);
+  --color-blue-800: color-mix(in oklab, var(--color-blue-700), var(--color-blue-900));
+  --color-blue-900: var(--wsd-accent-900);
+  --color-blue-950: var(--wsd-accent-950);
+
+  /* The interface greys. Tailwind's zinc leans slightly blue; the eclipse on
+     /welcome is pure grey on #0a0a0a, so the chrome takes the same hueless
+     steps (Tailwind's neutral). A theme that redefines `--color-zinc-*` on
+     its own element still wins over these. */
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f5f5f5;
+  --color-zinc-200: #e5e5e5;
+  --color-zinc-300: #d4d4d4;
+  --color-zinc-400: #a3a3a3;
+  --color-zinc-500: #737373;
+  --color-zinc-600: #525252;
+  --color-zinc-700: #404040;
+  --color-zinc-800: #262626;
+  --color-zinc-900: #171717;
+  --color-zinc-950: #0a0a0a;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--wsd-ui-font);
+}
+
+/* ── A photograph behind the app ─────────────────────────────────────────────
+   Set from Settings → Appearance, out of the vault's own images
+   (lib/workspace/background.ts). Both layers are written by JS onto <html>:
+   the veil as a flat gradient over the photo, because `background-color`
+   paints *under* every image layer and so could never be a veil.
+
+   It goes on the root rather than into a fixed element because nothing here
+   scrolls the document — every pane has its own `overflow-y-auto` — so the
+   root's background is already still behind moving content, without
+   `background-attachment: fixed` and the trouble that brings on a phone.
+
+   The body then has to get out of the way: its own opaque colour is what the
+   app sits on the rest of the time. The root keeps that colour underneath, so
+   a photo that has not loaded, or does not cover, still has the theme's own
+   page behind it rather than the browser's white. */
+html[data-bg-photo] {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--wsd-bg-veil, transparent), var(--wsd-bg-veil, transparent)),
+    var(--wsd-bg-photo, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+html[data-bg-photo] body {
+  background: transparent;
+}
+
+/* Disable the browser's native pull-to-refresh. Scrolling lives in inner
+   overflow-y-auto panes, so a downward pull at the top used to chain up to the
+   root and reload the app — hijacking the sidebar's pull-to-search gesture
+   (usePullToSearch). Containing the overscroll here lets the pull open search
+   instead of refreshing; normal scrolling is unaffected. */
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
+/* App-wide text selection. The editor draws its own selection layer
+   (.cm-selectionBackground), so this covers the read view, sidebar, and the
+   rest of the UI, which otherwise fell back to the low-contrast UA default. */
+::selection {
+  background-color: var(--wsd-selection);
+}
+::-moz-selection {
+  background-color: var(--wsd-selection);
+}
+
+/* Non-selectable UI chrome: the app's interface text (sidebar, header, menus,
+   settings, buttons) can't be selected or copied. Note and docs *content*
+   (.websidian-prose), the editor, and form fields opt back in so users can
+   still read out and copy actual content and edit text. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.websidian-prose,
+.cm-editor,
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Slim scrollbars across the app */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 127, 127, 0.35) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(127, 127, 127, 0.35);
+  border-radius: 3px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(127, 127, 127, 0.55);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ── The landing page's call to action ────────────────────────────────────
+   Glass with a light running round its edge.
+
+   The button itself is the app's own material (`.wsd-glass` and friends),
+   poured white instead of the neutral tint — the whole point of those being
+   tokens is that a surface can be re-poured without a second material being
+   invented for it. On the landing page the ground is always black, so the
+   dark edge values are set here rather than waiting for a `.dark` class the
+   page does not use.
+
+   The glass is thin: at this tint the pill is mostly the page showing
+   through, and what makes it read as an object is the edge, not the fill.
+   That is the trade being made deliberately — a solid white pill is easier
+   to see and looks like every other button. */
+.wsd-cta {
+  --wsd-glass-tint: #fff;
+  --wsd-glass-amount: 12%;
+  --wsd-glass-edge: rgb(255 255 255 / 0.3);
+  --wsd-glass-ring: rgb(255 255 255 / 0.1);
+  --wsd-glass-sheen: rgb(255 255 255 / 0.14);
+  --wsd-glass-floor: rgb(0 0 0 / 0.22);
+  --wsd-glass-rim: rgb(255 255 255 / 0.16);
+}
+.wsd-cta:hover {
+  --wsd-glass-amount: 20%;
+}
+.wsd-cta:active {
+  --wsd-glass-amount: 28%;
+}
+
+/* A panel on the black ground — the sign-in card.
+
+   The glass tokens have a dark set, and it lives under `.dark`, which these
+   pages cannot rely on: the ground here is black whatever theme the reader
+   keeps for the app, so a card waiting for a class that may never arrive
+   would be a white card on black. Same reasoning as `.wsd-cta` above, and
+   the same literal values rather than tokens.
+
+   Thicker than the button. A button is a thing you look through to the page
+   because its job is to be pressed; a panel is a thing you look *at*, and
+   the text on it has to stay legible over the eclipse behind it. */
+.wsd-lp-panel {
+  --wsd-glass-tint: #3a3a3a;
+  --wsd-glass-amount: 52%;
+  --wsd-glass-brightness: 0.85;
+  --wsd-glass-edge: rgb(255 255 255 / 0.14);
+  --wsd-glass-ring: rgb(255 255 255 / 0.06);
+  --wsd-glass-sheen: rgb(255 255 255 / 0.07);
+  --wsd-glass-floor: rgb(0 0 0 / 0.4);
+  --wsd-glass-rim: rgb(255 255 255 / 0.12);
+  --wsd-glass-lift:
+    0 1px 1px -0.5px rgb(0 0 0 / 0.5), 0 10px 30px -10px rgb(0 0 0 / 0.6),
+    0 30px 70px -30px rgb(0 0 0 / 0.5);
+}
+
+/* The angle the light is at — registered, not merely declared.
+   An ordinary custom property holds a string as far as the animation engine
+   is concerned, so a keyframe from one angle to another jumps instead of
+   sweeping. Registering it with a type is what buys the sweep. `inherits:
+   true` is the second half: one animation on the wrapper drives both layers
+   below, where two animations of their own would drift apart over an hour of
+   somebody leaving the tab open. */
+@property --wsd-cta-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.wsd-cta-ring {
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+  animation: wsdCtaSweep 4.2s linear infinite;
+}
+@keyframes wsdCtaSweep {
+  to {
+    --wsd-cta-angle: 360deg;
+  }
+}
+
+/* Two layers, one gradient, one angle: a hairline on the rim, and the light
+   that hairline throws onto the black around it. Both are pseudo-elements of
+   the wrapper rather than of the button, so tree order puts the bloom behind
+   the glass and the rim in front of it — which is what a lit edge is. A
+   `::before` on the button itself cannot be behind the button's own
+   background, whatever z-index it is given. */
+.wsd-cta-ring::before,
+.wsd-cta-ring::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Well under a full turn of colour, so what passes is a highlight
+     travelling rather than a coloured ring spinning. */
+  background: conic-gradient(
+    from var(--wsd-cta-angle),
+    transparent 0deg,
+    rgba(255, 255, 255, 0.14) 26deg,
+    rgba(255, 255, 255, 0.95) 52deg,
+    rgba(200, 200, 200, 0.38) 76deg,
+    transparent 128deg,
+    transparent 360deg
+  );
+  /* Both layers keep only the band between their border box and their
+     content box — the one way CSS has of drawing a gradient along an edge,
+     and the whole difference between this and a spotlight. Unmasked, a conic
+     gradient fills the shape, so what you see is a bright wedge radiating
+     out of the middle of the button: a torch pointing at you rather than a
+     light going round the rim. */
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+}
+
+/* The composite deliberately lives in the two rules below rather than up
+   there with the masks it belongs to.
+ *
+ * `mask-composite` is part of the `mask` shorthand, so a shorthand that comes
+ * after it resets it. Written in the obvious order — shorthand, then
+ * composite — the source is correct, but the minifier is free to reorder
+ * declarations within one block, and it does: it emitted the composite
+ * first and the shorthand second, which left the two layers *added* instead
+ * of excluded. Added, the mask covers the whole pill, the gradient is no
+ * longer a ring, and what you get is a bright wedge radiating out of the
+ * middle of the button. In a block with no `mask` shorthand in it there is
+ * nothing to reorder it against. */
+.wsd-cta-ring::after {
+  inset: 0;
+  padding: 1px;
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+
+/* The bloom: the same ring, thicker and blurred, sitting just outside. It is
+   the rim's light falling on the page, so it must never be brighter than the
+   rim — past that it stops being a reflection and becomes a second light
+   source nobody asked for. */
+.wsd-cta-ring::before {
+  inset: -5px;
+  padding: 5px;
+  filter: blur(9px);
+  opacity: 0.8;
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+
+/* The sweep does not read the duration tokens, so it is switched off here by
+   hand — the same as the blinking caret and the progress bar. An infinite
+   animation collapsed to one frame does not stop; it runs a thousand times
+   faster. What is left is an even rim and an even bloom, which is the lit
+   edge without the travelling. */
+@media (prefers-reduced-motion: reduce) {
+  .wsd-cta-ring {
+    animation: none;
+  }
+  .wsd-cta-ring::before,
+  .wsd-cta-ring::after {
+    background: rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* ── The landing page's arrival ───────────────────────────────────────────
+   Black, then the sentence distorting into focus, then the page behind it.
+
+   The curtain is a plain black sheet over the ground and under the words, so
+   the headline resolves on pure black and the backdrop only appears
+   once it has. It is `pointer-events: none` from the first frame: a cover
+   that swallows the first click of somebody who arrived knowing what they
+   came for would be a poor trade for an entrance.
+
+   These three do not read the duration tokens either, for the opposite
+   reason to the sweep above: an arrival is 1.1s, and the tokens top out at
+   320ms because that is as long as a *response* to a person may take. They
+   are finite and filled, so the preference is handled by collapsing them at
+   the bottom of the block. */
+.wsd-lp-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: #000;
+  animation: wsdLpCurtain 1500ms var(--wsd-ease-out) forwards;
+}
+@keyframes wsdLpCurtain {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The distortion. Three effects on one element, which is why it reads as the
+   text assembling rather than as any one trick: it is blurred, it is
+   stretched and sheared, and it is split into a red and a cold ghost that
+   slide back into the middle.
+
+   The stretch is a transform and not `letter-spacing`, which is what it was
+   first. Spreading the letters pushed the headline past its own line width
+   and the browser did the only thing it could: it rewrapped two lines into
+   three, held them there for half a second, and snapped back when the
+   spacing closed. A transform cannot reflow anything, so the words stay
+   where they were laid out and only their pixels move.
+
+   The split is three shadows at every keyframe, not two becoming one. A
+   shadow list only interpolates against a list of the same length — drop one
+   and the whole declaration jumps at that keyframe instead of fading. So the
+   two ghosts stay in the list and go to zero offset and zero alpha, and the
+   third is the resting shadow that keeps the headline off the light behind
+   it, present from the first frame to the last.
+
+   ## Why each keyframe names its own curve
+
+   A timing function applies to *each interval between keyframes*, not to the
+   animation as a whole. With one ease-out on the whole thing, all three
+   intervals front-loaded their own change and then idled — the headline
+   lurched, paused, lurched, paused, and stopped. Three bursts, which is the
+   opposite of settling.
+
+   So the two early intervals are `linear` and the *deceleration comes from
+   the distances*, which roughly third each time: most of the blur and the
+   shear are gone in the first stretch, a little more in the second, and the
+   last has almost nothing left to do and a gentle curve to do it with. What
+   is left at the end is the text creeping the final hair into place.
+
+   Linear and not a mild ease-out, because an ease-out ends at zero velocity:
+   with one on every interval the headline braked to a stop at each join and
+   then accelerated away again. Measured, that showed up as the movement per
+   100ms falling 4.1 → 2.9 → 1.9 → 1.1 → 0.5 and then *rising* to 1.4 at the
+   first join. Constant velocity inside each interval and a step down at each
+   join is the one shape that only ever slows. */
+.wsd-lp-title {
+  animation: wsdLpTitle 1600ms linear both;
+}
+@keyframes wsdLpTitle {
+  0% {
+    opacity: 0;
+    filter: blur(16px);
+    transform: scale(1.05, 1.3) skewX(-10deg);
+    text-shadow:
+      -18px 0 rgba(255, 255, 255, 0.7),
+      18px 0 rgba(130, 130, 130, 0.8),
+      0 0 rgba(0, 0, 0, 0);
+    animation-timing-function: linear;
+  }
+  34% {
+    opacity: 0.92;
+    filter: blur(5.5px);
+    transform: scale(0.99, 0.95) skewX(4deg);
+    text-shadow:
+      7px 0 rgba(255, 255, 255, 0.5),
+      -8px 0 rgba(130, 130, 130, 0.5),
+      0 0 rgba(0, 0, 0, 0);
+    animation-timing-function: linear;
+  }
+  62% {
+    opacity: 1;
+    filter: blur(1.6px);
+    transform: scale(1.008, 1.02) skewX(-1.4deg);
+    text-shadow:
+      -3px 0 rgba(255, 255, 255, 0.3),
+      3px 0 rgba(130, 130, 130, 0.3),
+      0 0 rgba(0, 0, 0, 0);
+    /* The long tail: gentle, not the expo curve the rest of the app uses.
+       Expo would spend this whole third in its first few frames and leave
+       the headline sitting still pretending to arrive. */
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+    text-shadow:
+      0 0 rgba(255, 255, 255, 0),
+      0 0 rgba(130, 130, 130, 0),
+      0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* Everything under the headline, arriving after it and in order. The delay
+   is a variable so the order lives in the markup, next to the thing being
+   ordered, rather than as a list of selectors here.
+
+   One interval, so the curve does apply to the whole of it: the expo-out the
+   app uses everywhere covers most of the distance early and spends the rest
+   of the second easing the last couple of pixels in. */
+.wsd-lp-in {
+  animation: wsdLpIn 1000ms var(--wsd-ease-out) both;
+  animation-delay: var(--wsd-lp-delay, 0ms);
+}
+@keyframes wsdLpIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wsd-lp-curtain,
+  .wsd-lp-title,
+  .wsd-lp-in {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
+
+/* ── One switch for the whole system ──────────────────────────────────────
+   Somebody who has asked their machine for less movement has asked once, and
+   this is where that answer is applied. Collapsing the four durations to a
+   single frame is the whole of it: every transition and every token-driven
+   animation below lands on its end state immediately, with the end state
+   still correct, because the fill modes already put it there.
+
+   This replaces the per-rule `animation: none` blocks this file used to carry
+   one at a time, which is the point: a new animation written next month is
+   covered without anybody remembering to cover it. An animation that wants to
+   opt out of being switched off — an indeterminate progress bar has nothing
+   to settle into, and a blinking caret is information rather than decoration
+   — simply does not read these tokens, and handles the preference itself.
+
+   1ms rather than 0: a zero-duration animation never fires `animationend`, and
+   anything waiting on that to clean itself up would wait forever. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wsd-dur-1: 1ms;
+    --wsd-dur-2: 1ms;
+    --wsd-dur-3: 1ms;
+    --wsd-dur-4: 1ms;
+  }
+}
+
+/* ── Every control answers the pointer ────────────────────────────────────
+   Forty-two of the eighty component files styled a hover state; sixteen gave
+   it a transition. The other twenty-six snapped, which reads as the app
+   having been built in two halves — and it is not a thing worth fixing
+   twenty-six times by hand, because the twenty-seventh file written next week
+   would snap too.
+
+   So it is one rule, on what a control *is* rather than on what each one was
+   remembered to be given. Only the properties a control actually changes
+   under the pointer are listed: colour, border, outline, shadow, opacity.
+   Deliberately not `transform` — drag handles, the sidebar's resize and the
+   editor's own widgets set transforms to position themselves, and a transition
+   there turns a drag into a rubber band.
+
+   `.cm-editor *` is excluded wholesale. CodeMirror positions its own
+   internals, measures them, and re-renders on the result; a transition inside
+   it is both invisible and a way to make its measurements race. */
+:where(button, a, summary, label, [role="button"], [role="tab"], [role="option"], [role="menuitem"]):not(
+    .cm-editor *
+  ) {
+  transition:
+    background-color var(--wsd-dur-1, 120ms) var(--wsd-ease-out, ease-out),
+    border-color var(--wsd-dur-1, 120ms) var(--wsd-ease-out, ease-out),
+    color var(--wsd-dur-1, 120ms) var(--wsd-ease-out, ease-out),
+    box-shadow var(--wsd-dur-1, 120ms) var(--wsd-ease-out, ease-out),
+    outline-color var(--wsd-dur-1, 120ms) var(--wsd-ease-out, ease-out),
+    opacity var(--wsd-dur-1, 120ms) var(--wsd-ease-out, ease-out);
+}
+
+/* Press feedback: the control gives under the finger and comes back.
+   `:where()` keeps all of this at zero specificity, so any component that
+   wants to say something different still wins without `!important`.
+
+   Scoped to the controls that are a *target* — a button, something acting as
+   one — and kept off links, which are mostly words in a sentence and should
+   not twitch when pressed. Excluded from anything being dragged and from the
+   editor, for the same reason the transition above is.
+
+   97%, not 95%: at a 44px tap target the smaller value is a visible lurch,
+   and the point is to confirm the finger landed, not to perform. */
+@media (hover: hover) and (pointer: fine) {
+  :where(button, [role="button"]):not(.cm-editor *):not([aria-grabbed="true"]):not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+@media (pointer: coarse) {
+  /* A finger covers the control it is pressing, so the scale is not what
+     reports the press — it is felt as the control moving under the fingertip,
+     and a touch target wants more of it than a cursor does. */
+  :where(button, [role="button"]):not(.cm-editor *):not(:disabled):active {
+    transform: scale(0.94);
+  }
+}
+:where(button, [role="button"]):not(.cm-editor *) {
+  transition-property:
+    background-color, border-color, color, box-shadow, outline-color, opacity,
+    transform;
+  transition-duration: var(--wsd-dur-1, 120ms);
+  transition-timing-function: var(--wsd-ease-out, ease-out);
+}
+
+/* Indeterminate top progress bar shown while navigating between notes. */
+@keyframes wsdProgressSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+.wsd-progress-bar {
+  animation: wsdProgressSlide 1.1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-progress-bar {
+    animation-duration: 2.2s;
+  }
+}
+
+/* Staggered entrance for file-tree rows when a folder opens. */
+@keyframes workspaceTreeEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+.workspace-tree-enter {
+  animation: workspaceTreeEnter var(--wsd-dur-3, 240ms) var(--wsd-ease-out, ease-out) backwards;
+}
+
+/* The markers the editor's live preview draws in place of list source
+   (lib/markdown/live-preview.ts). Sized to sit where the `- ` they replace
+   did, so the text after them does not shift when the caret enters the line
+   and the source comes back.
+
+   They take the note's own text colour, as the read view's markers do. They
+   used to be a fixed grey, which made a list look like two different lists
+   depending on which mode you were in — and under a CSS theme it was worse
+   than that: the theme recoloured one and not the other. */
+.cm-list-mark {
+  color: inherit;
+}
+/* A nested ordered item's letter stands in for digits that are drawn as
+   syntax (muted), so it is drawn the same. */
+.cm-list-mark.cm-list-ordered {
+  color: var(--wsd-muted);
+  opacity: 0.55;
+}
+
+/* The plain bullet, redrawn rather than shown.
+ *
+ * The read view's marker is CSS's own `disc`, and U+2022 in the note's
+ * typeface is neither the same size nor the same weight as one. Measured side
+ * by side at 16px: the glyph's dot was about a third of the disc's area, and
+ * it sat a pixel high.
+ *
+ * So the character stays for its advance width only — painted transparent
+ * with `-webkit-text-fill-color`, which leaves `color` alone so the dot below
+ * can still read it through `currentColor` — and the dot itself is a drawn
+ * circle at the proportion a browser draws `disc` at. A task box is not
+ * touched: a box is a box in both views.
+ *
+ * The box is the read view's list indent wide (1.5em, the prose `ul`'s
+ * padding), with the dot where `disc` hangs in it, so the text after it starts
+ * where it does in the read view instead of hard against the dot. */
+.cm-list-bullet {
+  position: relative;
+  display: inline-block;
+  width: 1.5em;
+  -webkit-text-fill-color: transparent;
+}
+.cm-list-bullet::before {
+  content: "";
+  position: absolute;
+  left: 0.44em;
+  top: 50%;
+  margin-top: -0.175em;
+  width: 0.35em;
+  height: 0.35em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* The `- ` itself, on the line the caret is on: the same box, so the text
+   does not jump when the source comes back. */
+.cm-list-source {
+  display: inline-block;
+  min-width: 1.5em;
+}
+
+/* A ```dataview result (components/dataview-block.tsx) is a card of its own
+   inside the note, so the note's prose rules — heading margins, list
+   indents, a border round every table cell — stop at its edge. Rows are
+   separated by a line, as a list of records reads, not boxed. */
+.websidian-prose .wsd-dv :is(p, ul) {
+  margin: 0;
+}
+.websidian-prose .wsd-dv ul.wsd-dv-tasks {
+  list-style: none;
+  padding-left: 0;
+}
+.websidian-prose .wsd-dv table {
+  min-width: 100%;
+}
+.websidian-prose .wsd-dv th,
+.websidian-prose .wsd-dv td {
+  border: 0;
+  border-bottom: 1px solid var(--wsd-border);
+  padding: 0.4rem 0.75rem;
+}
+.websidian-prose .wsd-dv tbody tr:last-child td {
+  border-bottom: 0;
+}
+.websidian-prose .wsd-dv a.wsd-dv-plain {
+  color: inherit;
+  text-decoration: none;
+}
+.websidian-prose .wsd-dv a.wsd-dv-plain:hover {
+  text-decoration: underline;
+}
+
+/* A ```dataview result refreshing in the background (components/
+   dataview-block.tsx): a dot that breathes, so a result being re-read is
+   seen to be, without the table jumping to a spinner. */
+.wsd-dv-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--wsd-accent);
+  animation: wsdDvPulse 1.2s ease-in-out infinite;
+}
+@keyframes wsdDvPulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-dv-pulse {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* The rest of the read view, in the editor (lib/markdown/live-preview.ts).
+   A quote's bar: drawn as a background at the text column rather than as a
+   border, because the line's own box starts at the editor's gutter padding,
+   not at the text. Then the read view's 1rem of air before the words. */
+.cm-line.cm-lp-quote {
+  background-image: linear-gradient(var(--wsd-border), var(--wsd-border));
+  background-repeat: no-repeat;
+  background-size: 3px 100%;
+  background-position: var(--wsd-cm-line-pad-left) 0;
+  padding-left: calc(var(--wsd-cm-line-pad-left) + 3px + 1rem) !important;
+  color: var(--wsd-muted);
+}
+/* A callout in the editor: the quote's bar in the callout's colour, a faint
+   tint, and the `[!type]` drawn as a small tag (live-preview.ts). */
+.cm-line.cm-lp-callout {
+  background-image: linear-gradient(rgb(var(--callout)), rgb(var(--callout))),
+    linear-gradient(rgba(var(--callout), 0.08), rgba(var(--callout), 0.08));
+  background-size: 3px 100%,
+    calc(100% - var(--wsd-cm-line-pad-left) - var(--wsd-cm-line-pad-right)) 100%;
+  background-position: var(--wsd-cm-line-pad-left) 0, var(--wsd-cm-line-pad-left) 0;
+  color: inherit;
+}
+.cm-content .cm-lp-callout-tag,
+.cm-content .cm-lp-callout-tag * {
+  /* `[!note]` parses as a link reference; it is a tag here, not a link. */
+  color: rgb(var(--callout)) !important;
+  text-decoration: none !important;
+  font-weight: 600;
+}
+.cm-content .cm-lp-callout-tag {
+  font-size: 0.85em;
+}
+/* Inline code: the read view's chip (.websidian-prose code). */
+.cm-content .cm-lp-code {
+  background: var(--wsd-code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+  font-size: 0.9em;
+}
+/* A wiki link, once its brackets are hidden: a link, like the read view's. */
+.cm-content .cm-lp-wikilink,
+.cm-content .cm-lp-wikilink span {
+  color: var(--wsd-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* A footnote reference sits raised, as the read view's [1] does. */
+.cm-content .cm-footnote-ref {
+  vertical-align: super;
+  font-size: 0.72em;
+  line-height: 0;
+}
+/* An image whose address loads as written, shown in place of its source. */
+.cm-content .cm-lp-img {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 24rem;
+  border-radius: 0.25rem;
+  vertical-align: bottom;
+  cursor: text;
+}
+
+/* A footnote in the editor (lib/markdown/footnotes.ts). Two classes, so this
+   beats the one-class rule CodeMirror's highlighter writes for the link it
+   used to read `[^4]` as — a red that said "broken" where nothing was.
+
+   Not a link colour and not an error colour: a footnote is an aside, so it is
+   the note's own text, quieter, and marked as something to follow by the
+   pointer rather than by being painted. The brackets dim on top of that, the
+   way every other marker in this editor does. */
+.cm-content .cm-footnote,
+/* The grammar's own spans sit *inside* the mark — it reads `[^4]` as a link
+   and colours the brackets and the id separately — so the colour has to reach
+   them rather than only the wrapper, or the id underneath stays the link
+   colour and nothing visible has changed. */
+.cm-content .cm-footnote span {
+  color: var(--wsd-footnote, #71717a);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.cm-content .cm-footnote-def {
+  font-weight: 500;
+}
+/* Only where following it would go somewhere — that is the editor's own
+   gesture for a link, and a footnote answers the same one. */
+.cm-content .cm-footnote:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* A menu that unrolls upward out of the edge it is attached to — the sidebar's
+   account footer. A clip rather than a scale: scaling squashes the entries on
+   the way in, and this panel is text. `inset(100% 0 0 0)` hides it entirely;
+   as the top inset falls to zero the visible band grows from the bottom edge
+   upward, which is the direction the menu opens.
+   No transform is left behind, because the panel is glass and a transform on
+   it would cancel its own backdrop-filter. */
+@keyframes wsdRiseOpen {
+  from {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+/* And back down. Kept slightly quicker than the open, the way the rest of the
+   entrances here are: what is leaving should not hold the eye. `forwards` so
+   the last frame stays put for the moment between the animation ending and the
+   panel unmounting; it fills a clip-path, not a transform, so nothing is left
+   on the element to cancel its own backdrop-filter. */
+@keyframes wsdRiseClose {
+  from {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+  }
+}
+.wsd-rise-open {
+  animation: wsdRiseOpen var(--wsd-dur-2, 180ms) var(--wsd-ease-out, ease-out) backwards;
+}
+.wsd-rise-close {
+  animation: wsdRiseClose var(--wsd-dur-1, 120ms) var(--wsd-ease-in, ease-in) forwards;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-rise-open,
+  .wsd-rise-close {
+    animation: none;
+  }
+  /* Still gone, just not animated — without this the closing panel would sit
+     fully drawn for its 150ms and then blink out. */
+  .wsd-rise-close {
+    opacity: 0;
+  }
+}
+
+/* The same unroll, the other way up: a menu attached to the *top* of its edge
+   (the sidebar toolbar's "⋯") grows downward. `inset(0 0 100% 0)` hides it from
+   the bottom up; as the bottom inset falls to zero the band grows from the top
+   edge down. Shares the account menu's timing and curve so the two popups read
+   as one behaviour (see SidebarRiseMenu). */
+@keyframes wsdDropOpen {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+@keyframes wsdDropClose {
+  from {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+.wsd-drop-open {
+  animation: wsdDropOpen var(--wsd-dur-2, 180ms) var(--wsd-ease-out, ease-out) backwards;
+}
+.wsd-drop-close {
+  animation: wsdDropClose var(--wsd-dur-1, 120ms) var(--wsd-ease-in, ease-in) forwards;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-drop-open,
+  .wsd-drop-close {
+    animation: none;
+  }
+  .wsd-drop-close {
+    opacity: 0;
+  }
+}
+
+/* A note's own colour, from its frontmatter (`color: yellow`) — Google Keep's
+   one piece of per-note styling, and the reason the board is worth scanning
+   rather than reading. lib/markdown/note-color.ts says why the set is fixed
+   rather than any CSS colour; the short version is that a card has to be
+   legible in both themes, and nothing can derive a dark counterpart from a
+   pale yellow somebody typed.
+   Each colour is therefore a pair, and the edge is mixed out of the ground
+   itself so a tinted card keeps a border of its own family rather than the
+   neutral one it would otherwise inherit. */
+:root {
+  --wsd-tint-red: #fdeae7;
+  --wsd-tint-orange: #fdeedd;
+  --wsd-tint-yellow: #fdf5da;
+  --wsd-tint-green: #e6f3e7;
+  --wsd-tint-teal: #dff1f0;
+  --wsd-tint-blue: #e6eefc;
+  --wsd-tint-purple: #f0e8fb;
+  --wsd-tint-pink: #fce7f0;
+  --wsd-tint-brown: #efe9e4;
+  --wsd-tint-gray: #eef0f2;
+  /* What the border is pulled towards: away from the light grounds, towards
+     the dark ones, so the same mix reads as an edge in both themes. */
+  --wsd-tint-edge: #000;
+}
+.dark {
+  --wsd-tint-red: #33211f;
+  --wsd-tint-orange: #2f2416;
+  --wsd-tint-yellow: #2c2815;
+  --wsd-tint-green: #1d2a1f;
+  --wsd-tint-teal: #182b29;
+  --wsd-tint-blue: #1c253a;
+  --wsd-tint-purple: #271d33;
+  --wsd-tint-pink: #2f1d28;
+  --wsd-tint-brown: #2b2420;
+  --wsd-tint-gray: #23272a;
+  --wsd-tint-edge: #fff;
+}
+
+.wsd-note-tint {
+  background: var(--wsd-note-bg);
+  /* Declared twice on purpose: a browser without color-mix() drops the second
+     and keeps the first, which is an invisible edge. Without it the card falls
+     back to `border-color: currentColor` — a hard ring in the text colour,
+     because the tinted card drops the neutral border classes. */
+  border-color: var(--wsd-note-bg);
+  border-color: color-mix(in oklab, var(--wsd-note-bg), var(--wsd-tint-edge) 12%);
+}
+.wsd-note-tint:hover {
+  border-color: color-mix(in oklab, var(--wsd-note-bg), var(--wsd-tint-edge) 24%);
+}
+/* The meta chips sit on the tint, not on the page, so they take their ground
+   from it too — a zinc chip on a yellow card reads as a sticker. */
+.wsd-note-tint .wsd-meta-chip {
+  background: color-mix(in oklab, var(--wsd-note-bg), var(--wsd-tint-edge) 8%);
+}
+
+.wsd-note-tint-red {
+  --wsd-note-bg: var(--wsd-tint-red);
+}
+.wsd-note-tint-orange {
+  --wsd-note-bg: var(--wsd-tint-orange);
+}
+.wsd-note-tint-yellow {
+  --wsd-note-bg: var(--wsd-tint-yellow);
+}
+.wsd-note-tint-green {
+  --wsd-note-bg: var(--wsd-tint-green);
+}
+.wsd-note-tint-teal {
+  --wsd-note-bg: var(--wsd-tint-teal);
+}
+.wsd-note-tint-blue {
+  --wsd-note-bg: var(--wsd-tint-blue);
+}
+.wsd-note-tint-purple {
+  --wsd-note-bg: var(--wsd-tint-purple);
+}
+.wsd-note-tint-pink {
+  --wsd-note-bg: var(--wsd-tint-pink);
+}
+.wsd-note-tint-brown {
+  --wsd-note-bg: var(--wsd-tint-brown);
+}
+.wsd-note-tint-gray {
+  --wsd-note-bg: var(--wsd-tint-gray);
+}
+
+/* The notes board unrolling.
+   Cards come from the browser's own index, so on a warm cache they arrive in a
+   few frames and on a cold one in a second or two — either way the board used
+   to go from a line of text to several hundred cards in one step, which is the
+   moment the wait is felt. Instead the skeleton holds the same column layout
+   from the first frame, and each card grows into its own height from its top
+   edge, a beat after the one before it. Nothing jumps, and the board reads as
+   opening rather than loading.
+   Applied unconditionally: a CSS animation runs when its element mounts, and
+   re-sorting the board only moves the cards React already has, so this plays
+   on arrival and for a card a filter newly lets through — not on every
+   keystroke. */
+@keyframes wsdCardUnfold {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scaleY(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* `backwards`, not `both`, and the difference is measurable: `both` leaves the
+   last keyframe applied once the animation is over, and a filled
+   `transform: none` still computes to `matrix(1, 0, 0, 1, 0, 0)` rather than
+   `none` — the element carries an identity transform for the rest of its life.
+   `backwards` holds the first keyframe through the delay, which is the part
+   this needs, and leaves nothing behind afterwards. (The entrance animations
+   below use `both`; see the note on them.) */
+.wsd-card-unfold {
+  transform-origin: top center;
+  animation: wsdCardUnfold var(--wsd-dur-4, 320ms) var(--wsd-ease-out, ease-out) backwards;
+  animation-delay: var(--wsd-card-delay, 0ms);
+}
+
+/* Reusable entrance animations for overlays, dialogs and toasts. Kept as CSS
+   keyframe classes (matching wsdProgressSlide / workspaceTreeEnter above) rather
+   than pulling in an animation library. Mostly entrance-only, since components
+   unmount on close; the settings dialog is the exception — it stays mounted
+   for the length of its exit (see wsd-sheet-out below and the timer in
+   workspace-shell.tsx). */
+/* Every entrance below ends on `transform: none`, not on an identity
+   transform. They have to: these animations use `both`, so the last keyframe's
+   values stay applied once the animation is over, and an element that still
+   carries a transform — even an identity one — has its backdrop-filter
+   cancelled in Chromium. Several of the things that pop and slide in here are
+   glass (see the Liquid glass section below), so `scale(1)` at the end would
+   quietly leave them unblurred for as long as they are open.
+   NOT SETTLED: ending on `transform: none` turns out not to be enough while
+   `both` is in play. Measured in Chromium — a filled `transform: none`
+   computes to `matrix(1, 0, 0, 1, 0, 0)`, where an element with no animation
+   at all computes to `none`. So these elements do still carry an identity
+   transform after they have finished arriving. The entrance-only ones could
+   take `backwards` instead (as .wsd-card-unfold above does) and leave nothing
+   behind; the ones paired with an exit need their fill. Left alone here rather
+   than changed in passing — it touches every overlay, dialog and toast. */
+@keyframes wsdFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes wsdPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wsdToastIn {
+  from {
+    opacity: 0;
+    /* On a phone toasts live at the top, so they drop in from slightly above. */
+    transform: translateY(-12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wsd-fade-in {
+  animation: wsdFadeIn var(--wsd-dur-1, 120ms) var(--wsd-ease-out, ease-out) backwards;
+}
+.wsd-pop-in {
+  animation: wsdPopIn var(--wsd-dur-2, 180ms) var(--wsd-ease-out, ease-out) backwards;
+}
+/* The outline pane, both faces of it. Collapsed and expanded are separate
+   branches rather than one element with two widths, so there is nothing for a
+   width transition to run between — what a reader actually sees on toggle is
+   the new face appearing, and this is that. It comes in from its own edge,
+   which is the right one, so the motion says where the pane lives. */
+@keyframes wsdAsideIn {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wsd-aside-in {
+  animation: wsdAsideIn var(--wsd-dur-3, 240ms) var(--wsd-ease-out, ease-out)
+    backwards;
+}
+
+/* A pill that arrives and then *stays* — the note-changed offer — has a
+   problem the autosave pill does not: it appears while somebody is typing and
+   has to be noticed without being chased. So one ring expands out of it and
+   fades, once. Not a loop: a pulse that never stops is a thing you learn to
+   ignore, and then it is occupying the corner of the screen for nothing
+   (which is the argument that took the header bars out, three PRs at a time).
+
+   `::after` rather than a wrapper so nothing about the pill's own layout
+   changes, and `pointer-events: none` so the ring cannot eat the press it is
+   drawing attention to. */
+@keyframes wsdPillArrive {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+.wsd-pill-arrive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px currentColor;
+  animation: wsdPillArrive var(--wsd-dur-4, 320ms) var(--wsd-ease-out, ease-out)
+    2 backwards;
+}
+
+.wsd-toast-in {
+  animation: wsdToastIn var(--wsd-dur-3, 240ms) var(--wsd-ease-out, ease-out) backwards;
+}
+/* From md up the stack sits at the bottom right (components/toast.tsx), so a
+   toast rises into place instead of dropping. */
+@keyframes wsdToastInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 768px) {
+  .wsd-toast-in {
+    animation-name: wsdToastInUp;
+  }
+}
+/* Leaving on its own: off to the right, the side it would be swiped to and
+   the edge it lives against, while its row collapses under it
+   (components/toast.tsx). */
+@keyframes wsdToastOut {
+  to {
+    opacity: 0;
+    translate: 32px 0;
+    scale: 0.96;
+  }
+}
+.wsd-toast-out {
+  animation: wsdToastOut 220ms var(--wsd-ease-in, ease-in) forwards;
+}
+
+/* Settings dialog open/close. One pair of classes covers both sizes: below md
+   the dialog is a full screen that rises from the bottom, from md up it is the
+   card that pops in place. Whatever changes here has to stay under
+   SETTINGS_ANIM_MS in workspace-shell.tsx, which is how long the dialog is kept
+   mounted after it closes. */
+@keyframes wsdFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes wsdPopOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+.wsd-fade-out {
+  animation: wsdFadeOut var(--wsd-dur-2, 180ms) var(--wsd-ease-in, ease-in) both;
+}
+/* On a phone, settings (and the workspace list) are a sheet over the whole
+   screen: it rises from the bottom edge and goes back down past it, the way
+   the other bottom sheets do (.wsd-sheet), rather than fading in place. */
+@keyframes wsdSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes wsdSheetDown {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+.wsd-sheet-in {
+  animation: wsdSheetUp 320ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+.wsd-sheet-out {
+  animation: wsdSheetDown 280ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+@media (min-width: 768px) {
+  .wsd-sheet-in {
+    animation: wsdPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .wsd-sheet-out {
+    animation: wsdPopOut var(--wsd-dur-2, 180ms) var(--wsd-ease-in, ease-in) both;
+  }
+}
+
+/* The sidebar's body — the file tree. Packed to the top on every screen:
+   it starts just under the top inset rather than being pushed down to line
+   up with the page's first line, so the tree uses the sidebar's whole
+   height. */
+/* The desktop sidebar's pull (components/sidebar-edge-tab.tsx). Size, place
+   and colour animate on the tab; only the chevron, which is not glass, is
+   ever transformed — a transform on the tab would cancel its blur. */
+/* As tall as the floating cluster it lines up with at the top of the note. */
+.wsd-edge-tab-rail {
+  height: 2.25rem;
+  align-items: center;
+  /* The sidebar's own curve and speed (workspace-shell.tsx), so the tab and
+     the edge it sits on arrive together. */
+  transition: left 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.wsd-edge-tab-rail.wsd-edge-tab-rail--still {
+  transition: opacity 200ms ease-out;
+}
+.wsd-edge-tab {
+  width: 14px;
+  height: 2.25rem;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    width 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    height 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+  /* Slides out of the edge when it first appears. */
+  animation: wsdEdgeTabIn 560ms cubic-bezier(0.34, 1.56, 0.64, 1) 180ms backwards;
+}
+.wsd-edge-tab[data-lit] {
+  /* The colour the resize handle beside it is lit in (workspace-shell.tsx:
+     `bg-blue-400/60`), so the edge and its tab read as one. */
+  border-color: color-mix(in oklab, var(--color-blue-400) 60%, transparent);
+}
+.wsd-edge-tab:hover,
+.wsd-edge-tab:focus-visible {
+  width: 24px;
+  --wsd-glass-amount: 82%;
+}
+.wsd-edge-tab:active {
+  height: 2rem;
+  cursor: grabbing;
+}
+.wsd-edge-tab[data-pulling] {
+  /* Following the pointer: no easing between it and the hand. */
+  transition: color 150ms ease;
+  cursor: grabbing;
+  --wsd-glass-amount: 88%;
+}
+/* Stepped aside: fades and gives up the pointer, the way the hamburger it
+   replaced did on a phone while reading down a note. */
+.wsd-edge-tab-rail {
+  transition:
+    left 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease-out;
+}
+.wsd-edge-tab-rail[data-away] {
+  opacity: 0;
+}
+.wsd-edge-tab-rail[data-away] .wsd-edge-tab {
+  pointer-events: none;
+}
+/* A finger needs more than a 14px sliver: a little wider and taller on a
+   touch screen, and a hit area that reaches well past the glass. */
+@media (pointer: coarse) {
+  .wsd-edge-tab-rail,
+  .wsd-edge-tab {
+    height: 3rem;
+  }
+  .wsd-edge-tab {
+    width: 18px;
+  }
+  .wsd-edge-tab::before {
+    content: "";
+    position: absolute;
+    inset: -10px -22px -10px 0;
+  }
+}
+.wsd-edge-tab-chevron {
+  display: flex;
+  transition: transform 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wsd-edge-tab[data-open] .wsd-edge-tab-chevron {
+  transform: rotate(180deg);
+}
+.wsd-edge-tab-chevron svg {
+  transition: transform 200ms ease-out;
+}
+/* Leaning the way the sidebar would go, again and again, while pointed at;
+   all the way over while pulled. Inside the turned span, so "forward" is the
+   way it points either way round. */
+.wsd-edge-tab:hover .wsd-edge-tab-chevron svg,
+.wsd-edge-tab:focus-visible .wsd-edge-tab-chevron svg {
+  animation: wsdEdgeTabLean 1.1s ease-in-out infinite;
+}
+.wsd-edge-tab[data-pulling] .wsd-edge-tab-chevron svg {
+  animation: none;
+  transform: translateX(3px) scale(1.15);
+}
+/* The ring a toggle washes off the tab, in the theme's colour. */
+.wsd-edge-tab-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: wsdEdgeTabRing 640ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes wsdEdgeTabIn {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+@keyframes wsdEdgeTabLean {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(2.5px);
+  }
+}
+@keyframes wsdEdgeTabRing {
+  from {
+    background-color: color-mix(in srgb, var(--wsd-accent, #3b82f6) 22%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wsd-accent, #3b82f6) 45%, transparent);
+    opacity: 1;
+  }
+  to {
+    background-color: transparent;
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--wsd-accent, #3b82f6) 0%, transparent);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-edge-tab-rail,
+  .wsd-edge-tab,
+  .wsd-edge-tab-chevron,
+  .wsd-edge-tab-chevron svg {
+    transition: none;
+    animation: none !important;
+  }
+  .wsd-edge-tab-ring {
+    display: none;
+  }
+}
+
+.wsd-sidebar-body {
+  padding-top: 0.375rem;
+  /* The tree runs out into the sidebar above its toolbar rather than stopping
+     at a line: the last 2rem fade to nothing, so what shows through is the
+     sidebar's own surface, whatever it is made of. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+}
+
+/* ── Glassmorphism ─────────────────────────────────────────────────────────
+   The material every surface that floats *over* the note is made of: the
+   toolbar cluster and FAB, the sidebar and its footer, menus, popovers,
+   sheets, dialogs and the command palette. One material, so every glass
+   surface in the app is the same frosted pane.
+
+   Glassmorphism's four parts, and nothing more:
+
+     1. a frosted blur of what is behind, with a little saturation so colour
+        behind still arrives as colour rather than greying out;
+     2. a translucent fill, a diagonal wash from lighter to clearer, thin
+        enough that the page's colours come through;
+     3. a thin, light border — the pane's edge catching the light;
+     4. a soft, wide shadow under it.
+
+   No specular top line, no dark lower rim, no raking sheen: the "liquid"
+   light this used to carry. All of it is tokens, and the fill and the shadow
+   are built from the `--color-*` ramp the themes remap, so a theme restyles
+   the glass by restyling its neutrals. */
+:root {
+  /* The fill. Thin, so the page's colours come through; the blur is what
+     keeps the words behind from being read. */
+  --wsd-glass-tint: var(--color-white);
+  --wsd-glass-amount: 30%;
+  /* The thicker pour, for surfaces holding a screenful of small text —
+     dialogs, sheets, the palette. Named separately so a surface that cannot
+     take the class (the editor's tooltips) can still ask for it. */
+  --wsd-glass-amount-thick: 58%;
+  --wsd-glass-blur: 20px;
+  --wsd-glass-saturate: 170%;
+  --wsd-glass-brightness: 1.03;
+  --wsd-glass-filter:
+    blur(var(--wsd-glass-blur)) saturate(var(--wsd-glass-saturate))
+    brightness(var(--wsd-glass-brightness));
+  /* The diagonal wash over the fill: lighter at the top-left corner, clear at
+     the far one. */
+  --wsd-glass-sheen: rgb(255 255 255 / 0.4);
+  --wsd-glass-sheen-end: rgb(255 255 255 / 0.04);
+  /* The border: a light edge, translucent like the pane. */
+  --wsd-glass-rim: rgb(255 255 255 / 0.6);
+  /* A hairline just outside it, so a pane on a white page still has an edge
+     where a white border alone would vanish. */
+  --wsd-glass-ring: rgb(0 0 0 / 0.07);
+  /* The soft shadow under a floating pane. */
+  --wsd-glass-lift: 0 8px 32px -4px rgb(0 0 0 / 0.12), 0 2px 6px -2px rgb(0 0 0 / 0.06);
+  /* Kept for surfaces written out by hand (the editor's tooltips, the landing
+     page): with no specular line any more, the edge is the border's colour
+     and the floor is nothing. */
+  --wsd-glass-edge: var(--wsd-glass-rim);
+  --wsd-glass-floor: transparent;
+}
+.dark {
+  --wsd-glass-tint: var(--color-zinc-900);
+  --wsd-glass-amount: 34%;
+  --wsd-glass-amount-thick: 58%;
+  /* Darkens what is behind, as the light pane lifts it: what keeps a thin
+     dark fill dark enough to carry light text over something bright. */
+  --wsd-glass-brightness: 0.8;
+  --wsd-glass-sheen: rgb(255 255 255 / 0.09);
+  --wsd-glass-sheen-end: rgb(255 255 255 / 0.01);
+  --wsd-glass-rim: rgb(255 255 255 / 0.13);
+  --wsd-glass-ring: rgb(0 0 0 / 0.35);
+  --wsd-glass-lift: 0 8px 32px -4px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.3);
+}
+
+/* Entrances above end `backwards`, not `both`, and that is not a detail. A
+   filled-forwards animation leaves its last frame applied for ever: an
+   entrance that ends at `transform: none` computes to `matrix(1,0,0,1,0,0)`
+   rather than `none`, and an element with any transform — even the identity —
+   is a backdrop root. Every pane of glass inside one of these then blurs
+   itself instead of the page behind it, which is how a menu ends up
+   translucent and unblurred with no sign of why. `backwards` applies the
+   first frame before the animation runs and lets go afterwards, which is all
+   an entrance ever wanted. Exits keep `both`: their last frame is the point.
+
+   The classes go in Tailwind's `components` layer rather than outside the
+   layers, so a utility can still override one — `md:bg-transparent` on a bar
+   that is glass on a phone and plain chrome on desktop, say. Unlayered rules
+   beat every layer whatever their specificity, which would have made the
+   material impossible to switch off per breakpoint. The tokens above and the
+   fallbacks below stay out of the layers on purpose: they are the switch. */
+@layer components {
+  .wsd-glass {
+    /* The fill is the background *colour*; the wash is a background *image*
+       over it, so one element carries both without a pseudo-element — most
+       of these surfaces are buttons that already spend ::before on something
+       else. */
+    background-color: color-mix(
+      in srgb,
+      var(--wsd-glass-tint) var(--wsd-glass-amount),
+      transparent
+    );
+    background-image: linear-gradient(
+      135deg,
+      var(--wsd-glass-sheen) 0%,
+      var(--wsd-glass-sheen-end) 100%
+    );
+    /* Unprefixed only: the build adds the -webkit- copy itself, and writing
+       both by hand made it keep only the prefixed one, which Chromium does
+       not read — no blur at all. */
+    backdrop-filter: var(--wsd-glass-filter);
+    border-color: var(--wsd-glass-rim);
+  }
+
+  /* The same material with no pour in it: the blur and the rim stay, the tint
+     and the sheen go.
+
+     For a bar that has to hold its place over text without laying a band of
+     colour across the page — the formatting bar above the editor, which is a
+     strip the full width of the note and reads as a slab the moment it is
+     tinted, most of all over a background photograph. What keeps it legible
+     is the blur, not the tint: text passing under it is smeared past reading
+     while the colour behind it comes through as it is.
+
+     A modifier rather than a lower `--wsd-glass-amount`, because the sheen
+     has to go with it. A raking highlight is light caught on a surface; with
+     no surface under it, it is a stray gradient. */
+  .wsd-glass-clear {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  /* The light on the material, kept separate from it because box-shadow is one
+     property and several of these surfaces already have one — a drawer with
+     Tailwind's shadow-xl, a bar that casts along a screen edge. Take the piece
+     that fits and leave the rest.
+
+     .wsd-glass-lift is the floating default: the edge, the floor, and a shadow
+     deep enough to say the thing is above the page rather than printed on it. */
+  .wsd-glass-edge {
+    box-shadow: 0 0 0 0.5px var(--wsd-glass-ring);
+  }
+  .wsd-glass-lift {
+    box-shadow:
+      0 0 0 0.5px var(--wsd-glass-ring),
+      var(--wsd-glass-lift);
+  }
+
+  /* A glass surface you can press. Light gathers under the pointer: the tint
+     thickens, rather than the surface switching to a flat hover colour, which
+     would put a solid patch in the middle of a translucent control. The
+     transition is on background-color because that is what the tokens resolve
+     to — a custom property is not interpolated, but the colour it feeds is. */
+  .wsd-glass-press {
+    transition:
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  .wsd-glass-press:hover {
+    --wsd-glass-amount: 80%;
+  }
+  .wsd-glass-press:active {
+    --wsd-glass-amount: 88%;
+  }
+
+  /* A thicker pour, for surfaces that hold a whole screenful and have to stay
+     readable over anything: dialogs, the command palette, the settings panel. */
+  .wsd-glass-thick {
+    --wsd-glass-amount: var(--wsd-glass-amount-thick);
+  }
+
+  /* A bar welded to an edge of the screen rather than floating in the middle of
+     it: the light still comes from above, but there is no far side to cast a
+     shadow from, so it keeps the edge and drops the lift. */
+  .wsd-glass-edge-top {
+    box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.18);
+  }
+  .wsd-glass-edge-bottom {
+    box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.16);
+  }
+
+  /* The dim behind a dialog. Glass too, just the other way round — it darkens
+     rather than lightens, and blurs enough that the page behind reads as
+     somewhere you have left rather than somewhere you can still use. */
+  .wsd-glass-scrim {
+    background-color: rgb(0 0 0 / 0.32);
+    backdrop-filter: blur(6px) saturate(118%);
+  }
+  .dark .wsd-glass-scrim {
+    background-color: rgb(0 0 0 / 0.5);
+  }
+
+}
+
+/* Both ways out, and both at the token rather than at every surface — so a
+   surface that cannot take a class (the editor's own tooltips, built by
+   CodeMirror) falls back with the rest of them.
+
+   A browser without backdrop-filter would otherwise show a half-transparent
+   bar with the note running straight through the words on it; and a reader who
+   has asked their system for less transparency has asked for exactly that.
+   Either way the filter goes to `none` and the tint goes to 100%, which leaves
+   the tint colour itself — an ordinary opaque surface. The edge light and the
+   shadow stay: those are not transparency, and without them the surface loses
+   its shape as well as its depth. */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root,
+  .dark {
+    --wsd-glass-filter: none;
+    --wsd-glass-amount: 100%;
+    --wsd-glass-amount-thick: 100%;
+  }
+  .wsd-glass-scrim {
+    background-color: rgb(0 0 0 / 0.55);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .dark {
+    --wsd-glass-filter: none;
+    --wsd-glass-amount: 100%;
+    --wsd-glass-amount-thick: 100%;
+  }
+  .wsd-glass-scrim {
+    background-color: rgb(0 0 0 / 0.6);
+    backdrop-filter: none;
+  }
+}
+
+/* Printing is ink on paper: no blur, no translucency, nothing to float over.
+   A background photograph least of all — it is the room the app is in, not
+   part of the note, and it would cost a cartridge to say so. */
+@media print {
+  html[data-bg-photo] {
+    background-image: none !important;
+  }
+  .wsd-glass,
+  .wsd-glass-thick,
+  .wsd-glass-scrim {
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* The FAB's compose menu (ModalOverlay variant="sheet"): a small card
+   anchored to the bottom edge, sliding fully up from off-screen — distinct
+   from wsd-sheet-in above, which is the *full-screen* mobile settings page. */
+@keyframes wsdBottomSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wsd-bottom-sheet-in {
+  animation: wsdBottomSheetIn var(--wsd-dur-3, 240ms) var(--wsd-ease-out, ease-out) backwards;
+}
+
+/* Moving between the settings list and one category, on phones. Both panels
+   exist either way — one is simply `hidden` — so the class alone would only
+   ever animate once; the elements are keyed in workspace-shell.tsx so React
+   remounts them and the animation runs on each move. A pointer device shows
+   both panels at once and has nothing to slide. */
+@keyframes wsdDrillIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wsdDrillBack {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wsd-drill-in {
+  animation: wsdDrillIn var(--wsd-dur-2, 180ms) var(--wsd-ease-out, ease-out) backwards;
+}
+.wsd-drill-back {
+  animation: wsdDrillBack var(--wsd-dur-2, 180ms) var(--wsd-ease-out, ease-out) backwards;
+}
+@media (min-width: 768px) {
+  .wsd-drill-in,
+  .wsd-drill-back {
+    animation: none;
+  }
+}
+/* Transient highlight for a block a search result jumped to. */
+@keyframes wsdLineFlash {
+  0% {
+    background-color: color-mix(in srgb, var(--wsd-accent, #eab308) 38%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.wsd-line-flash {
+  animation: wsdLineFlash 1.4s ease-out backwards;
+  border-radius: 4px;
+}
+
+/* ── The phone's side menu: its contents arriving ─────────────────────────
+   Opened by its button, the menu slides in (the aside's own transition) and
+   its contents drift in after it from a little further left, fading up, with
+   a slight overshoot — the same depth a drag gives them frame by frame
+   (components/use-drawer-drag.ts). A menu opened by dragging is marked
+   `data-dragged` and skips this: its contents are already in place. */
+@keyframes wsdDrawerContentsIn {
+  from {
+    translate: -28px 0;
+    opacity: 0.5;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@media (max-width: 767.98px) {
+  .wsd-drawer-contents[data-open="true"]:not([data-dragged]) {
+    animation: wsdDrawerContentsIn 460ms cubic-bezier(0.34, 1.32, 0.64, 1) both;
+  }
+}
+
+/* ── Linking to a section ───────────────────────────────────────────────────
+   Every heading in a note's read view carries a link to itself
+   (components/markdown-view.tsx): a link icon just after the heading's
+   words. It used to be a "#" hanging in the margin to the left, which on a
+   phone has no margin to hang in — it sat against the screen's edge, and a
+   "#" in front of a heading reads as Markdown that failed to render. After
+   the words it is where a reader's eye ends up, and sized from the
+   heading's own em so it scales with h1 through h6. It shows only once
+   the heading is clicked (or the link is focused), and clicking it jumps
+   there and copies the section's address. */
+.websidian-prose :is(h1, h2, h3, h4, h5, h6)[id] {
+  position: relative;
+  /* A jump lands the heading clear of the floating chrome over the top of
+     the pane, not underneath it. */
+  scroll-margin-top: calc(var(--wsd-top-inset) + 4.5rem);
+}
+/* Folding a section in the read view (markdown-view.tsx FoldToggle): a
+   chevron in the margin left of the heading — shown on hover, and always
+   while the section is folded, so a folded note says so. */
+.websidian-prose :is(h1, h2, h3, h4, h5, h6):has(> .wsd-fold-toggle) {
+  position: relative;
+}
+.websidian-prose .wsd-fold-toggle {
+  position: absolute;
+  left: -1.6rem;
+  top: 50%;
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: var(--wsd-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+.websidian-prose .wsd-fold-toggle svg {
+  rotate: 90deg;
+  transition: rotate 0.15s ease;
+}
+.websidian-prose .wsd-fold-toggle[data-folded] svg {
+  rotate: 0deg;
+}
+.websidian-prose :is(h1, h2, h3, h4, h5, h6):hover > .wsd-fold-toggle,
+.websidian-prose .wsd-fold-toggle[data-folded],
+.websidian-prose .wsd-fold-toggle:focus-visible {
+  opacity: 1;
+}
+.websidian-prose .wsd-fold-toggle:hover {
+  background: color-mix(in srgb, var(--wsd-muted) 18%, transparent);
+  color: var(--wsd-accent);
+}
+@media (hover: none) {
+  .websidian-prose .wsd-fold-toggle {
+    opacity: 0.55;
+  }
+}
+/* A phone's margin is narrower than the desktop rail: the chevron sits just
+   inside it rather than off the screen. */
+@media (max-width: 767px) {
+  .websidian-prose .wsd-fold-toggle {
+    left: -1.4rem;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+.websidian-prose [data-folded-away] {
+  display: none !important;
+}
+/* A folded heading trails a quiet "…", so the hidden text is not mistaken
+   for missing text. */
+.websidian-prose :is(h1, h2, h3, h4, h5, h6):has(> .wsd-fold-toggle[data-folded])::after {
+  content: " …";
+  color: var(--wsd-muted);
+  font-weight: 400;
+}
+.websidian-prose .wsd-heading-link {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 0.35em;
+  padding: 0.1em;
+  border-radius: 0.2em;
+  color: var(--wsd-muted);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--wsd-dur-1, 120ms) var(--wsd-ease-out, ease-out);
+  user-select: none;
+}
+.websidian-prose .wsd-heading-link svg {
+  width: 0.62em;
+  height: 0.62em;
+}
+/* Out of sight, and out of reach, until the heading is clicked
+   (components/note-view.tsx sets data-link-shown); a keyboard still reaches
+   it by Tab. */
+.websidian-prose .wsd-heading-link {
+  pointer-events: none;
+}
+.websidian-prose :is(h1, h2, h3, h4, h5, h6)[data-link-shown] > .wsd-heading-link,
+.websidian-prose .wsd-heading-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.websidian-prose .wsd-heading-link:hover {
+  color: var(--wsd-accent);
+}
+
+/* ── Book scanner viewfinder ───────────────────────────────────────────────
+   Scanning is the one place in the app where the person is looking at the
+   screen but acting with their hands, on an object in front of them. They
+   cannot read a status line while aiming a phone at a spine, so the feedback
+   is shape and colour: a line that sweeps while it is looking, brackets that
+   snap green on a hit and red on a miss, and a flash across the whole frame
+   that is visible in peripheral vision. */
+@keyframes wsdScanSweep {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+.wsd-scan-sweep {
+  animation: wsdScanSweep 1.9s ease-in-out infinite;
+}
+
+/* A wash of colour over the whole viewfinder — the part that registers when
+   you are looking at the book and not at the screen. */
+@keyframes wsdScanFlash {
+  0% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.wsd-scan-flash {
+  animation: wsdScanFlash 0.5s ease-out backwards;
+}
+
+/* The brackets taking hold of the code. */
+@keyframes wsdScanPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.wsd-scan-pop {
+  animation: wsdScanPop 0.4s ease-out backwards;
+}
+
+/* The book that was just read, rising into view over the camera. */
+@keyframes wsdScanCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(0.9rem) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wsd-scan-card-in {
+  animation: wsdScanCardIn var(--wsd-dur-4, 320ms) var(--wsd-ease-out, ease-out) backwards;
+}
+
+/* The tally ticking up. */
+@keyframes wsdCountBump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.wsd-count-bump {
+  animation: wsdCountBump 0.42s ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Only the ones that do not read the duration tokens are still listed here
+     by hand; everything token-driven is already collapsed to a frame by the
+     switch at the top of this file. */
+  .wsd-line-flash,
+  .wsd-scan-flash,
+  .wsd-scan-pop,
+  .wsd-count-bump {
+    animation: none;
+  }
+  /* Not merely stopped: the sweep's own keyframes start it invisible, so
+     without this the "it is looking" cue would disappear entirely. Held
+     still in the middle of the band instead. */
+  .wsd-scan-sweep {
+    animation: none;
+    opacity: 0.7;
+    transform: translateY(50%);
+  }
+}
+
+/* Content-pane transition between the file list and an open note, driven by
+   React's <ViewTransition> in workspace-shell.tsx. transitionTypes tag each
+   navigation (`nav-forward` opens a note, `nav-back` returns to the list);
+   an untagged navigation (e.g. router.refresh()) resolves to `default: "none"`
+   in the component and never reaches these rules. Desktop keeps the docked
+   sidebar and note pane side by side, so no slide plays there.
+   These ran for a long time only on paper. The wrapper used to sit in
+   workspace-shell.tsx, which a *layout* renders, and a layout persists across
+   navigation: the element never enters or leaves, React takes its update path,
+   and `default: "none"` suppresses it — `document.startViewTransition` was
+   never called, tagged or not. It is in each page.tsx now
+   (components/nav-transition.tsx), which is what Next's guide says to do
+   (01-app/02-guides/view-transitions.md, "Put the wrapper in each page.tsx,
+   not the layout"). Measured since: one call per board→note navigation, none
+   on a browser back or a reload. The notes board's own open animation does
+   not go through here; see useOpenFromCard in workspace-shell.tsx. */
+@media (max-width: 767px) {
+  ::view-transition-old(.wsd-nav-forward) {
+    animation:
+      150ms ease-in both wsdNavFadeOut,
+      240ms ease-in-out both wsdNavSlideOutForward;
+  }
+  ::view-transition-new(.wsd-nav-forward) {
+    animation:
+      180ms ease-out 90ms both wsdNavFadeIn,
+      240ms ease-in-out both wsdNavSlideInForward;
+  }
+  ::view-transition-old(.wsd-nav-back) {
+    animation:
+      150ms ease-in both wsdNavFadeOut,
+      240ms ease-in-out both wsdNavSlideOutBack;
+  }
+  ::view-transition-new(.wsd-nav-back) {
+    animation:
+      180ms ease-out 90ms both wsdNavFadeIn,
+      240ms ease-in-out both wsdNavSlideInBack;
+  }
+}
+@keyframes wsdNavFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes wsdNavFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wsdNavSlideOutForward {
+  to {
+    translate: -24px 0;
+  }
+}
+@keyframes wsdNavSlideInForward {
+  from {
+    translate: 24px 0;
+  }
+}
+@keyframes wsdNavSlideOutBack {
+  to {
+    translate: 24px 0;
+  }
+}
+@keyframes wsdNavSlideInBack {
+  from {
+    translate: -24px 0;
+  }
+}
+/* Let clicks reach the live page while a transition's snapshot overlay is up. */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Smooth open/close for <details> using ::details-content + interpolate-size.
+   Animates block-size between 0 and auto, plus opacity, in both directions. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      content-visibility 0.2s allow-discrete,
+      opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      block-size 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details::details-content {
+    transition: none;
+  }
+}
+
+/* Minimal typographic styles for rendered Markdown notes. */
+.websidian-prose {
+  font-family: var(--wsd-note-font);
+  font-size: var(--wsd-note-font-size);
+  line-height: var(--wsd-note-line-height);
+  word-wrap: break-word;
+}
+
+/* The inline note title (components/inline-title.tsx) shares the note-font
+   token (but not the size — the title has its own fixed heading-like size).
+   The settings-modal font preview shares both, for a true live preview. */
+.wsd-note-title {
+  font-family: var(--wsd-note-font);
+}
+.wsd-font-preview {
+  font-family: var(--wsd-note-font);
+  font-size: var(--wsd-note-font-size);
+}
+/* Live-preview boxes for the Interface font and Monospace font pickers,
+   analogous to .wsd-font-preview above. */
+.wsd-ui-preview {
+  font-family: var(--wsd-ui-font);
+}
+.wsd-code-preview {
+  font-family: var(--wsd-code-font);
+}
+.websidian-prose > * + * {
+  /* The rendered form of a blank line — see --wsd-blank-line. */
+  margin-top: var(--wsd-blank-line);
+}
+/* Block drag-to-reorder: the drop indicator is a thin line drawn above or below
+   the hovered block, toggled via the `data-drop` attribute during dragover so
+   hovering never re-renders the Markdown tree. */
+.wsd-block[data-drop="before"]::before,
+.wsd-block[data-drop="after"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-blue-500);
+  pointer-events: none;
+}
+.wsd-block[data-drop="before"]::before {
+  top: -0.5rem;
+}
+.wsd-block[data-drop="after"]::after {
+  bottom: -0.5rem;
+}
+.websidian-prose h1,
+.websidian-prose h2,
+.websidian-prose h3,
+.websidian-prose h4 {
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.75rem;
+  scroll-margin-top: 5rem;
+  color: var(--wsd-heading);
+}
+.websidian-prose h1 {
+  font-size: 1.875rem;
+}
+.websidian-prose h2 {
+  font-size: 1.5rem;
+}
+.websidian-prose h3 {
+  font-size: 1.25rem;
+}
+/* Where an in-page link just landed you.
+   
+   Following one — a footnote's number, its ↩, a link to a heading — moves the
+   page without saying what it moved to, and on a long note the arrival is a
+   guess: the thing you asked for is somewhere in the screenful that just
+   appeared. So it is washed for three seconds and then is not.
+
+   `box-shadow` rather than padding, so the wash reaches a little outside the
+   text without reflowing the line it is in — which matters most for a
+   footnote's superscript, a single digit that would otherwise be lit so
+   faintly you would look for it. `:target` for an address arrived at, which
+   the browser keeps: it survives a reload of the same address. And
+   `.wsd-arrived` for a link followed inside the note — the read view moves
+   the page itself and writes the address with `replaceState`, which does not
+   change `:target`, so it marks the element it moved to instead
+   (note-view.tsx, jumpToSection). */
+@keyframes wsdTargetFlash {
+  0%,
+  70% {
+    background-color: var(--wsd-target-wash);
+    box-shadow: 0 0 0 0.25rem var(--wsd-target-wash);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0.25rem transparent;
+  }
+}
+.websidian-prose :target,
+.websidian-prose .wsd-arrived {
+  --wsd-target-wash: color-mix(in srgb, var(--wsd-accent) 22%, transparent);
+  border-radius: 0.25rem;
+  /* Clear of the controls floating over the top of the note. */
+  scroll-margin-top: 5rem;
+  animation: wsdTargetFlash 3s ease-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The same three seconds, arriving and leaving at once rather than fading:
+     the point is to be seen, and the fade is the only part that is motion. */
+  .websidian-prose :target,
+  .websidian-prose .wsd-arrived {
+    animation-timing-function: step-end;
+  }
+}
+
+.websidian-prose a {
+  color: var(--wsd-link);
+  text-decoration: underline;
+}
+
+/* A footnote's two ends: the marker in the text, and the ↩ beside the note.
+   Both are anchors, and neither is a link — a link is somewhere else, and
+   these are both *this note*, a few lines up or down. Drawn as links they sat
+   in a sentence looking exactly like the references around them that do leave,
+   so the one thing a reader needs to know before clicking — am I staying? —
+   was the one thing the page would not say.
+
+   So: no underline, and the marker gets its brackets back. `[1]` is how a
+   footnote has been written in print for as long as there have been
+   footnotes, and it is also what keeps a lone superscript digit from reading
+   as part of the word before it.
+
+   Inside the brackets, the number takes the link colour and the brackets do
+   not. The brackets are punctuation — they say "this is a marker" — and the
+   number is the part you press, so colouring only the number is the same
+   division this editor makes everywhere else: the marker is dim, what the
+   marker is about is not. */
+.websidian-prose a[data-footnote-ref],
+.websidian-prose a.data-footnote-backref {
+  text-decoration: none;
+}
+.websidian-prose a[data-footnote-ref] {
+  color: var(--wsd-link);
+}
+.websidian-prose a.data-footnote-backref {
+  color: var(--wsd-footnote, #71717a);
+}
+.websidian-prose a[data-footnote-ref]::before,
+.websidian-prose a[data-footnote-ref]::after {
+  color: var(--wsd-footnote, #71717a);
+}
+.websidian-prose a[data-footnote-ref]::before {
+  content: "[";
+}
+.websidian-prose a[data-footnote-ref]::after {
+  content: "]";
+}
+/* A citation written as plain `[1]` and linked to its source
+   (lib/markdown/rehype-citations.ts): drawn the way a footnote's marker is —
+   dim brackets, the number in the link colour, no underline — at the size of
+   the text around it, since that is how it was written. */
+.websidian-prose .wsd-cite-mark {
+  color: var(--wsd-footnote, #71717a);
+}
+.websidian-prose a.wsd-cite {
+  color: var(--wsd-link);
+  text-decoration: none;
+}
+/* Still something you can press, and still says so when pointed at — the
+   underline is the affordance, the colour was the misdirection. */
+.websidian-prose a.wsd-cite:hover,
+.websidian-prose a[data-footnote-ref]:hover,
+.websidian-prose a.data-footnote-backref:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.websidian-prose ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+/* The list of sources itself, numbered the way it is cited: `[1]`, not
+   `1.`. Sources are written as footnotes (`[^1]` in the text, `[^1]: …` at
+   the end), and the number a reader presses in the text should be the number
+   they find here, in the same brackets — numeric citation, linked both ways.
+
+   A grid rather than `::marker`, which Safari will not give content to: the
+   number in its own column, the source's paragraphs beside it, so a source
+   that wraps stays indented under itself rather than under its number. */
+.websidian-prose section[data-footnotes] > ol {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: wsd-source;
+}
+.websidian-prose section[data-footnotes] > ol > li {
+  counter-increment: wsd-source;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.5em;
+}
+.websidian-prose section[data-footnotes] > ol > li::before {
+  content: "[" counter(wsd-source) "]";
+  color: var(--wsd-footnote, #71717a);
+  font-variant-numeric: tabular-nums;
+}
+.websidian-prose section[data-footnotes] > ol > li > * {
+  grid-column: 2;
+}
+.websidian-prose ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+/* A nested numbered list counts in letters, and one further in, in roman
+   numerals — the editor draws its markers the same way
+   (lib/markdown/live-preview.ts). */
+.websidian-prose ol ol {
+  list-style-type: lower-alpha;
+}
+.websidian-prose ol ol ol {
+  list-style-type: lower-roman;
+}
+/* A list written inside a table cell (lib/markdown/rehype-table-lists.ts). It
+   sits in a cell, so it gets a tighter indent than a list in the body and no
+   outer margin — the cell's padding is already the spacing. */
+.websidian-prose .wsd-cell-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  text-align: left;
+}
+.websidian-prose .wsd-cell-list li + li {
+  margin-top: 0.15em;
+}
+.websidian-prose blockquote {
+  border-left: 3px solid var(--wsd-border);
+  padding-left: 1rem;
+  color: var(--wsd-muted);
+}
+/* A block's `^id` in the editor (live-preview.ts): there, but quiet. */
+.cm-content .cm-lp-block-id {
+  color: var(--wsd-muted);
+  opacity: 0.6;
+  font-size: 0.85em;
+}
+/* A block someone linked to (`[[Note#^id]]`), washed when arrived at. */
+.websidian-prose .wsd-block-ref.wsd-arrived {
+  background: color-mix(in srgb, var(--wsd-accent) 14%, transparent);
+  border-radius: 0.375rem;
+  transition: background-color 0.6s ease;
+}
+/* `==highlight==` (rehype-highlight-marks.ts; .cm-lp-highlight in the editor):
+   a highlighter-pen yellow, light enough to read through in either mode. */
+.websidian-prose mark,
+.cm-content .cm-lp-highlight {
+  background: color-mix(in srgb, #facc15 38%, transparent);
+  color: inherit;
+  border-radius: 0.15em;
+  padding: 0 0.1em;
+}
+/* Link previews (components/link-preview.tsx): the note drawn small, its
+   headings scaled down so a card is a glance, not a page. */
+.wsd-link-preview .websidian-prose {
+  font-size: inherit;
+}
+.wsd-link-preview .websidian-prose :is(h1, h2, h3) {
+  font-size: 1.15em;
+  margin: 0.6em 0 0.3em;
+}
+.wsd-link-preview .websidian-prose > article > :first-child,
+.wsd-link-preview .websidian-prose > :first-child {
+  margin-top: 0.25em;
+}
+/* Embedded notes (`![[Note]]`, components/note-embed.tsx): the other note's
+   text in a frame, with its name as a link above it. A bar down the left,
+   like a quote, so it reads as "from elsewhere", not as this note's own. */
+.websidian-prose .wsd-note-embed-host {
+  margin: 1em 0;
+}
+.websidian-prose .wsd-note-embed {
+  border-left: 3px solid color-mix(in srgb, var(--wsd-accent) 55%, transparent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: color-mix(in srgb, var(--wsd-muted) 6%, transparent);
+  padding: 0.5rem 1rem 0.75rem;
+}
+.websidian-prose .wsd-note-embed-head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--wsd-ui-font);
+  font-size: 0.75rem;
+  color: var(--wsd-muted);
+}
+.websidian-prose .wsd-note-embed-head::before {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.websidian-prose .wsd-note-embed-head a.wsd-note-embed-title {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+.websidian-prose .wsd-note-embed-head a.wsd-note-embed-title:hover {
+  color: var(--wsd-accent);
+  text-decoration: underline;
+}
+.websidian-prose .wsd-note-embed-body > article {
+  /* The embedded note's own article: no second fade, no extra outer margin. */
+  animation: none;
+}
+.websidian-prose .wsd-note-embed-body > article > :first-child {
+  margin-top: 0.5rem;
+}
+.websidian-prose .wsd-note-embed-body > article > :last-child {
+  margin-bottom: 0;
+}
+.websidian-prose .wsd-note-embed-note {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--wsd-muted);
+}
+/* Callouts (lib/markdown/rehype-callouts.ts): `> [!type] Title`, as Obsidian
+   draws them. One colour per type, used for the tint, the bar and the title. */
+.websidian-prose .callout,
+.cm-line.cm-lp-callout {
+  --callout: 8, 109, 221;
+}
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="abstract"],
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="tip"] { --callout: 0, 191, 188; }
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="success"] { --callout: 8, 185, 78; }
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="question"],
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="warning"] { --callout: 236, 117, 0; }
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="failure"],
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="danger"],
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="bug"] { --callout: 233, 49, 71; }
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="example"] { --callout: 120, 82, 238; }
+:is(.websidian-prose .callout, .cm-line.cm-lp-callout)[data-callout="quote"] { --callout: 158, 158, 158; }
+.websidian-prose .callout {
+  margin: 1em 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid rgb(var(--callout));
+  border-radius: 0.5rem;
+  background: rgba(var(--callout), 0.1);
+}
+.websidian-prose .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: rgb(var(--callout));
+}
+.websidian-prose .callout-icon {
+  flex-shrink: 0;
+}
+.websidian-prose .callout-title-text {
+  min-width: 0;
+}
+.websidian-prose .callout-content {
+  margin-top: 0.5rem;
+}
+.websidian-prose .callout-content > :first-child {
+  margin-top: 0;
+}
+.websidian-prose .callout-content > :last-child {
+  margin-bottom: 0;
+}
+.websidian-prose details.callout > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.websidian-prose details.callout > summary::-webkit-details-marker {
+  display: none;
+}
+/* The fold chevron, after the title: right when folded, down when open. */
+.websidian-prose details.callout > summary::after {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 150ms;
+}
+.websidian-prose details.callout[open] > summary::after {
+  transform: rotate(45deg);
+}
+.websidian-prose details.callout:not([open]) > .callout-title {
+  margin-bottom: 0;
+}
+.websidian-prose code {
+  background: var(--wsd-code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+  font-family: var(--wsd-code-font);
+  font-size: 0.9em;
+}
+.websidian-prose pre {
+  /* Settings → Font → code line height; unset, the body's. */
+  line-height: var(--wsd-code-line-height, var(--wsd-note-line-height));
+  background: var(--wsd-pre-bg);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  /* Cap at the column width so long lines scroll inside the box instead of
+     stretching the page (works with the min-w-0 flex parents). */
+  max-width: 100%;
+}
+.websidian-prose pre code {
+  background: none;
+  padding: 0;
+}
+.websidian-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.375rem;
+}
+/* Wide block math ($$…$$) scrolls horizontally inside its box instead of
+   stretching the page (KaTeX renders it as a centered, non-wrapping block). */
+.websidian-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.5rem 0;
+}
+.websidian-prose table {
+  border-collapse: collapse;
+  /* Grow to the content width so the scroll wrapper (max-w-full + overflow-x)
+     can scroll wide tables; min-width keeps narrow tables filling the column. */
+  width: max-content;
+  min-width: 100%;
+}
+.websidian-prose th,
+.websidian-prose td {
+  border: 1px solid var(--wsd-border);
+  padding: 0.4rem 0.7rem;
+}
+/* The docs' tables are reference tables — a key, its values, a sentence
+   about it — read on a phone as often as on a desktop. Sized to the content
+   (above), a cell never wrapped, and a one-sentence cell sent the whole table
+   sideways. In the docs they fill the column and wrap instead. A code span
+   (a key, a URI) stays whole: a column is never narrower than its longest
+   one, and a table that still cannot fit scrolls in its wrapper. Notes keep
+   the content-width tables above. */
+html.wsd-docs .websidian-prose table {
+  width: 100%;
+}
+html.wsd-docs .websidian-prose th,
+html.wsd-docs .websidian-prose td {
+  vertical-align: top;
+}
+
+/* Docs hierarchy: three levels a reader can tell apart at a glance — the
+   page's title and one-line purpose, its sections, and the body — with
+   space, not boxes, separating the sections.
+   - Sections (h2) get a wide gap above; sub-sections (h3) a smaller one.
+   - Tables read as data, not as a grid: rules between rows only, a quiet
+     header, no outer frame.
+   - The "next page" link closes the page as plain text under a rule. */
+html.wsd-docs .wsd-docs-lead {
+  margin: 0.75rem 0 2.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--wsd-ink-secondary);
+}
+html.wsd-docs .websidian-prose h2 {
+  margin-top: 3.5rem;
+  font-size: 1.375rem;
+}
+html.wsd-docs .websidian-prose h3 {
+  margin-top: 2.25rem;
+  font-size: 1.0625rem;
+}
+html.wsd-docs .websidian-prose th,
+html.wsd-docs .websidian-prose td {
+  border-width: 0 0 1px;
+  border-color: var(--wsd-line-subtle);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+}
+html.wsd-docs .websidian-prose th {
+  border-color: var(--wsd-line);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--wsd-ink-muted);
+}
+/* Callouts in the docs are supplementary, so they recede: no tinted card and
+   no icon, a thin rule in the callout's colour, the title in the body colour.
+   A folded one reads as a quiet "more" row the reader may open. A warning
+   keeps its colour on the title, the one callout meant to stop the eye. */
+html.wsd-docs .websidian-prose .callout {
+  margin: 1.5rem 0;
+  padding: 0.125rem 0 0.125rem 1rem;
+  border-left: 2px solid rgba(var(--callout), 0.6);
+  border-radius: 0;
+  background: none;
+}
+html.wsd-docs .websidian-prose .callout-icon {
+  display: none;
+}
+html.wsd-docs .websidian-prose .callout-title {
+  color: var(--wsd-ink);
+  font-size: 0.9375rem;
+}
+html.wsd-docs .websidian-prose .callout-content {
+  color: var(--wsd-ink-secondary);
+  font-size: 0.9375rem;
+}
+html.wsd-docs .websidian-prose details.callout {
+  border-left-color: var(--wsd-line);
+}
+html.wsd-docs .websidian-prose details.callout > .callout-title {
+  font-weight: 500;
+  color: var(--wsd-ink-secondary);
+}
+html.wsd-docs .websidian-prose :is(.callout[data-callout="warning"], .callout[data-callout="danger"]) > .callout-title {
+  color: rgb(var(--callout));
+}
+/* Room after the page's end, so a section picked in the sidebar can be
+   scrolled up to the top of the screen even when it is the last one, rather
+   than stopping wherever the page runs out. The space is one screen less the
+   top bar and the gap a heading keeps under it (its scroll-margin-top). */
+html.wsd-docs .wsd-docs-article::after {
+  content: "";
+  display: block;
+  height: calc(100vh - var(--wsd-docs-top) - 5rem);
+}
+html.wsd-docs .wsd-docs-next {
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--wsd-line-subtle);
+}
+html.wsd-docs .wsd-docs-next a {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+html.wsd-docs .wsd-docs-next-label {
+  font-size: 0.75rem;
+  color: var(--wsd-ink-muted);
+}
+html.wsd-docs .wsd-docs-next-title {
+  font-weight: 600;
+  color: var(--wsd-link);
+}
+.websidian-prose hr {
+  border: none;
+  border-top: 1px solid var(--wsd-border);
+}
+
+/* In-editor live-preview block widgets (lib/markdown/live-preview.ts). Rendered
+   inside CodeMirror, so they don't inherit .websidian-prose styling. */
+.cm-lp {
+  /* Padding, never margin, for the vertical gap. CodeMirror sizes a replaced
+     block from the widget element's *border box*, so a vertical margin is
+     spacing the browser lays out but the height map never hears about: every
+     block below a widget ends up drawn one margin-pair too high, and anything
+     positioned from the height map — the block highlight, the gutter handles,
+     coordsAtPos — drifts further with each widget above it. Padding is inside
+     the measured box, so the model and the screen agree. */
+  padding-block: 0.6rem;
+  /* Matches .cm-line's padding, so widgets sit in the same column as text. A
+     block widget replaces its line, so it is a child of .cm-content with no
+     .cm-line around it to inherit that padding from. */
+  margin-left: var(--wsd-cm-line-pad-left);
+  margin-right: var(--wsd-cm-line-pad-right);
+  cursor: text;
+}
+/* In-editor rendered code fences / horizontal rules (fence-widgets.ts). The
+   `websidian-prose` class on the widget reuses the read view's exact styling
+   (pre background, hljs palette, hr border) so edit and view match; long code
+   lines scroll inside the <pre>'s own overflow-x box (`.websidian-prose pre`),
+   never widening the page. */
+.cm-lp-fence pre {
+  margin: 0;
+}
+/* A ```mermaid diagram and a $$ formula, previewed in the editor (DR-14).
+   Centred as the reading view draws them; a wide one scrolls sideways inside
+   its own box. A click puts the caret in the source. */
+.cm-lp-diagram,
+.cm-lp-math {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 0.5em 0;
+  cursor: text;
+}
+.cm-lp-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+.cm-lp-diagram-status {
+  color: var(--wsd-ink-faint);
+  font-size: 0.85em;
+}
+.cm-lp-diagram-error {
+  color: #b91c1c;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+}
+.dark .cm-lp-diagram-error {
+  color: #fca5a5;
+}
+.cm-lp-hr {
+  /* The `---` carries no vertical spacing of its own. In the editor's block
+     model the blank lines above and below it are each their own block, so they
+     already provide the separation — letting the widget add its own spacing as
+     well double-spaced it. Instead the rule sits on a single normal-height line
+     (so the gutter aligns per line) and the adjacent blank-line blocks do the
+     separating. */
+  padding: 0;
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--wsd-note-line-height) * 1em); /* one body line */
+  cursor: text;
+}
+.cm-lp-hr hr {
+  margin: 0;
+  width: 100%;
+}
+.cm-lp-table {
+  overflow-x: auto;
+  /* Positioned so the live widget's drag drop-line can be placed against the
+     scrolled content rather than the viewport. */
+  position: relative;
+}
+.cm-lp-table table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  font-size: 0.95em;
+}
+.cm-lp-table th,
+.cm-lp-table td {
+  border: 1px solid var(--wsd-border);
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+}
+.cm-lp-table th {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--wsd-muted) 10%, transparent);
+}
+/* Live table widget (lib/markdown/table-widget.ts): Notion-style editing —
+   cells are contentEditable islands that write back to the Markdown source,
+   column/row handles open insert/delete/align menus, "+" bars append a
+   row/column, and ‹› reveals the raw source. */
+.wsd-cm-tbl {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.cm-lp-table th,
+.cm-lp-table td {
+  position: relative;
+}
+.wsd-cm-cell {
+  display: block;
+  /* Room to type into from the start: an inserted table is empty, and at
+     2.5ch its cells were slivers. */
+  min-width: 6ch;
+  min-height: 1.35em;
+  outline: none;
+  cursor: text;
+  caret-color: var(--wsd-accent);
+  white-space: pre-wrap;
+}
+/* Inline code in a table cell, drawn while the cell is not being typed in
+   (lib/markdown/table-widget.ts): the body's chip, in the code font. */
+.wsd-cm-cell .wsd-cm-cell-code {
+  font-family: var(--wsd-code-font);
+}
+/* Notion-like focused-cell ring. */
+.cm-lp-table th:focus-within,
+.cm-lp-table td:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--wsd-accent) 55%, transparent);
+  outline-offset: -1px;
+}
+/* Column (⋯, top of the header cell) and row (⋮, left edge of the row) handles,
+   revealed on hover of their column header / row. */
+.wsd-cm-handle {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--wsd-border);
+  border-radius: 0.25rem;
+  background: var(--background);
+  color: var(--wsd-muted);
+  font-size: 0.7rem;
+  line-height: 1;
+  /* Also a drag grip (drag to reorder the row/column); touch-action keeps a
+     touch drag from scrolling the page instead. */
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 5;
+}
+.wsd-cm-handle:hover {
+  color: var(--wsd-accent);
+  border-color: var(--wsd-accent);
+}
+/* The column grip sits on the header's top border, half above it, so it
+   never covers the header's words; the table's scroller keeps room above for
+   it (.wsd-cm-tbl .cm-lp-table). The row grip is a thin bar in the first
+   cell's left padding, clear of the text. */
+.wsd-cm-handle-col {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 1.5rem;
+  height: 0.85rem;
+}
+.wsd-cm-handle-row {
+  left: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.55rem;
+  height: 1.3rem;
+}
+.cm-lp-table th:hover > .wsd-cm-handle-col,
+.cm-lp-table tr:hover .wsd-cm-handle-row,
+.wsd-cm-handle:focus-visible {
+  opacity: 1;
+}
+/* Touch has no hover to reveal the grips, so rows/columns could not be moved or
+   deleted there at all — the ⋮/⋯ handles stayed invisible and untappable. Where
+   there is no hover, show them persistently and give them a larger tap target.
+   (Pointer devices keep the hover-to-reveal behaviour above.) */
+@media (hover: none) {
+  /* Shown for the table being edited — a cell in it has focus — rather than
+     on every table at once, where a row of grips over each header was most
+     of what a phone showed of a table. */
+  .wsd-cm-handle,
+  .wsd-cm-bar,
+  .wsd-cm-src {
+    pointer-events: none;
+  }
+  .wsd-cm-tbl:focus-within .wsd-cm-handle,
+  .wsd-cm-tbl:focus-within .wsd-cm-bar,
+  .wsd-cm-tbl:focus-within .wsd-cm-src {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .wsd-cm-handle-col {
+    height: 1.1rem;
+  }
+  /* The bigger row grip sits on the table's left border, half outside it,
+     like the column grip on the top one; the scroller keeps room for it. */
+  .wsd-cm-handle-row {
+    width: 1.1rem;
+    left: 0;
+    transform: translate(-50%, -50%);
+  }
+  .wsd-cm-tbl .cm-lp-table {
+    padding-left: 0.6rem;
+    margin-left: -0.6rem;
+  }
+}
+/* Dragging a row/column: the grabbed one dims and keeps its handle visible
+   (the pointer has usually left it), and a line marks where it will land. */
+.wsd-cm-tbl-dragging {
+  user-select: none;
+}
+.wsd-cm-tbl-dragging .wsd-cm-handle,
+.wsd-cm-tbl-dragging .wsd-cm-cell {
+  cursor: grabbing;
+}
+.wsd-cm-drag-src {
+  opacity: 0.45;
+}
+.wsd-cm-drag-src .wsd-cm-handle {
+  opacity: 1;
+}
+.wsd-cm-drop {
+  position: absolute;
+  background: var(--wsd-accent);
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 6;
+}
+.wsd-cm-drop-col {
+  width: 2px;
+}
+.wsd-cm-drop-row {
+  height: 2px;
+}
+/* ‹› — edit the table as raw Markdown. In the bottom-right corner, the square
+   where the "+ row" bar and the "+ column" bar meet, so it covers no cell.
+   Anchored to the table, not to `.cm-lp`'s padding box — the widget's vertical
+   gap lives in that padding, so the offset has to skip it. */
+.wsd-cm-src {
+  position: absolute;
+  bottom: 0.6rem;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 1px solid var(--wsd-border);
+  border-left: none;
+  border-radius: 0 0 0.25rem 0;
+  background: var(--background);
+  color: var(--wsd-muted);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 5;
+}
+.wsd-cm-tbl:hover .wsd-cm-src {
+  opacity: 0.85;
+}
+.wsd-cm-src:hover {
+  opacity: 1;
+  color: var(--wsd-accent);
+  border-color: var(--wsd-accent);
+}
+.wsd-cm-tbl-row {
+  display: flex;
+  align-items: stretch;
+}
+.wsd-cm-tbl .cm-lp-table {
+  min-width: 0;
+  /* Room above the header for the column grips that sit on its top border
+     (the scroller would clip them otherwise), taken back out of the gap
+     above the table so the table itself does not move. */
+  padding-top: 0.6rem;
+  margin-top: -0.6rem;
+}
+.wsd-cm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--wsd-border);
+  color: var(--wsd-muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.12s ease,
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+.wsd-cm-tbl:hover .wsd-cm-bar,
+.wsd-cm-tbl:focus-within .wsd-cm-bar,
+.wsd-cm-bar:focus-visible {
+  opacity: 1;
+}
+.wsd-cm-bar:hover {
+  background-color: color-mix(in srgb, var(--wsd-accent) 12%, transparent);
+  color: var(--wsd-accent);
+}
+.wsd-cm-bar-col {
+  width: 1.25rem;
+  align-self: stretch;
+  border-left: none;
+  border-radius: 0 0.25rem 0.25rem 0;
+}
+.wsd-cm-bar-row {
+  height: 1.15rem;
+  /* Short of the corner, which is ‹›'s. */
+  width: calc(100% - 1.25rem);
+  margin-top: 1px;
+  border-radius: 0 0 0.25rem 0.25rem;
+}
+/* Focused caret: a blink, with the accent halo around the bar while it is on.
+   CodeMirror's own blink is off (cursorBlinkRate: 0 in markdown-editor.tsx) so
+   the timing and the look are ours.
+
+   The rate is the classic 530ms half-cycle every terminal and editor uses — it
+   is the one people read as "a caret" rather than as something flashing. The
+   edges are 3% ramps rather than a hard cut, which at this duration is about
+   30ms: crisp to look at, without the strobe of a true step.
+
+   It holds still while you are typing (`.wsd-typing`, set by
+   lib/markdown/caret-typing.ts): a caret flickering under your own fingers
+   makes the letters look like they are arriving unevenly. */
+.cm-editor.cm-focused .cm-cursor-primary {
+  border-radius: 1px;
+  animation: wsdCaretBlink 1.06s linear infinite;
+}
+@keyframes wsdCaretBlink {
+  0%,
+  47% {
+    opacity: 1;
+    box-shadow:
+      0 0 4px 0.5px color-mix(in srgb, var(--wsd-accent) 70%, transparent),
+      0 0 9px 2px color-mix(in srgb, var(--wsd-accent) 38%, transparent);
+  }
+  50%,
+  97% {
+    opacity: 0;
+    box-shadow: none;
+  }
+  100% {
+    opacity: 1;
+    box-shadow:
+      0 0 4px 0.5px color-mix(in srgb, var(--wsd-accent) 70%, transparent),
+      0 0 9px 2px color-mix(in srgb, var(--wsd-accent) 38%, transparent);
+  }
+}
+/* Typing: solid, halo and all. Gliding too (lib/markdown/caret-glide.ts):
+   the caret may be in the dark half of its blink when it sets off, and a
+   caret that is invisible for half its own flight is worse than one that
+   jumps. */
+.cm-editor.wsd-typing.cm-focused .cm-cursor-primary,
+.cm-editor.wsd-caret-gliding.cm-focused .cm-cursor-primary {
+  animation: none;
+  opacity: 1;
+  box-shadow:
+    0 0 4px 0.5px color-mix(in srgb, var(--wsd-accent) 70%, transparent),
+    0 0 9px 2px color-mix(in srgb, var(--wsd-accent) 38%, transparent);
+}
+/* The caret's trail: one bar, stretched from where the caret was to where it
+   is now and then retracted into it (lib/markdown/caret-glide.ts). It is
+   invisible at rest — the plugin animates it with `fill: none`, so this is
+   what the element goes back to the moment the streak is over or cancelled. */
+.wsd-caret-trail {
+  position: absolute;
+  transform-origin: left center;
+  border-radius: 1px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--wsd-accent) 12%, transparent),
+    color-mix(in srgb, var(--wsd-accent) 85%, transparent)
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+/* Respect reduced-motion: keep the soft halo, drop the blinking. The glide and
+   the trail are already off in JS (caretMotionPlan); the trail is hidden here
+   as well so a streak mid-flight when the preference changes cannot linger. */
+@media (prefers-reduced-motion: reduce) {
+  .cm-editor.cm-focused .cm-cursor-primary {
+    animation: none;
+    opacity: 1;
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--wsd-accent) 45%, transparent);
+  }
+  .wsd-caret-trail {
+    display: none;
+  }
+}
+/* Notion-style block gutter (lib/markdown/block-gutter.ts): a "+" (insert
+   below) and "⠿" (drag to reorder) handle per top-level block, revealed on
+   editor hover. */
+.cm-block-gutter {
+  min-width: var(--wsd-block-gutter);
+  width: var(--wsd-block-gutter);
+  border: none;
+}
+.cm-block-handle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 100%;
+  padding-right: 4px;
+  padding-left: 2px;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+/* Notion-style reveal: the handle shows for the block the caret is in (the
+   active block, `.cm-block-handle-active`) and for the block under the pointer
+   (`.cm-block-handle-hover`) — both driven from block-gutter.ts — so at rest
+   only your current block carries a handle instead of every block. */
+.cm-block-handle-active,
+.cm-block-handle-hover,
+.cm-block-handle:hover {
+  opacity: 1;
+}
+.cm-block-insert,
+.cm-block-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Two of these plus the gap and padding above make up --wsd-block-gutter. */
+  width: 1.25rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--wsd-muted);
+  border-radius: 0.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.cm-block-insert {
+  font-size: 1.1rem;
+}
+.cm-block-grip {
+  cursor: grab;
+  font-size: 0.95rem;
+  letter-spacing: -2px;
+}
+.cm-block-grip:active {
+  cursor: grabbing;
+}
+.cm-block-insert:hover,
+.cm-block-grip:hover {
+  background: color-mix(in srgb, var(--wsd-muted) 22%, transparent);
+  color: var(--wsd-accent);
+}
+/* Block highlight (block-gutter.ts hoverLayer): a rounded box hugging a block's
+   actual rendered bounds — drawn in a layer under the text, like the selection,
+   so it never stretches to the full editor width. The active box marks the
+   block the caret is in; the hover box previews the block under the pointer. */
+.cm-block-hover-layer {
+  pointer-events: none;
+}
+.cm-block-hover-box,
+.cm-block-active-box {
+  position: absolute;
+  background: color-mix(in srgb, var(--wsd-muted) 9%, transparent);
+  border-radius: 0.375rem;
+}
+.cm-block-drop {
+  background: color-mix(in srgb, var(--wsd-accent) 12%, transparent);
+}
+/* Blocks selected together from the gutter (Shift+click on handles, #883):
+   one box over all of them, drawn in the hover box's layer and column. */
+.cm-block-selected-box {
+  position: absolute;
+  background: color-mix(in srgb, var(--wsd-accent) 14%, transparent);
+  border-radius: 0.375rem;
+}
+/* A table whose raw source is revealed for editing: keep each pipe row on one
+   line (the editor scrolls horizontally) instead of soft-wrapping it. */
+.cm-line.cm-table-src {
+  white-space: pre;
+}
+/* Per-line heading styling (lib/markdown/heading-lines.ts). Styling the whole
+   line — marker, text, and any wrapped continuation — keeps every heading line
+   a uniform height, unlike sizing only the inline content span. Sizes are
+   relative to the note font (--wsd-note-font-size, inherited by .cm-line) so the
+   Font setting still scales them; the ratios mirror `.websidian-prose h1–h4`. */
+.cm-line.cm-heading {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cm-line.cm-h1 {
+  font-size: 1.875em;
+}
+.cm-line.cm-h2 {
+  font-size: 1.5em;
+}
+.cm-line.cm-h3 {
+  font-size: 1.25em;
+}
+.cm-line.cm-h4 {
+  font-size: 1.1em;
+}
+/* Heading colour, matching the read view's `.websidian-prose h1–h4`: a theme's
+   `--wsd-heading` (default `inherit`) tints the heading *content* while editing,
+   not just when rendered. The `#` markers keep their dimmed processing-
+   instruction colour, which wins over this line colour — so only the text
+   recolours, exactly as the rendered heading has no markers to recolour. Scoped
+   to h1–h4 like the read view; h5/h6 stay body-coloured. */
+.cm-line.cm-h1,
+.cm-line.cm-h2,
+.cm-line.cm-h3,
+.cm-line.cm-h4 {
+  color: var(--wsd-heading);
+}
+/* h5/h6 mirror the read view: bold only, at body size (no `line-height: 1.3`
+   override needed — the shared `.cm-heading` rule already applies it). */
+
+/* Blank lines (lib/markdown/blank-lines.ts) are paragraph separators, not
+   content, so they get their own height rather than a full body line-height.
+   The read view spends the same measure as the margin between blocks, so the
+   gap doesn't change when you switch modes — see --wsd-blank-line. */
+.cm-line.cm-blank-line {
+  line-height: var(--wsd-blank-line);
+}
+/* Drag image (block-gutter.ts): the dragged block follows the cursor. Kept
+   off-screen until the browser snapshots it on dragstart. */
+.cm-block-drag-image {
+  position: fixed;
+  top: -10000px;
+  left: -10000px;
+  box-sizing: border-box;
+  max-width: 90vw;
+  max-height: 50vh;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--background);
+  border: 1px solid var(--wsd-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color: var(--wsd-fg, inherit);
+  white-space: pre-wrap;
+  overflow: hidden;
+  opacity: 0.95;
+  pointer-events: none;
+}
+/* Bottom fade for a drag preview whose block overflows the cap (added in
+   block-gutter.ts only when it actually clips), so the cut reads as a graceful
+   fade instead of a hard slice through the last line. */
+.cm-block-drag-fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2.5rem;
+  background: linear-gradient(to bottom, transparent, var(--background));
+}
+/* Touch has no :hover, so on mobile the handle follows the caret only — it
+   shows for the active block (the one you tapped into) and stays hidden on the
+   rest, same as desktop. The "+" (insert) and the grip's tap menu still work on
+   that visible handle. Keep a comfortable tap target and tuck the gutter right
+   up against the block (no dead gap between the handle and the text). */
+@media (max-width: 767px) {
+  .cm-block-gutter {
+    min-width: 3rem;
+    /* Pull the gutter into the line's left padding so the handle sits right
+       next to the block text instead of a full padding-width away. The line
+       padding is 0.5rem on phones (editorTheme), so the overlap stays under
+       it and never covers glyphs. */
+    margin-right: -0.375rem;
+  }
+  .cm-block-handle {
+    padding-left: 6px;
+    padding-right: 2px;
+    gap: 0;
+  }
+  /* Narrower buttons so "+" and "⠿" sit close together; height keeps the
+     comfortable tap target, and the two adjacent buttons share the width. */
+  .cm-block-insert,
+  .cm-block-grip {
+    width: 1.5rem;
+    height: 1.9rem;
+    border-radius: 0.4rem;
+  }
+  .cm-block-insert {
+    font-size: 1.35rem;
+  }
+  .cm-block-grip {
+    font-size: 1.15rem;
+  }
+}
+.cm-block-drop-before {
+  box-shadow: inset 0 2px 0 0 var(--wsd-accent);
+}
+.cm-block-drop-after {
+  box-shadow: inset 0 -2px 0 0 var(--wsd-accent);
+}
+/* Block menu (click the block grip): turn into / duplicate / delete. */
+/* Built in plain DOM (lib/markdown/dom-menu.ts), so it takes the glass here
+   rather than through a class list. */
+.wsd-block-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 10rem;
+  padding: 0.25rem;
+  border: 1px solid;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+}
+.wsd-block-menu-label {
+  padding: 0.25rem 0.5rem 0.15rem;
+  font-size: 0.7rem;
+  color: var(--wsd-muted);
+}
+.wsd-block-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+/* The keyboard highlight is the hover highlight: opening the menu focuses its
+   first item and ↑/↓ walk them, so the focused item has to read as "this is
+   the one Enter will pick". */
+.wsd-block-menu-item:hover,
+.wsd-block-menu-item:focus {
+  background: color-mix(in srgb, var(--wsd-accent) 14%, transparent);
+  color: var(--wsd-accent);
+  outline: none;
+}
+.wsd-block-menu-divider {
+  height: 1px;
+  margin: 0.25rem 0.25rem;
+  background: var(--wsd-border);
+}
+.cm-lp-code {
+  position: relative;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--wsd-muted) 10%, transparent);
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+}
+.cm-lp-code-lang {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.6rem;
+  font-size: 0.7rem;
+  color: var(--wsd-muted);
+}
+.cm-lp-code pre {
+  margin: 0;
+}
+.cm-lp-code code {
+  font-family: var(--wsd-code-font);
+  font-size: 0.9em;
+  white-space: pre;
+}
+.cm-lp-mermaid {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+.cm-lp-mermaid-error {
+  display: block;
+  font-family: var(--wsd-code-font);
+  font-size: 0.85em;
+  color: #dc2626;
+}
+
+/* Syntax highlighting for rendered code blocks (rehype-highlight → hljs-*).
+   GitHub-style palette, scoped to the prose view and adapting to dark mode. */
+.websidian-prose .hljs {
+  color: inherit;
+  background: transparent;
+}
+.websidian-prose .hljs-comment,
+.websidian-prose .hljs-quote {
+  color: #6a737d;
+  font-style: italic;
+}
+.websidian-prose .hljs-keyword,
+.websidian-prose .hljs-selector-tag,
+.websidian-prose .hljs-literal,
+.websidian-prose .hljs-doctag,
+.websidian-prose .hljs-formula {
+  color: #d73a49;
+}
+.websidian-prose .hljs-string,
+.websidian-prose .hljs-regexp,
+.websidian-prose .hljs-meta .hljs-string {
+  color: #032f62;
+}
+.websidian-prose .hljs-number,
+.websidian-prose .hljs-symbol,
+.websidian-prose .hljs-bullet {
+  color: #005cc5;
+}
+.websidian-prose .hljs-title,
+.websidian-prose .hljs-title.function_,
+.websidian-prose .hljs-section {
+  color: #6f42c1;
+}
+.websidian-prose .hljs-type,
+.websidian-prose .hljs-title.class_,
+.websidian-prose .hljs-built_in {
+  color: #e36209;
+}
+.websidian-prose .hljs-attr,
+.websidian-prose .hljs-attribute,
+.websidian-prose .hljs-variable,
+.websidian-prose .hljs-template-variable {
+  color: #005cc5;
+}
+.websidian-prose .hljs-tag,
+.websidian-prose .hljs-name {
+  color: #22863a;
+}
+.websidian-prose .hljs-meta {
+  color: #6a737d;
+}
+.websidian-prose .hljs-addition {
+  color: #22863a;
+  background: color-mix(in srgb, #22863a 12%, transparent);
+}
+.websidian-prose .hljs-deletion {
+  color: #b31d28;
+  background: color-mix(in srgb, #b31d28 12%, transparent);
+}
+.websidian-prose .hljs-emphasis {
+  font-style: italic;
+}
+.websidian-prose .hljs-strong {
+  font-weight: 600;
+}
+
+.dark .websidian-prose .hljs-comment,
+.dark .websidian-prose .hljs-quote {
+  color: #8b949e;
+}
+.dark .websidian-prose .hljs-keyword,
+.dark .websidian-prose .hljs-selector-tag,
+.dark .websidian-prose .hljs-literal,
+.dark .websidian-prose .hljs-doctag,
+.dark .websidian-prose .hljs-formula {
+  color: #ff7b72;
+}
+.dark .websidian-prose .hljs-string,
+.dark .websidian-prose .hljs-regexp,
+.dark .websidian-prose .hljs-meta .hljs-string {
+  color: #a5d6ff;
+}
+.dark .websidian-prose .hljs-number,
+.dark .websidian-prose .hljs-symbol,
+.dark .websidian-prose .hljs-bullet {
+  color: #79c0ff;
+}
+.dark .websidian-prose .hljs-title,
+.dark .websidian-prose .hljs-title.function_,
+.dark .websidian-prose .hljs-section {
+  color: #d2a8ff;
+}
+.dark .websidian-prose .hljs-type,
+.dark .websidian-prose .hljs-title.class_,
+.dark .websidian-prose .hljs-built_in {
+  color: #ffa657;
+}
+.dark .websidian-prose .hljs-attr,
+.dark .websidian-prose .hljs-attribute,
+.dark .websidian-prose .hljs-variable,
+.dark .websidian-prose .hljs-template-variable {
+  color: #79c0ff;
+}
+.dark .websidian-prose .hljs-tag,
+.dark .websidian-prose .hljs-name {
+  color: #7ee787;
+}
+.dark .websidian-prose .hljs-meta {
+  color: #8b949e;
+}
+.dark .websidian-prose .hljs-addition {
+  color: #7ee787;
+  background: color-mix(in srgb, #7ee787 14%, transparent);
+}
+.dark .websidian-prose .hljs-deletion {
+  color: #ffa198;
+  background: color-mix(in srgb, #ffa198 14%, transparent);
+}
+
+/* Phones put the block-gutter handles right next to the text, so the column is
+   inset less there. Defining it once here keeps `.cm-line` and every block
+   widget in step at both sizes. */
+@media (max-width: 767px) {
+  :root {
+    --wsd-cm-inset: 0.5rem;
+  }
+}
+
+/* The note pane's horizontal padding, on every row that lines up with the note
+   text — the read view, the edit column, the title, the chrome above and below
+   them. On desktop the left side is one block-handle rail wide instead of the
+   plain 2rem, because the editor is pulled that far left so the rail has
+   somewhere to be drawn (see --wsd-block-gutter). Read mode does not need the
+   room, but it has to take the same padding or the text would jump sideways
+   every time you switched modes. */
+/* The note pane's horizontal padding, as tokens rather than literals: the read
+   view spends them as padding on .wsd-note-frame, and the editor reproduces
+   them inside .cm-scroller (the rail for the left, the line's own padding for
+   the right). One number each side, driving both. */
+:root {
+  /* A phone: 1.5rem a side. 1rem put the text and the heading's fold chevron
+     (which hangs in the left margin) against the screen's edge, and let a long
+     line or inline code run to the glass. */
+  --wsd-note-pad-left: 1.5rem;
+  --wsd-note-pad-right: 1.5rem;
+  /* The editor's half of the frame. A phone has no block-handle rail, so the
+     line pays the left padding itself; on desktop the rail is that padding,
+     and the cap applies (the frame's own cap is desktop-only for the same
+     reason — below `md` the note always uses the width it is given). */
+  /* Less the inset the line adds (below), so the editor's text starts where
+     the read view's does and switching modes does not shift it. */
+  --wsd-cm-pad-left: calc(var(--wsd-note-pad-left) - var(--wsd-cm-inset));
+  --wsd-cm-max: none;
+}
+@media (min-width: 768px) {
+  :root {
+    --wsd-note-pad-left: var(--wsd-block-gutter);
+    --wsd-note-pad-right: 2rem;
+    --wsd-cm-pad-left: 0rem;
+    --wsd-cm-max: calc(var(--wsd-note-width) + var(--wsd-note-pad-right));
+  }
+}
+
+/* Where the editor's text column actually begins and ends, counted from
+   .cm-content's edges. It is the page padding above plus the small inset the
+   lines and block widgets share (--wsd-cm-inset).
+
+   This lives on the *line*, not on .cm-content, and that is not a stylistic
+   choice: CodeMirror measures its own selection rectangles from .cm-content's
+   border box plus `.cm-line`'s padding (rectanglesForRange in
+   @codemirror/view). Padding on .cm-content is invisible to that maths, so a
+   selection drawn over a padded content box overshot the text on the right and
+   began short of it on the left — 32px and 0 on desktop, 8px either side on a
+   phone. Put the padding where CodeMirror looks for it and a selection covers
+   the text column exactly, which is the same rectangle the block highlight
+   draws (lib/markdown/block-gutter.ts). */
+:root {
+  --wsd-cm-line-pad-left: calc(var(--wsd-cm-inset) + var(--wsd-cm-pad-left));
+  --wsd-cm-line-pad-right: calc(var(--wsd-cm-inset) + var(--wsd-note-pad-right));
+}
+/* A phone: the right edge too lines up with the read view's. */
+@media (max-width: 767px) {
+  :root {
+    --wsd-cm-line-pad-right: var(--wsd-note-pad-right);
+  }
+}
+
+/* The read view's first block brings its own top margin from the prose rules;
+   the title row's margin is the whole gap, so it is suppressed here. Scoped to
+   the note (the docs site uses .websidian-prose too, without a title row). */
+.wsd-print-root .websidian-prose > :first-child {
+  margin-top: 0;
+}
+
+/* The note's frame: the pane's side padding and the note-width cap as one
+   centred unit, sitting *inside* whatever scrolls. That is what lets both
+   modes scroll a box that spans the whole pane — so the scrollbar is at the
+   pane's outer edge in both — while the text still lands in the same column.
+   The editor reproduces this same unit inside .cm-scroller: its block-handle
+   rail stands in for the left padding (the rail is a gutter pinned to the
+   scroller's left edge, so it has to travel with the text, not sit out at the
+   pane's edge), and .cm-content carries the cap and the right padding. */
+.wsd-note-frame {
+  padding-left: var(--wsd-note-pad-left);
+  padding-right: var(--wsd-note-pad-right);
+}
+@media (min-width: 768px) {
+  .wsd-note-frame {
+    /* Explicit, not inherited from the parent's width: auto cross-axis margins
+       take a flex item out of `stretch`, so where the frame is a flex item —
+       the loading skeleton's note column — it would shrink-to-fit its content
+       and sit somewhere near the middle instead of filling up to max-width. */
+    width: 100%;
+    max-width: calc(
+      var(--wsd-note-width) + var(--wsd-note-pad-left) + var(--wsd-note-pad-right)
+    );
+    margin-inline: auto;
+  }
+
+  /* The same frame, for chrome that only belongs to the note at desktop
+     widths. The formatting toolbar is the one: on a phone it is fixed to the
+     bottom edge and spans the screen, but on desktop it sits in flow above the
+     text and its buttons should start where the text does. */
+  .wsd-note-frame-md {
+    width: 100%;
+    padding-left: var(--wsd-note-pad-left);
+    padding-right: var(--wsd-note-pad-right);
+    max-width: calc(
+      var(--wsd-note-width) + var(--wsd-note-pad-left) + var(--wsd-note-pad-right)
+    );
+    margin-inline: auto;
+  }
+}
+
+/* Paste-a-link menu (lib/markdown/link-paste-menu.ts). Rendered inside a
+   CodeMirror tooltip, so it inherits the themed .cm-tooltip chrome and only
+   needs its own list layout. */
+.cm-link-paste-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 15rem;
+  padding: 0.25rem;
+}
+.cm-link-paste-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  font-family: var(--wsd-ui-font);
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+.cm-link-paste-item:hover,
+.cm-link-paste-item:focus-visible {
+  background: var(--wsd-accent);
+  color: #fff;
+  outline: none;
+}
+.cm-link-paste-label {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.cm-link-paste-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--wsd-muted);
+}
+.cm-link-paste-item:hover .cm-link-paste-detail,
+.cm-link-paste-item:focus-visible .cm-link-paste-detail {
+  color: color-mix(in srgb, #fff 82%, transparent);
+}
+
+/* On a touch device this menu is reached by selecting a URL, so it is being
+   aimed at with a finger rather than a cursor. Rows go to the 44px that is the
+   floor for a tap target — at the pointer-driven 31px, the three of them sit
+   within a fingertip of each other. `pointer: coarse` rather than a width
+   query: the thing that changed is what is doing the pointing, and a tablet is
+   as wide as a laptop.
+     The width cap is the other half: 15rem of label plus an unbroken detail
+   line overflowed a phone's screen, so the detail gets to be the part that
+   gives, ellipsised as it already is. */
+@media (pointer: coarse) {
+  .cm-link-paste-menu {
+    max-width: min(20rem, calc(100vw - 2rem));
+  }
+  .cm-link-paste-item {
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.5rem 0.625rem;
+  }
+}
+
+/* A code fence revealed for editing (fence-widgets.ts): the raw source stays
+   directly editable text, but a per-line background (cm-fence-src, matching
+   .websidian-prose pre) plus the same hljs-* palette keep it reading as a
+   code block instead of reverting to plain unstyled text while the caret is
+   inside it. */
+.cm-line.cm-fence-src {
+  line-height: var(--wsd-code-line-height, var(--wsd-note-line-height));
+  background: var(--wsd-pre-bg);
+  font-family: var(--wsd-code-font);
+  white-space: pre;
+}
+.cm-fence-src .hljs-comment,
+.cm-fence-src .hljs-quote {
+  color: #6a737d;
+  font-style: italic;
+}
+.cm-fence-src .hljs-keyword,
+.cm-fence-src .hljs-selector-tag,
+.cm-fence-src .hljs-literal,
+.cm-fence-src .hljs-doctag,
+.cm-fence-src .hljs-formula {
+  color: #d73a49;
+}
+.cm-fence-src .hljs-string,
+.cm-fence-src .hljs-regexp,
+.cm-fence-src .hljs-meta .hljs-string {
+  color: #032f62;
+}
+.cm-fence-src .hljs-number,
+.cm-fence-src .hljs-symbol,
+.cm-fence-src .hljs-bullet {
+  color: #005cc5;
+}
+.cm-fence-src .hljs-title,
+.cm-fence-src .hljs-title.function_,
+.cm-fence-src .hljs-section {
+  color: #6f42c1;
+}
+.cm-fence-src .hljs-type,
+.cm-fence-src .hljs-title.class_,
+.cm-fence-src .hljs-built_in {
+  color: #e36209;
+}
+.cm-fence-src .hljs-attr,
+.cm-fence-src .hljs-attribute,
+.cm-fence-src .hljs-variable,
+.cm-fence-src .hljs-template-variable {
+  color: #005cc5;
+}
+.cm-fence-src .hljs-tag,
+.cm-fence-src .hljs-name {
+  color: #22863a;
+}
+.cm-fence-src .hljs-meta {
+  color: #6a737d;
+}
+.cm-fence-src .hljs-emphasis {
+  font-style: italic;
+}
+.cm-fence-src .hljs-strong {
+  font-weight: 600;
+}
+.dark .cm-fence-src .hljs-comment,
+.dark .cm-fence-src .hljs-quote {
+  color: #8b949e;
+}
+.dark .cm-fence-src .hljs-keyword,
+.dark .cm-fence-src .hljs-selector-tag,
+.dark .cm-fence-src .hljs-literal,
+.dark .cm-fence-src .hljs-doctag,
+.dark .cm-fence-src .hljs-formula {
+  color: #ff7b72;
+}
+.dark .cm-fence-src .hljs-string,
+.dark .cm-fence-src .hljs-regexp,
+.dark .cm-fence-src .hljs-meta .hljs-string {
+  color: #a5d6ff;
+}
+.dark .cm-fence-src .hljs-number,
+.dark .cm-fence-src .hljs-symbol,
+.dark .cm-fence-src .hljs-bullet {
+  color: #79c0ff;
+}
+.dark .cm-fence-src .hljs-title,
+.dark .cm-fence-src .hljs-title.function_,
+.dark .cm-fence-src .hljs-section {
+  color: #d2a8ff;
+}
+.dark .cm-fence-src .hljs-type,
+.dark .cm-fence-src .hljs-title.class_,
+.dark .cm-fence-src .hljs-built_in {
+  color: #ffa657;
+}
+.dark .cm-fence-src .hljs-attr,
+.dark .cm-fence-src .hljs-attribute,
+.dark .cm-fence-src .hljs-variable,
+.dark .cm-fence-src .hljs-template-variable {
+  color: #79c0ff;
+}
+.dark .cm-fence-src .hljs-tag,
+.dark .cm-fence-src .hljs-name {
+  color: #7ee787;
+}
+.dark .cm-fence-src .hljs-meta {
+  color: #8b949e;
+}
+
+/* ─── Printing (and so PDF export — lib/workspace/export.ts) ─────────────────────
+   The app is a stack of fixed-height, overflow-hidden flex boxes: printed
+   as-is it yields one page holding one screenful, with the rest of the note
+   clipped away. So for print, open every box between <body> and the note, and
+   drop everything that isn't on that path — sidebar, header, related notes,
+   toasts, the pull-to-search hint.
+
+   `.wsd-print-root` marks the note itself (note-view.tsx, read mode). Reaching
+   its ancestors from CSS is what `:has()` is for; the second rule reads as
+   "any child, of anything containing the note, that does not itself contain
+   the note" — which is exactly the chrome, without a class on each piece.
+
+   Printing works from the read view only. The editor is CodeMirror, which
+   keeps just the visible lines in the DOM, so there is nothing off-screen to
+   print — the export switches to read mode first. */
+@media print {
+  /* A readable measure and something to hold the paper by. The print dialog
+     can still override it; this is what "Default" margins become. */
+  @page {
+    margin: 16mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body,
+  body :has(.wsd-print-root) {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex: none !important;
+    padding-inline: 0 !important;
+  }
+  body > *:not(:has(.wsd-print-root)),
+  body :has(.wsd-print-root) > *:not(:has(.wsd-print-root)):not(.wsd-print-root) {
+    display: none !important;
+  }
+  /* The column cap is for reading on a screen; on paper the page margin is
+     already the measure, so let the text use the width it is given. */
+  .wsd-print-root,
+  .wsd-note-frame {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* Ink, not screen. Whatever colour theme is on, the page is going onto white
+     paper: a dark theme would otherwise print its near-black background as a
+     solid block and its syntax palette as pale-on-white. Borders are normalised
+     for the same reason — a dark theme's border colour is chosen to sit on
+     black and all but disappears on paper. */
+  .wsd-print-root,
+  .wsd-print-root * {
+    color: #000 !important;
+    background: transparent !important;
+  }
+  .websidian-prose pre,
+  .websidian-prose table,
+  .websidian-prose th,
+  .websidian-prose td,
+  .websidian-prose blockquote,
+  .websidian-prose hr {
+    border-color: #999 !important;
+  }
+  /* Controls that live inside the prose — the code block's copy button — are
+     screen affordances; on paper they are a rectangle over the code. */
+  .websidian-prose button {
+    display: none !important;
+  }
+  .websidian-prose pre,
+  .websidian-prose table,
+  .websidian-prose blockquote,
+  .websidian-prose img {
+    /* Don't split these across a page break if they fit on one. */
+    break-inside: avoid;
+  }
+  .websidian-prose h1,
+  .websidian-prose h2,
+  .websidian-prose h3 {
+    break-after: avoid;
+  }
+}
+
+/* The Markdown formatting toolbar clears the note's mobile bottom bar by
+   translating up by --bottom-chrome, which components/markdown-editor.tsx sets
+   as an inline style. An inline style cannot carry a media query, and that bar
+   is mobile-only (`md:hidden`) — so above the breakpoint there is nothing to
+   clear and the offset has to be zeroed here. A declaration on the element
+   itself beats the value it would otherwise inherit from the editor. */
+/* The formatting bar's offset, as a class rather than the inline style it used
+   to be: the value is only wanted below md, and an inline style cannot carry a
+   media query.
+
+   Below md the bar is fixed above the soft keyboard and has to clear whatever
+   the note puts under it — markdown-editor.tsx publishes that as
+   --bottom-chrome. From md up it is a sticky bar at the top of the column that
+   scrolls, where there is nothing to clear and a transform would be actively
+   wrong: an identity one is still a transform, and a transform on an element
+   cancels its own backdrop-filter, which is the material this bar is made of
+   once it floats over text. */
+.wsd-md-toolbar {
+  transform: translateY(calc(-1 * var(--bottom-chrome, 0px)));
+  background-color: var(--background);
+}
+/* The fade, outside the bar rather than inside it: a gradient within the bar
+   would put its weakest part behind the buttons, which is exactly where the
+   text must not show. Below md the bar sits under the note, so the strip goes
+   above it; from md up the bar is at the top and the note comes up from
+   below, so it turns over. */
+/* Below the bar, when nothing else is: the home indicator's strip. The bar's
+   buttons stay above it (--bottom-chrome) and its background reaches down
+   through it, so the note does not show in a gap under the buttons. */
+@media (max-width: 767.98px) {
+  .wsd-md-toolbar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: var(--md-toolbar-fill, 0px);
+    pointer-events: none;
+    background-color: var(--background);
+  }
+}
+.wsd-md-toolbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--wsd-md-toolbar-fade);
+  pointer-events: none;
+  background-image: linear-gradient(to bottom, transparent, var(--background));
+}
+@media (min-width: 768px) {
+  .wsd-md-toolbar {
+    transform: none;
+
+    /* The bar goes *in* the gap the note already leaves under its title, not
+       above it.
+     *
+     * Measured at 1280px before this: the title row ended at y=141.5 and the
+     * note's first line sat at 181.5 while reading — the 2.5rem the title row
+     * spends as its bottom margin. Editing, the editor's own scroller pays
+     * that same 2.5rem as padding, and the bar was stacked on top of it, so
+     * the first line started at 218.5. Thirty-seven pixels of jump every time
+     * you pressed the pen, on a page where nothing else moved.
+     *
+     * So: exactly as tall as the gap, and a negative margin of the same
+     * amount, which takes it out of the flow without taking it out of the
+     * document. The scroller's padding is then what the bar is standing in,
+     * the first line lands at 181.5 in both modes, and the bar still sticks
+     * to the top of the pane as you scroll — which is the one thing it could
+     * not do if it were positioned absolutely. */
+    height: var(--wsd-note-title-gap);
+    margin-bottom: calc(-1 * var(--wsd-note-title-gap));
+  }
+  .wsd-md-toolbar::after {
+    bottom: auto;
+    top: 100%;
+    background-image: linear-gradient(to top, transparent, var(--background));
+  }
+}
+
+/* Keyboard highlight in the link menu. The same treatment hover gets, so
+   arrowing down and mousing over look like one idea rather than two. */
+.cm-link-paste-item-active {
+  background: var(--wsd-accent);
+  color: #fff;
+}
+.cm-link-paste-item-active .cm-link-paste-detail {
+  color: color-mix(in srgb, #fff 82%, transparent);
+}
+
+/* ── Search, as a bottom sheet ──────────────────────────────────────────────
+   components/command-palette.tsx. It rises from the bottom edge on a spring,
+   its search field and list following it in a beat apart; the results come in
+   one after another, a little below where they settle; the highlight slides
+   between rows rather than blinking; and it goes away the way it came, or
+   wherever a finger drops it (components/use-sheet-drag.ts).
+
+   The sheet has no transform at rest (`none`, not an identity translate): its
+   panel is glass, and a transform on an ancestor would make that ancestor the
+   backdrop root and leave the blur with nothing to blur. */
+.wsd-search-scrim {
+  opacity: 1;
+  transition: opacity 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.wsd-search-scrim[data-phase="enter"],
+.wsd-search-scrim[data-phase="closing"] {
+  opacity: 0;
+}
+.wsd-search-sheet {
+  bottom: var(--wsd-kb, 0px);
+  transform: none;
+  transition: transform 560ms cubic-bezier(0.3, 1.32, 0.5, 1);
+}
+.wsd-search-sheet[data-phase="enter"] {
+  transform: translateY(calc(100% + 2rem));
+  transition: none;
+}
+.wsd-search-sheet[data-phase="closing"] {
+  transform: translateY(calc(100% + 2rem));
+  transition: transform 280ms cubic-bezier(0.5, 0, 0.75, 0);
+  pointer-events: none;
+}
+/* Tall on a phone, where it is the screen's whole business; a panel on a
+   desktop. Never taller than what the keyboard leaves: `--wsd-vvh` is the
+   visible height (components/use-visual-viewport.ts), not the layout
+   viewport less the keyboard — iOS scrolls the page to show a focused field,
+   and a height taken from the layout viewport then put the sheet's top off
+   the screen. It runs a little past
+   the bottom edge, under the screen's rounded corner and out of sight, so the
+   sheet can give upward under a finger without lifting off the floor. */
+.wsd-search-panel {
+  height: min(86dvh, calc(var(--wsd-vvh, 100dvh) - var(--wsd-top-inset) - 0.75rem));
+  margin-bottom: -3rem;
+  padding-bottom: calc(3rem + var(--wsd-safe-bottom));
+}
+@media (min-width: 768px) {
+  .wsd-search-panel {
+    height: min(72vh, 640px, calc(var(--wsd-vvh, 100dvh) - var(--wsd-top-inset) - 1.5rem));
+  }
+}
+
+@keyframes wsdSearchIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.wsd-search-sheet[data-phase="open"] .wsd-search-in {
+  animation: wsdSearchIn 460ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+.wsd-search-grabber {
+  background: color-mix(in srgb, var(--color-zinc-500) 45%, transparent);
+  transition:
+    background-color 160ms ease-out,
+    width 220ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.wsd-search-grabber[data-armed] {
+  width: 3.5rem;
+  background: var(--wsd-accent, #3b82f6);
+}
+
+.wsd-search-icon {
+  color: var(--color-zinc-400);
+  transition:
+    color 200ms ease-out,
+    scale 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.wsd-search-icon[data-active] {
+  color: var(--wsd-accent, #3b82f6);
+  scale: 1.12;
+}
+@keyframes wsdSearchSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+.wsd-search-icon[data-busy] {
+  animation: wsdSearchSpin 900ms linear infinite;
+}
+
+@keyframes wsdSearchClearIn {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -90deg;
+  }
+}
+.wsd-search-clear {
+  animation: wsdSearchClearIn 320ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+/* Results arrive one after another, from a little below where they settle.
+   Keyed by path, so a row that stays put while you type stays put; only the
+   ones that are new come in. */
+@keyframes wsdSearchRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+/* Under `data-phase="open"`, so on opening they wait for the sheet to be
+   let go rather than arriving while it is still below the screen. */
+.wsd-search-sheet[data-phase="open"] .wsd-search-row {
+  animation: wsdSearchRowIn 380ms cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 24ms);
+}
+.wsd-search-highlight {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  top: 0;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--wsd-accent, #3b82f6) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wsd-accent, #3b82f6) 22%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 240ms cubic-bezier(0.3, 1.25, 0.5, 1),
+    height 240ms cubic-bezier(0.3, 1.25, 0.5, 1),
+    opacity 160ms ease-out;
+}
+
+@keyframes wsdSearchEmpty {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+  75% {
+    transform: rotate(-8deg);
+  }
+  90% {
+    transform: rotate(6deg);
+  }
+}
+.wsd-search-empty {
+  animation: wsdSearchEmpty 700ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wsd-search-sheet,
+  .wsd-search-sheet[data-phase="closing"],
+  .wsd-search-scrim,
+  .wsd-search-highlight {
+    transition-duration: 1ms;
+  }
+  .wsd-search-in,
+  .wsd-search-sheet[data-phase="open"] .wsd-search-in,
+  .wsd-search-sheet[data-phase="open"] .wsd-search-row,
+  .wsd-search-clear,
+  .wsd-search-empty,
+  .wsd-search-icon[data-busy] {
+    animation: none;
+  }
+}
+
+/* A row the tree shows before the server has it: a create, rename or move on
+   its way (lib/workspace/optimistic-tree.ts). There at once, where it will be,
+   and breathing until it lands — then it settles without moving. */
+@keyframes wsdTreePending {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+.workspace-tree-enter[data-pending] > :first-child {
+  animation: wsdTreePending 900ms ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-tree-enter[data-pending] > :first-child {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* ── Full-screen bottom sheet ───────────────────────────────────────────────
+   components/bottom-sheet.tsx. The same motion as the search sheet above —
+   up on a spring, away the way it came — at full width and full height. */
+.wsd-sheet {
+  bottom: var(--wsd-kb, 0px);
+  transform: none;
+  transition: transform 600ms cubic-bezier(0.28, 1.26, 0.48, 1);
+}
+.wsd-sheet[data-phase="enter"] {
+  transform: translateY(calc(100% + 2rem));
+  transition: none;
+}
+.wsd-sheet[data-phase="closing"] {
+  transform: translateY(calc(100% + 2rem));
+  transition: transform 300ms cubic-bezier(0.5, 0, 0.75, 0);
+  pointer-events: none;
+}
+.wsd-sheet-panel {
+  height: calc(var(--wsd-vvh, 100dvh) - var(--wsd-top-inset) - 0.5rem);
+  margin-bottom: -3rem;
+  padding-bottom: calc(3rem + var(--wsd-safe-bottom));
+}
+/* A menu: as tall as its items, never taller than a full sheet. */
+.wsd-sheet-panel[data-size="fit"] {
+  height: auto;
+  max-height: calc(var(--wsd-vvh, 100dvh) - var(--wsd-top-inset) - 0.5rem + 3rem);
+}
+
+/* Two pages side by side in one strip: the list, and what it opens. The next
+   page slides in from the right; the list steps back a little and dims, so
+   the history reads as on top of it rather than beside it. */
+.wsd-sheet-pages {
+  position: relative;
+  overflow: hidden;
+}
+.wsd-sheet-page {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 520ms cubic-bezier(0.3, 1.15, 0.45, 1),
+    opacity 320ms ease-out,
+    scale 520ms cubic-bezier(0.3, 1.15, 0.45, 1);
+}
+.wsd-sheet-page:first-child {
+  transform: translateX(0);
+}
+/* The pages after the list (history, publishing) wait off to the right, each
+   named by data-sub; the one the sheet is on slides in and the list steps
+   back behind it. */
+.wsd-sheet-page[data-sub] {
+  transform: translateX(104%);
+}
+.wsd-sheet-pages:not([data-page="menu"]) .wsd-sheet-page:first-child {
+  transform: translateX(-28%);
+  scale: 0.96;
+  opacity: 0;
+}
+.wsd-sheet-pages[data-page="history"] .wsd-sheet-page[data-sub="history"],
+.wsd-sheet-pages[data-page="comments"] .wsd-sheet-page[data-sub="comments"],
+.wsd-sheet-pages[data-page="publish"] .wsd-sheet-page[data-sub="publish"] {
+  transform: translateX(0);
+}
+
+@keyframes wsdSheetItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+.wsd-sheet[data-phase="open"] .wsd-sheet-item {
+  animation: wsdSheetItemIn 460ms cubic-bezier(0.2, 0.9, 0.3, 1.12) backwards;
+  animation-delay: calc(120ms + var(--i, 0) * 32ms);
+}
+.wsd-sheet-row {
+  transition:
+    background-color 160ms ease-out,
+    scale 160ms ease-out;
+}
+.wsd-sheet-row:hover {
+  background-color: color-mix(in srgb, var(--color-zinc-500) 10%, transparent);
+}
+.wsd-sheet-row:active {
+  scale: 0.985;
+}
+.wsd-sheet-row:hover .wsd-sheet-chevron {
+  translate: 3px 0;
+}
+.wsd-sheet-chevron {
+  transition: translate 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* A segmented control's thumb, sliding between its options. */
+.wsd-segment-thumb {
+  transition: translate 320ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+/* ── Version history ────────────────────────────────────────────────────────
+   components/note-history.tsx. The list and the version, one above the other
+   or side by side; switching remounts the pair, which arrives settling in. */
+@keyframes wsdHistoryIn {
+  from {
+    opacity: 0;
+    scale: 0.985;
+  }
+}
+.wsd-history {
+  display: grid;
+  gap: 0.25rem;
+  animation: wsdHistoryIn 380ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.wsd-history[data-layout="vertical"] {
+  grid-template-rows: minmax(0, 40%) minmax(0, 1fr);
+}
+.wsd-history[data-layout="split"] {
+  grid-template-columns: minmax(14rem, 34%) minmax(0, 1fr);
+}
+.wsd-history[data-layout="vertical"] .wsd-history-preview {
+  border-top: 1px solid color-mix(in srgb, var(--color-zinc-500) 18%, transparent);
+}
+.wsd-history[data-layout="split"] .wsd-history-preview {
+  border-left: 1px solid color-mix(in srgb, var(--color-zinc-500) 18%, transparent);
+}
+
+@keyframes wsdHistoryRowIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+.wsd-history-row {
+  animation: wsdHistoryRowIn 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+  animation-delay: calc(60ms + var(--i, 0) * 30ms);
+}
+/* The timeline: a thread down the list, a bead for each version. */
+.wsd-history-list::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  left: calc(0.5rem + 0.75rem + 4px);
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--color-zinc-500) 22%, transparent);
+}
+.wsd-history-dot {
+  position: relative;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--background, #fff);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-zinc-500) 60%, transparent);
+  transition:
+    scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 200ms ease-out;
+}
+@keyframes wsdDotPulse {
+  0% {
+    box-shadow:
+      inset 0 0 0 5px var(--wsd-accent, #3b82f6),
+      0 0 0 0 color-mix(in srgb, var(--wsd-accent, #3b82f6) 45%, transparent);
+  }
+  100% {
+    box-shadow:
+      inset 0 0 0 5px var(--wsd-accent, #3b82f6),
+      0 0 0 9px transparent;
+  }
+}
+.wsd-history-dot[data-selected] {
+  scale: 1.25;
+  box-shadow: inset 0 0 0 5px var(--wsd-accent, #3b82f6);
+  animation: wsdDotPulse 1.6s ease-out infinite;
+}
+.wsd-history-highlight {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  top: 0;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--wsd-accent, #3b82f6) 12%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 300ms cubic-bezier(0.3, 1.25, 0.5, 1),
+    height 300ms cubic-bezier(0.3, 1.25, 0.5, 1),
+    opacity 160ms ease-out;
+}
+
+@keyframes wsdHistoryBodyIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.wsd-history-body {
+  animation: wsdHistoryBodyIn 340ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@keyframes wsdStatsIn {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.wsd-history-stats {
+  animation: wsdStatsIn 360ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+@keyframes wsdDiffIn {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+.wsd-diff-line {
+  animation: wsdDiffIn 300ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 14ms);
+}
+.wsd-diff-line[data-kind="add"] {
+  background: color-mix(in srgb, #10b981 14%, transparent);
+  color: color-mix(in srgb, #047857 80%, var(--foreground, #000));
+}
+.wsd-diff-line[data-kind="remove"] {
+  background: color-mix(in srgb, var(--color-red-500) 13%, transparent);
+  color: color-mix(in srgb, var(--color-red-700) 80%, var(--foreground, #000));
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--color-red-500) 45%, transparent);
+}
+.dark .wsd-diff-line[data-kind="add"] {
+  color: #6ee7b7;
+}
+.dark .wsd-diff-line[data-kind="remove"] {
+  color: var(--color-red-300);
+}
+.wsd-diff-line[data-kind="same"] {
+  color: var(--color-zinc-500);
+}
+@keyframes wsdRestoreArmed {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.06;
+  }
+}
+.wsd-history-restore[data-armed] {
+  filter: saturate(1.4) brightness(1.08);
+  animation: wsdRestoreArmed 900ms ease-in-out infinite;
+}
+
+/* Something on its way: a soft band of light passing over a grey shape. */
+@keyframes wsdShimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.wsd-shimmer {
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--color-zinc-50) 55%, transparent) 50%,
+      transparent 70%
+    )
+    color-mix(in srgb, var(--color-zinc-500) 14%, transparent);
+  background-size: 200% 100%;
+  animation: wsdShimmer 1.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wsd-sheet,
+  .wsd-sheet[data-phase="closing"],
+  .wsd-sheet-page,
+  .wsd-segment-thumb,
+  .wsd-history-highlight {
+    transition-duration: 1ms;
+  }
+  .wsd-sheet[data-phase="open"] .wsd-sheet-item,
+  .wsd-history,
+  .wsd-history-row,
+  .wsd-history-body,
+  .wsd-history-stats,
+  .wsd-diff-line,
+  .wsd-history-dot[data-selected],
+  .wsd-history-restore[data-armed],
+  .wsd-shimmer {
+    animation: none;
+  }
+}
+
+/* ── Pull to refresh ────────────────────────────────────────────────────────
+   components/use-pull-to-refresh.ts writes `data-state` (pull, armed,
+   refreshing, done, idle) and two numbers: --ptr-progress (0 → 1 as the pull
+   reaches the line) and --ptr-pull (how far the note has come down). The
+   badge rides half the pull, so it appears from under the note rather than
+   being uncovered by it. */
+.wsd-ptr {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--wsd-page-top) - 3rem + var(--ptr-pull, 0px) * 0.5);
+  translate: -50% 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  pointer-events: none;
+  opacity: calc(var(--ptr-progress, 0) * 1.6);
+}
+.wsd-ptr[data-state="idle"] {
+  opacity: 0;
+}
+.wsd-ptr[data-state="refreshing"],
+.wsd-ptr[data-state="done"] {
+  opacity: 1;
+}
+.wsd-ptr-badge {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--background, #fff) 82%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-zinc-500) 18%, transparent),
+    0 6px 18px -6px rgb(0 0 0 / 0.35);
+  scale: calc(0.55 + var(--ptr-progress, 0) * 0.45);
+}
+.wsd-ptr-svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wsd-ptr-track {
+  stroke: color-mix(in srgb, var(--color-zinc-500) 22%, transparent);
+  stroke-width: 2.5;
+}
+/* The ring fills with the pull, from the top round. 94.25 is its length. */
+.wsd-ptr-ring {
+  stroke: var(--wsd-accent, #3b82f6);
+  stroke-width: 2.5;
+  stroke-dasharray: 94.25;
+  stroke-dashoffset: calc(94.25 * (1 - var(--ptr-progress, 0)));
+  transform: rotate(-90deg);
+  transform-origin: 20px 20px;
+}
+.wsd-ptr-arrow {
+  stroke: var(--color-zinc-500);
+  stroke-width: 2.2;
+  transform-origin: 20px 20px;
+  rotate: calc(var(--ptr-progress, 0) * 180deg);
+  transition:
+    stroke 160ms ease-out,
+    scale 240ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.wsd-ptr-check {
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  opacity: 0;
+}
+.wsd-ptr-label {
+  display: grid;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-zinc-500);
+  white-space: nowrap;
+}
+.wsd-ptr-label > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 180ms ease-out,
+    translate 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.wsd-ptr[data-state="pull"] .wsd-ptr-label > [data-for="pull"],
+.wsd-ptr[data-state="armed"] .wsd-ptr-label > [data-for="armed"],
+.wsd-ptr[data-state="refreshing"] .wsd-ptr-label > [data-for="refreshing"],
+.wsd-ptr[data-state="done"] .wsd-ptr-label > [data-for="done"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Past the line: a pop, and the arrow turns the accent colour. */
+@keyframes wsdPtrPop {
+  0% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.16;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.wsd-ptr[data-state="armed"] .wsd-ptr-badge {
+  animation: wsdPtrPop 360ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.wsd-ptr[data-state="armed"] .wsd-ptr-arrow {
+  stroke: var(--wsd-accent, #3b82f6);
+}
+
+/* Refreshing: the arrow goes, the ring becomes an arc that chases itself. */
+@keyframes wsdPtrSpin {
+  to {
+    transform: rotate(270deg);
+  }
+}
+@keyframes wsdPtrArc {
+  0% {
+    stroke-dashoffset: 80;
+  }
+  50% {
+    stroke-dashoffset: 30;
+  }
+  100% {
+    stroke-dashoffset: 80;
+  }
+}
+.wsd-ptr[data-state="refreshing"] .wsd-ptr-badge,
+.wsd-ptr[data-state="done"] .wsd-ptr-badge {
+  scale: 1;
+}
+.wsd-ptr[data-state="refreshing"] .wsd-ptr-arrow,
+.wsd-ptr[data-state="done"] .wsd-ptr-arrow {
+  scale: 0;
+}
+.wsd-ptr[data-state="refreshing"] .wsd-ptr-ring {
+  animation:
+    wsdPtrSpin 760ms linear infinite,
+    wsdPtrArc 1.3s ease-in-out infinite;
+}
+
+/* Done: the badge fills with the accent and a check draws itself. */
+@keyframes wsdPtrFill {
+  from {
+    background: color-mix(in srgb, var(--background, #fff) 82%, transparent);
+  }
+  to {
+    background: var(--wsd-accent, #3b82f6);
+  }
+}
+@keyframes wsdPtrCheck {
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+.wsd-ptr[data-state="done"] .wsd-ptr-badge {
+  animation:
+    wsdPtrFill 260ms ease-out forwards,
+    wsdPtrPop 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.wsd-ptr[data-state="done"] .wsd-ptr-ring,
+.wsd-ptr[data-state="done"] .wsd-ptr-track {
+  opacity: 0;
+}
+.wsd-ptr[data-state="done"] .wsd-ptr-check {
+  animation: wsdPtrCheck 320ms 120ms cubic-bezier(0.3, 1, 0.5, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wsd-ptr-badge,
+  .wsd-ptr[data-state="armed"] .wsd-ptr-badge,
+  .wsd-ptr[data-state="done"] .wsd-ptr-badge,
+  .wsd-ptr[data-state="refreshing"] .wsd-ptr-ring {
+    animation: none;
+  }
+  .wsd-ptr[data-state="done"] .wsd-ptr-badge {
+    background: var(--wsd-accent, #3b82f6);
+  }
+  .wsd-ptr[data-state="done"] .wsd-ptr-check {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* ── Skeletons: the shimmer ─────────────────────────────────────────────────
+   Every loading placeholder, not only the version history's: a band of light
+   passing over the grey shapes, rather than the shapes fading in and out
+   (`animate-pulse`, which they all used). A container marked `.wsd-skeleton`
+   lights every empty block inside it.
+
+   The band is fixed to the window rather than to each block, so it is one
+   sweep across the whole placeholder — title, lines and sidebar rows lit in
+   turn as it passes — rather than every bar shining at once. (Where a
+   browser does not fix backgrounds, iOS Safari for one, each block gets its
+   own sweep instead, which reads much the same.) */
+:root {
+  --wsd-shimmer-light: rgb(255 255 255 / 0.7);
+}
+.dark {
+  --wsd-shimmer-light: rgb(255 255 255 / 0.11);
+}
+@keyframes wsdSkeletonSweep {
+  from {
+    background-position: -70vw 0;
+  }
+  to {
+    background-position: 130vw 0;
+  }
+}
+.wsd-skeleton :is(div, span, li):not(:has(*)) {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 35%,
+    var(--wsd-shimmer-light) 50%,
+    transparent 65%,
+    transparent 100%
+  );
+  background-size: 70vw 100vh;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: wsdSkeletonSweep 1.6s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-skeleton :is(div, span, li):not(:has(*)) {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* ── Quick capture on the workspace home (components/home/quick-capture.tsx) ──
+   The note editor in a panel: it keeps the note's editing, and drops what
+   only makes sense on a page of its own — the space reserved above and below
+   the text for scrolling a long note past its end, the block handles in the
+   gutter, and the tint on the line being typed. */
+.wsd-capture .cm-scroller {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+.wsd-capture .cm-gutters,
+.wsd-capture .cm-block-hover-layer {
+  display: none !important;
+}
+.wsd-capture .cm-activeLine {
+  background: transparent !important;
+}
+.wsd-capture .cm-content {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.wsd-capture .cm-line {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Folded and open. Folded, the panel is one line — a pill with the section's
+   name in it. Focused, or holding anything, it opens: the corners settle from
+   a pill to the panel's radius, the padding and the title grow, the body
+   unfolds beneath (a grid row from 0fr to 1fr, so it opens to exactly its
+   content's height), the formatting bar spreads out from the middle with its
+   groups arriving one after another, and Save pops in once there is
+   something to save. Closing runs the same way back, a little quicker. */
+.wsd-capture {
+  --wsd-capture-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 1.375rem;
+  padding: 0.625rem 1.125rem;
+  cursor: text;
+  transition:
+    border-radius 0.42s var(--wsd-capture-ease),
+    padding 0.42s var(--wsd-capture-ease),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.5s var(--wsd-capture-ease);
+}
+.wsd-capture:not([data-open]):hover {
+  border-color: var(--wsd-line);
+}
+.wsd-capture[data-open] {
+  border-radius: 1.75rem;
+  padding: 1rem 1.5rem;
+  cursor: auto;
+  border-color: var(--wsd-line);
+  box-shadow: 0 22px 48px -30px rgb(0 0 0 / 0.45);
+  animation: wsd-capture-settle 0.5s var(--wsd-capture-ease);
+}
+@keyframes wsd-capture-settle {
+  0% { transform: scale(0.992); }
+  55% { transform: scale(1.004); }
+  100% { transform: none; }
+}
+
+.wsd-capture-title {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  transition: font-size 0.42s var(--wsd-capture-ease), color 0.3s ease;
+}
+.wsd-capture[data-open] .wsd-capture-title {
+  font-size: 1rem;
+}
+.wsd-capture-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition:
+    width 0.42s var(--wsd-capture-ease),
+    height 0.42s var(--wsd-capture-ease),
+    color 0.3s ease;
+}
+.wsd-capture[data-open] .wsd-capture-icon {
+  width: 1rem;
+  height: 1rem;
+}
+/* The Enter hint: there while folded, gone once the panel is open (Enter is
+   then a new line). */
+.wsd-capture-enter {
+  transition:
+    opacity 0.25s ease,
+    transform 0.42s var(--wsd-capture-ease),
+    color 0.3s ease;
+}
+.wsd-capture[data-open] .wsd-capture-enter {
+  opacity: 0;
+  transform: translateX(6px);
+}
+.wsd-capture:not([data-open]):hover .wsd-capture-enter {
+  color: var(--wsd-ink-strong);
+}
+.wsd-capture:not([data-open]):hover .wsd-capture-icon {
+  color: var(--wsd-ink-soft);
+}
+/* Folded, the placeholder is the panel's only label, so it is read at the
+   muted step rather than the faint one a hint gets. */
+.wsd-capture:not([data-open]) .wsd-capture-title::placeholder {
+  color: var(--wsd-ink-muted);
+}
+
+.wsd-capture-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.wsd-capture[data-open] .wsd-capture-fold {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.52s var(--wsd-capture-ease);
+}
+
+.wsd-capture-body {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(3px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s ease,
+    filter 0.18s ease;
+}
+.wsd-capture[data-open] .wsd-capture-body {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 0.38s ease 0.08s,
+    transform 0.5s var(--wsd-capture-ease) 0.08s,
+    filter 0.38s ease 0.08s;
+}
+
+.wsd-capture-tools {
+  opacity: 0;
+  transform: scaleX(0.82) translateY(6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s ease;
+}
+.wsd-capture[data-open] .wsd-capture-tools {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.32s ease 0.12s,
+    transform 0.55s var(--wsd-capture-ease) 0.12s;
+}
+.wsd-capture-tools > div > * {
+  opacity: 0;
+  transform: translateY(8px) scale(0.9);
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s ease;
+}
+.wsd-capture[data-open] .wsd-capture-tools > div > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s ease var(--wsd-capture-delay, 0.18s),
+    transform 0.45s var(--wsd-capture-ease) var(--wsd-capture-delay, 0.18s);
+}
+.wsd-capture-tools > div > :nth-child(1) { --wsd-capture-delay: 0.16s; }
+.wsd-capture-tools > div > :nth-child(2) { --wsd-capture-delay: 0.19s; }
+.wsd-capture-tools > div > :nth-child(3) { --wsd-capture-delay: 0.22s; }
+.wsd-capture-tools > div > :nth-child(4) { --wsd-capture-delay: 0.25s; }
+.wsd-capture-tools > div > :nth-child(5) { --wsd-capture-delay: 0.28s; }
+.wsd-capture-tools > div > :nth-child(6) { --wsd-capture-delay: 0.31s; }
+.wsd-capture-tools > div > :nth-child(7) { --wsd-capture-delay: 0.34s; }
+.wsd-capture-tools > div > :nth-child(8) { --wsd-capture-delay: 0.37s; }
+.wsd-capture-tools > div > :nth-child(9) { --wsd-capture-delay: 0.4s; }
+.wsd-capture-tools > div > :nth-child(n + 10) { --wsd-capture-delay: 0.43s; }
+
+.wsd-capture-save {
+  animation: wsd-capture-pop 0.42s var(--wsd-capture-ease);
+}
+@keyframes wsd-capture-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wsd-capture,
+  .wsd-capture *,
+  .wsd-capture-fold {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Tooltips (components/tooltip-layer.tsx) ─────────────────────────────────
+   The name of the button under the pointer or keyboard focus. Ink on the
+   page's opposite: dark on a light page, light on a dark one, so it reads as
+   something laid over the page rather than part of it. Centred on the button,
+   above it (below when there is no room), and nudged in from the window's
+   edge by --wsd-tooltip-shift. */
+.wsd-tooltip {
+  --wsd-tooltip-shift: 0px;
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  width: max-content;
+  padding: 0.3125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--color-zinc-900);
+  color: var(--color-zinc-50);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.35);
+  overflow-wrap: anywhere;
+  transform: translate(calc(-50% + var(--wsd-tooltip-shift)), -100%);
+  animation: wsd-tooltip-in 0.12s ease-out;
+}
+.wsd-tooltip[data-below] {
+  transform: translate(calc(-50% + var(--wsd-tooltip-shift)), 0);
+}
+.dark .wsd-tooltip {
+  background: var(--color-zinc-100);
+  color: var(--color-zinc-900);
+  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.6);
+}
+@keyframes wsd-tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-tooltip {
+    animation: none;
+  }
+}
+
+/* ── Attachments in a note (components/media-embed.tsx) ──────────────────────
+   An audio clip as a named player, a video at the column's width, a PDF in
+   the browser's own viewer under a bar with its name and a way to open it
+   full size. Spans, displayed as blocks, because they sit where an image
+   would — inside a paragraph. */
+.wsd-media {
+  display: block;
+  margin: 0.75rem 0;
+}
+.wsd-media-audio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--wsd-line-subtle);
+  border-radius: 0.75rem;
+  background: var(--wsd-fill-soft);
+}
+.wsd-media-audio audio {
+  width: 100%;
+  height: 2.25rem;
+}
+.wsd-media-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--wsd-ink-soft);
+}
+.wsd-media-video video {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 0.75rem;
+  background: #000;
+}
+.wsd-media-pdf {
+  overflow: hidden;
+  border: 1px solid var(--wsd-line-subtle);
+  border-radius: 0.75rem;
+}
+.wsd-media-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--wsd-line-subtle);
+  background: var(--wsd-fill-soft);
+}
+.wsd-media-badge {
+  flex-shrink: 0;
+  border-radius: 0.25rem;
+  padding: 0.0625rem 0.3125rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: #555555;
+}
+.wsd-media-open {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0 0.25rem;
+  color: var(--wsd-ink-muted);
+  text-decoration: none;
+}
+.wsd-media-open:hover {
+  color: var(--wsd-ink);
+}
+.wsd-media-frame {
+  display: block;
+  width: 100%;
+  height: min(70vh, 48rem);
+  border: 0;
+  background: var(--wsd-fill-soft);
+}
+
+/* The clip-by-address page's progress bar (components/url-import-run.tsx). */
+@keyframes wsd-import-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.wsd-import-progress {
+  animation: wsd-import-progress 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-import-progress { animation: none; width: 100%; opacity: 0.5; }
+}
+
+/* The settings dialog's save bar (components/workspace-shell.tsx): the dot
+   beside "unsaved changes" breathes while a save is under way. */
+@keyframes wsd-savebar-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+.wsd-savebar-dot-busy {
+  animation: wsd-savebar-pulse 0.9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-savebar-dot-busy { animation: none; }
+}
+
+/* Passages with comments (#866, components/comment-layer.tsx), drawn with the
+   CSS Custom Highlight API so the note's own markup is never touched. */
+::highlight(axisnote-comment) {
+  background-color: color-mix(in srgb, var(--wsd-accent) 22%, transparent);
+}
+::highlight(axisnote-comment-active) {
+  background-color: color-mix(in srgb, var(--wsd-accent) 45%, transparent);
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Harbor",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "A clean white light variant with a deep blue link and a cool blue-grey dark variant. Ships a light (Light) and dark (Dark) variant.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

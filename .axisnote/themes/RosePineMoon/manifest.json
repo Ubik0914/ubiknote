@@ -1,0 +1,12 @@
+{
+  "name": "Rosé Pine Moon",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Rosé Pine's official 'Moon' variant, adapted from rose-pine/rose-pine-theme. Pairs with Rosé Pine's Dawn light variant.",
+  "variants": [
+    "Dawn (light)",
+    "Moon (dark)"
+  ]
+}

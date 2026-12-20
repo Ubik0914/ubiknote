@@ -1,0 +1,12 @@
+{
+  "name": "Gruvbox Material",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Gruvbox Material (sainnhe/gruvbox-material), a softer, less saturated take on Gruvbox designed to reduce eye strain. Ships a light and dark variant.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

@@ -1,0 +1,152 @@
+/*
+ * Dracula for UbikNote
+ * -----------------------------------------------------------------------------
+ * The famous dark theme, plus its official light counterpart "Alucard",
+ * adapted from the Dracula color scheme (dracula/dracula-theme).
+ *
+ * Two variants are provided:
+ *   - Alucard (light) -> active on `html.theme-dracula`
+ *   - Dracula (dark)  -> active on `html.theme-dracula.dark`
+ *
+ * Palette reference (Dracula):
+ *   bg #282A36  currentLine #44475A  fg #F8F8F2  comment #6272A4
+ *   cyan #8BE9FD  green #50FA7B  orange #FFB86C  pink #FF79C6
+ *   purple #BD93F9  red #FF5555  yellow #F1FA8C
+ * Palette reference (Alucard):
+ *   bg #F8F8F2  fg #282A36  purple #644AC9  pink #A3144D
+ *   cyan #036A96  red #CB3A2A  orange #A34D14
+ * -----------------------------------------------------------------------------
+ */
+
+/* Alucard — light variant (no .dark on <html>) */
+html.theme-dracula {
+  --background: #f8f8f2;
+  --foreground: #282a36;
+
+  --wsd-link: #644ac9; /* purple */
+  --wsd-border: #d5d5cf;
+  --wsd-muted: #635e4a;
+  --wsd-code-bg: #ececdf;
+  --wsd-pre-bg: #efefe2;
+  --wsd-heading: #644ac9;
+  --wsd-accent: #a3144d; /* pink */
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: #fffef8;
+  --color-zinc-50: #f3f3ea;
+  --color-zinc-100: #e9e9dc;
+  --color-zinc-200: #dadace;
+  --color-zinc-300: #c0c0b2;
+  --color-zinc-400: #91917f;
+  --color-zinc-500: #6d6d5b;
+  --color-zinc-600: #565548;
+  --color-zinc-700: #44475a; /* currentLine */
+  --color-zinc-800: #34364a;
+  --color-zinc-900: #282a36;
+  --color-zinc-950: #1e1f29;
+
+  /* Accent — purple */
+  --color-blue-50: #eae6f7;
+  --color-blue-100: #d4ccef;
+  --color-blue-300: #a08fe0;
+  --color-blue-400: #7f6bd4;
+  --color-blue-500: #644ac9;
+  --color-blue-600: #5841b5;
+  --color-blue-700: #4a3799;
+  --color-blue-900: #322664;
+  --color-blue-950: #261d4b;
+
+  /* Destructive / error — red */
+  --color-red-50: #f9e3e0;
+  --color-red-200: #eeb6ae;
+  --color-red-300: #e3897d;
+  --color-red-400: #d75c4c;
+  --color-red-500: #cb3a2a;
+  --color-red-600: #b83426;
+  --color-red-700: #9b2c20;
+  --color-red-900: #621c14;
+  --color-red-950: #46140e;
+}
+
+/* Dracula — dark variant (.dark + html.theme-dracula together on <html>) */
+html.theme-dracula.dark {
+  --background: #282a36;
+  --foreground: #f8f8f2;
+
+  --wsd-link: #8be9fd; /* cyan */
+  --wsd-border: #44475a; /* currentLine */
+  --wsd-muted: #6272a4; /* comment */
+  --wsd-code-bg: #343746;
+  --wsd-pre-bg: #21222c;
+  --wsd-heading: #bd93f9; /* purple */
+  --wsd-accent: #ff79c6; /* pink */
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: #f8f8f2;
+  --color-zinc-50: #f8f8f2;
+  --color-zinc-100: #ebebe6;
+  --color-zinc-200: #d3d3cf;
+  --color-zinc-300: #a9abc4;
+  --color-zinc-400: #6272a4; /* comment */
+  --color-zinc-500: #57608a;
+  --color-zinc-600: #44475a; /* currentLine */
+  --color-zinc-700: #3a3d4d;
+  --color-zinc-800: #2f313f;
+  --color-zinc-900: #282a36;
+  --color-zinc-950: #21222c;
+
+  /* Accent — purple / cyan */
+  --color-blue-50: #eee8fd;
+  --color-blue-100: #dccffb;
+  --color-blue-300: #cbb0f9;
+  --color-blue-400: #c4a3f9;
+  --color-blue-500: #bd93f9; /* purple */
+  --color-blue-600: #a97fe8;
+  --color-blue-700: #8b66c4;
+  --color-blue-900: #4f3b78;
+  --color-blue-950: #3a2c59;
+
+  /* Destructive / error — red */
+  --color-red-50: #ffe5e5;
+  --color-red-200: #ffbcbc;
+  --color-red-300: #ff9494;
+  --color-red-400: #ff7575;
+  --color-red-500: #ff5555;
+  --color-red-600: #ed4848;
+  --color-red-700: #cc3a3a;
+  --color-red-900: #7a2424;
+  --color-red-950: #581a1a;
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). Ramps are derived from a single hue per
+   family; only the shades the app actually uses are defined. */
+html.theme-dracula {
+  --color-amber-50: color-mix(in srgb, #b07400 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #b07400 55%, white);
+  --color-amber-400: color-mix(in srgb, #b07400 80%, white);
+  --color-amber-500: #b07400;
+  --color-amber-700: color-mix(in srgb, #b07400 70%, black);
+  --color-amber-950: color-mix(in srgb, #b07400 40%, black);
+  --color-emerald-50: color-mix(in srgb, #2c9c4a 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #2c9c4a 80%, white);
+  --color-emerald-500: #2c9c4a;
+  --color-emerald-600: color-mix(in srgb, #2c9c4a 88%, black);
+  --color-emerald-700: color-mix(in srgb, #2c9c4a 70%, black);
+  --color-emerald-950: color-mix(in srgb, #2c9c4a 40%, black);
+}
+html.theme-dracula.dark {
+  --color-amber-50: color-mix(in srgb, #ffb86c 22%, white);
+  --color-amber-300: color-mix(in srgb, #ffb86c 72%, white);
+  --color-amber-400: color-mix(in srgb, #ffb86c 86%, white);
+  --color-amber-500: #ffb86c;
+  --color-amber-700: color-mix(in srgb, #ffb86c 70%, black);
+  --color-amber-950: color-mix(in srgb, #ffb86c 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #50fa7b 22%, white);
+  --color-emerald-400: color-mix(in srgb, #50fa7b 86%, white);
+  --color-emerald-500: #50fa7b;
+  --color-emerald-600: color-mix(in srgb, #50fa7b 90%, black);
+  --color-emerald-700: color-mix(in srgb, #50fa7b 70%, black);
+  --color-emerald-950: color-mix(in srgb, #50fa7b 26%, var(--background));
+}

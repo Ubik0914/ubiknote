@@ -1,0 +1,150 @@
+/*
+ * Solarized for UbikNote
+ * -----------------------------------------------------------------------------
+ * Ethan Schoonover's classic sixteen-color palette, precision-engineered to
+ * stay readable on either light or dark backgrounds.
+ *
+ * Two variants are provided:
+ *   - Light -> active on `html.theme-solarized`
+ *   - Dark  -> active on `html.theme-solarized.dark`
+ *
+ * Palette reference:
+ *   base03 #002b36  base02 #073642  base01 #586e75  base00 #657b83
+ *   base0  #839496  base1  #93a1a1  base2  #eee8d5  base3  #fdf6e3
+ *   yellow #b58900  orange #cb4b16  red    #dc322f  magenta #d33682
+ *   violet #6c71c4  blue   #268bd2  cyan   #2aa198  green   #859900
+ * -----------------------------------------------------------------------------
+ */
+
+/* Light variant (no .dark on <html>) */
+html.theme-solarized {
+  --background: #fdf6e3; /* base3  */
+  --foreground: #657b83; /* base00 */
+
+  --wsd-link: #268bd2; /* blue    */
+  --wsd-border: #eee8d5; /* base2  */
+  --wsd-muted: #93a1a1; /* base1  */
+  --wsd-code-bg: #eee8d5;
+  --wsd-pre-bg: #e7e0c8;
+  --wsd-heading: #cb4b16; /* orange */
+  --wsd-accent: #b58900; /* yellow */
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: #fdf6e3; /* base3  */
+  --color-zinc-50: #f5edd1;
+  --color-zinc-100: #eee8d5; /* base2 */
+  --color-zinc-200: #ddd6b8;
+  --color-zinc-300: #c2bd9a;
+  --color-zinc-400: #93a1a1; /* base1  */
+  --color-zinc-500: #839496; /* base0  */
+  --color-zinc-600: #657b83; /* base00 */
+  --color-zinc-700: #586e75; /* base01 */
+  --color-zinc-800: #475e66;
+  --color-zinc-900: #073642; /* base02 */
+  --color-zinc-950: #002b36; /* base03 */
+
+  /* Accent — blue family */
+  --color-blue-50: #dfeef9;
+  --color-blue-100: #c1ddf3;
+  --color-blue-300: #74b1e2;
+  --color-blue-400: #4a9eda;
+  --color-blue-500: #268bd2; /* blue */
+  --color-blue-600: #1f76b3;
+  --color-blue-700: #1a6195;
+  --color-blue-900: #103e60;
+  --color-blue-950: #0b2c47;
+
+  /* Destructive / error — red family */
+  --color-red-50: #fae0de;
+  --color-red-200: #f1b5b1;
+  --color-red-300: #e58a85;
+  --color-red-400: #dd5953;
+  --color-red-500: #dc322f; /* red */
+  --color-red-600: #c22a27;
+  --color-red-700: #9d2220;
+  --color-red-900: #5c1413;
+  --color-red-950: #400e0d;
+}
+
+/* Dark variant (.dark + html.theme-solarized together on <html>) */
+html.theme-solarized.dark {
+  --background: #002b36; /* base03 */
+  --foreground: #839496; /* base0  */
+
+  --wsd-link: #268bd2; /* blue    */
+  --wsd-border: #073642; /* base02 */
+  --wsd-muted: #586e75; /* base01 */
+  --wsd-code-bg: #073642;
+  --wsd-pre-bg: #042029;
+  --wsd-heading: #b58900; /* yellow */
+  --wsd-accent: #cb4b16; /* orange */
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: #fdf6e3; /* base3  */
+  --color-zinc-50: #fdf6e3;
+  --color-zinc-100: #eee8d5; /* base2  */
+  --color-zinc-200: #93a1a1; /* base1  */
+  --color-zinc-300: #839496; /* base0  */
+  --color-zinc-400: #708589;
+  --color-zinc-500: #657b83; /* base00 */
+  --color-zinc-600: #586e75; /* base01 */
+  --color-zinc-700: #0b4452;
+  --color-zinc-800: #073642; /* base02 */
+  --color-zinc-900: #002b36; /* base03 */
+  --color-zinc-950: #00212b;
+
+  /* Accent — blue family */
+  --color-blue-50: #e0eef9;
+  --color-blue-100: #c2ddf3;
+  --color-blue-300: #74b1e2;
+  --color-blue-400: #4a9eda;
+  --color-blue-500: #268bd2; /* blue */
+  --color-blue-600: #2178b6;
+  --color-blue-700: #1b6196;
+  --color-blue-900: #113f61;
+  --color-blue-950: #0b2c47;
+
+  /* Destructive / error — red family */
+  --color-red-50: #fadfdd;
+  --color-red-200: #f1b3af;
+  --color-red-300: #e58883;
+  --color-red-400: #dd5953;
+  --color-red-500: #dc322f; /* red */
+  --color-red-600: #c22a27;
+  --color-red-700: #9d2220;
+  --color-red-900: #5c1413;
+  --color-red-950: #400e0d;
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). Ramps are derived from a single hue per
+   family; only the shades the app actually uses are defined. */
+html.theme-solarized {
+  --color-amber-50: color-mix(in srgb, #b58900 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #b58900 55%, white);
+  --color-amber-400: color-mix(in srgb, #b58900 80%, white);
+  --color-amber-500: #b58900;
+  --color-amber-700: color-mix(in srgb, #b58900 70%, black);
+  --color-amber-950: color-mix(in srgb, #b58900 40%, black);
+  --color-emerald-50: color-mix(in srgb, #859900 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #859900 80%, white);
+  --color-emerald-500: #859900;
+  --color-emerald-600: color-mix(in srgb, #859900 88%, black);
+  --color-emerald-700: color-mix(in srgb, #859900 70%, black);
+  --color-emerald-950: color-mix(in srgb, #859900 40%, black);
+}
+html.theme-solarized.dark {
+  --color-amber-50: color-mix(in srgb, #b58900 22%, white);
+  --color-amber-300: color-mix(in srgb, #b58900 72%, white);
+  --color-amber-400: color-mix(in srgb, #b58900 86%, white);
+  --color-amber-500: #b58900;
+  --color-amber-700: color-mix(in srgb, #b58900 70%, black);
+  --color-amber-950: color-mix(in srgb, #b58900 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #859900 22%, white);
+  --color-emerald-400: color-mix(in srgb, #859900 86%, white);
+  --color-emerald-500: #859900;
+  --color-emerald-600: color-mix(in srgb, #859900 90%, black);
+  --color-emerald-700: color-mix(in srgb, #859900 70%, black);
+  --color-emerald-950: color-mix(in srgb, #859900 26%, var(--background));
+}

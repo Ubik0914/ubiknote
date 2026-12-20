@@ -1,0 +1,12 @@
+{
+  "name": "Harbor Dusk",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Harbor's softer dark side: a dimmed slate-blue ground that is easier on the eyes at night. Its light variant is Harbor's.",
+  "variants": [
+    "Light (light)",
+    "Dimmed (dark)"
+  ]
+}

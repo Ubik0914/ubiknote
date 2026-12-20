@@ -1,0 +1,152 @@
+/*
+ * Gruvbox for UbikNote
+ * -----------------------------------------------------------------------------
+ * A retro-groove, warm palette, adapted from the Gruvbox color scheme
+ * (morhetz/gruvbox). Uses the "medium" contrast steps.
+ *
+ * Two variants are provided:
+ *   - Light -> active on `html.theme-gruvbox`
+ *   - Dark  -> active on `html.theme-gruvbox.dark`
+ *
+ * Palette reference (dark):
+ *   bg0 #282828  bg1 #3C3836  bg2 #504945  bg3 #665C54  bg4 #7C6F64
+ *   fg1 #EBDBB2  gray #928374  blue #83A598  neutralBlue #458588
+ *   red #FB4934  green #B8BB26  yellow #FABD2F  orange #FE8019
+ * Palette reference (light):
+ *   bg0 #FBF1C7  fg1 #3C3836  blue #076678  red #9D0006
+ *   yellow #B57614  orange #AF3A03
+ * -----------------------------------------------------------------------------
+ */
+
+/* Light variant (no .dark on <html>) */
+html.theme-gruvbox {
+  --background: #fbf1c7; /* bg0 */
+  --foreground: #3c3836; /* fg1 */
+
+  --wsd-link: #076678; /* blue */
+  --wsd-border: #d5c4a1; /* bg2 */
+  --wsd-muted: #7c6f64; /* fg4 */
+  --wsd-code-bg: #ebdbb2; /* bg1 */
+  --wsd-pre-bg: #f2e5bc; /* bg0_s */
+  --wsd-heading: #b57614; /* yellow */
+  --wsd-accent: #af3a03; /* orange */
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: #fdf9e0;
+  --color-zinc-50: #f6ecbd;
+  --color-zinc-100: #ebdbb2; /* bg1 */
+  --color-zinc-200: #d5c4a1; /* bg2 */
+  --color-zinc-300: #bdae93; /* bg3 */
+  --color-zinc-400: #a89984; /* bg4 */
+  --color-zinc-500: #7c6f64; /* fg4 */
+  --color-zinc-600: #665c54; /* fg3 */
+  --color-zinc-700: #504945; /* fg2 */
+  --color-zinc-800: #3c3836; /* fg1 */
+  --color-zinc-900: #282828; /* fg0 */
+  --color-zinc-950: #1d2021;
+
+  /* Accent — blue */
+  --color-blue-50: #dde7e9;
+  --color-blue-100: #bcd0d4;
+  --color-blue-300: #6fa0a8;
+  --color-blue-400: #3f838e;
+  --color-blue-500: #076678;
+  --color-blue-600: #075c6b;
+  --color-blue-700: #064d59;
+  --color-blue-900: #04333c;
+  --color-blue-950: #03262d;
+
+  /* Destructive / error — red */
+  --color-red-50: #f6dcd6;
+  --color-red-200: #e8ada3;
+  --color-red-300: #db8071;
+  --color-red-400: #cc241d;
+  --color-red-500: #9d0006;
+  --color-red-600: #8d0005;
+  --color-red-700: #760004;
+  --color-red-900: #4b0003;
+  --color-red-950: #360002;
+}
+
+/* Dark variant (.dark + html.theme-gruvbox together on <html>) */
+html.theme-gruvbox.dark {
+  --background: #282828; /* bg0 */
+  --foreground: #ebdbb2; /* fg1 */
+
+  --wsd-link: #83a598; /* blue */
+  --wsd-border: #504945; /* bg2 */
+  --wsd-muted: #928374; /* gray */
+  --wsd-code-bg: #3c3836; /* bg1 */
+  --wsd-pre-bg: #1d2021; /* bg0_h */
+  --wsd-heading: #fabd2f; /* yellow */
+  --wsd-accent: #fe8019; /* orange */
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: #fbf1c7; /* bg0 (light) */
+  --color-zinc-50: #fbf1c7;
+  --color-zinc-100: #ebdbb2; /* fg1 */
+  --color-zinc-200: #d5c4a1; /* fg2 */
+  --color-zinc-300: #bdae93; /* fg3 */
+  --color-zinc-400: #a89984; /* fg4 */
+  --color-zinc-500: #928374; /* gray */
+  --color-zinc-600: #665c54; /* bg3 */
+  --color-zinc-700: #504945; /* bg2 */
+  --color-zinc-800: #3c3836; /* bg1 */
+  --color-zinc-900: #282828; /* bg0 */
+  --color-zinc-950: #1d2021; /* bg0_h */
+
+  /* Accent — blue / aqua */
+  --color-blue-50: #e8efe9;
+  --color-blue-100: #cdded6;
+  --color-blue-300: #a3c2b5;
+  --color-blue-400: #83a598; /* blue */
+  --color-blue-500: #5f9388;
+  --color-blue-600: #458588; /* neutralBlue */
+  --color-blue-700: #3a6f72;
+  --color-blue-900: #274d4c;
+  --color-blue-950: #1e3b3a;
+
+  /* Destructive / error — red */
+  --color-red-50: #f7ddd9;
+  --color-red-200: #eab1a7;
+  --color-red-300: #e08c7b;
+  --color-red-400: #fb4934; /* bright red */
+  --color-red-500: #cc241d; /* neutral red */
+  --color-red-600: #b51f19;
+  --color-red-700: #971a15;
+  --color-red-900: #5f1410;
+  --color-red-950: #45100c;
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). Ramps are derived from a single hue per
+   family; only the shades the app actually uses are defined. */
+html.theme-gruvbox {
+  --color-amber-50: color-mix(in srgb, #b57614 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #b57614 55%, white);
+  --color-amber-400: color-mix(in srgb, #b57614 80%, white);
+  --color-amber-500: #b57614;
+  --color-amber-700: color-mix(in srgb, #b57614 70%, black);
+  --color-amber-950: color-mix(in srgb, #b57614 40%, black);
+  --color-emerald-50: color-mix(in srgb, #79740e 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #79740e 80%, white);
+  --color-emerald-500: #79740e;
+  --color-emerald-600: color-mix(in srgb, #79740e 88%, black);
+  --color-emerald-700: color-mix(in srgb, #79740e 70%, black);
+  --color-emerald-950: color-mix(in srgb, #79740e 40%, black);
+}
+html.theme-gruvbox.dark {
+  --color-amber-50: color-mix(in srgb, #fabd2f 22%, white);
+  --color-amber-300: color-mix(in srgb, #fabd2f 72%, white);
+  --color-amber-400: color-mix(in srgb, #fabd2f 86%, white);
+  --color-amber-500: #fabd2f;
+  --color-amber-700: color-mix(in srgb, #fabd2f 70%, black);
+  --color-amber-950: color-mix(in srgb, #fabd2f 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #b8bb26 22%, white);
+  --color-emerald-400: color-mix(in srgb, #b8bb26 86%, white);
+  --color-emerald-500: #b8bb26;
+  --color-emerald-600: color-mix(in srgb, #b8bb26 90%, black);
+  --color-emerald-700: color-mix(in srgb, #b8bb26 70%, black);
+  --color-emerald-950: color-mix(in srgb, #b8bb26 26%, var(--background));
+}

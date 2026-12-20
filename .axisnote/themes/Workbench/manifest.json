@@ -1,0 +1,12 @@
+{
+  "name": "Workbench",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "A classic IDE colour scheme with a calm purple accent in the light variant. Ships a light and dark variant.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

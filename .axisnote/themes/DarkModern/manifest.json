@@ -1,0 +1,12 @@
+{
+  "name": "Dark Modern",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "VS Code's current default theme pair (Dark Modern / Light Modern), which replaced the earlier Default Dark+/Light+ defaults with a flatter, softer look. Also covers Default Dark+ / Default Light+.",
+  "variants": [
+    "Light Modern (light)",
+    "Dark Modern (dark)"
+  ]
+}

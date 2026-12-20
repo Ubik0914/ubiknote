@@ -1,0 +1,12 @@
+{
+  "name": "Monokai",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "The classic Monokai color scheme (Wimer Hazenberg). Monokai has no official light counterpart, so a coherent light complement in the same hue family is included.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

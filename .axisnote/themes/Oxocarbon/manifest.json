@@ -1,0 +1,12 @@
+{
+  "name": "Oxocarbon",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "IBM's Carbon Design System color scheme, adapted from the official g10 (light) and g100 (dark) themes. Also covers Carbonfox, its close nightfox.nvim adaptation.",
+  "variants": [
+    "g10 (light)",
+    "g100 (dark)"
+  ]
+}

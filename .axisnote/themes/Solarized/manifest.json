@@ -1,0 +1,9 @@
+{
+  "name": "Solarized",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Ethan Schoonover's classic sixteen-color palette engineered for usability on both light and dark backgrounds. Ships a light and dark variant.",
+  "variants": ["Light", "Dark"]
+}

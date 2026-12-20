@@ -1,0 +1,12 @@
+{
+  "name": "Ember",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "A near-monochrome theme: a flat neutral canvas, white or near-black, carrying one hot coral red.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

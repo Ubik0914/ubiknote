@@ -1,0 +1,138 @@
+/*
+ * Flexoki for UbikNote
+ * -----------------------------------------------------------------------------
+ * Flexoki, Robin Rendle's paper-inspired color scheme (stephango.com/flexoki). Ships a light and dark variant.
+ * -----------------------------------------------------------------------------
+ */
+
+/* Light (light) — light variant (no .dark on <html>) */
+html.theme-flexoki {
+  --background: #fffcf0;
+  --foreground: #100f0f;
+
+  --wsd-link: #205ea6;
+  --wsd-border: color-mix(in srgb, #100f0f 12%, #fffcf0);
+  --wsd-muted: color-mix(in srgb, #100f0f 60%, #fffcf0);
+  --wsd-code-bg: color-mix(in srgb, #100f0f 6%, #fffcf0);
+  --wsd-pre-bg: color-mix(in srgb, #100f0f 10%, #fffcf0);
+  --wsd-heading: #205ea6;
+  --wsd-accent: #bc5215;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: color-mix(in srgb, #fffcf0 96%, white);
+  --color-zinc-50: color-mix(in srgb, #100f0f 3%, #fffcf0);
+  --color-zinc-100: color-mix(in srgb, #100f0f 8%, #fffcf0);
+  --color-zinc-200: color-mix(in srgb, #100f0f 16%, #fffcf0);
+  --color-zinc-300: color-mix(in srgb, #100f0f 28%, #fffcf0);
+  --color-zinc-400: color-mix(in srgb, #100f0f 45%, #fffcf0);
+  --color-zinc-500: color-mix(in srgb, #100f0f 62%, #fffcf0);
+  --color-zinc-600: color-mix(in srgb, #100f0f 76%, #fffcf0);
+  --color-zinc-700: color-mix(in srgb, #100f0f 88%, #fffcf0);
+  --color-zinc-800: color-mix(in srgb, #100f0f 95%, #fffcf0);
+  --color-zinc-900: #100f0f;
+  --color-zinc-950: color-mix(in srgb, #100f0f 80%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #205ea6 12%, #fffcf0);
+  --color-blue-100: color-mix(in srgb, #205ea6 24%, #fffcf0);
+  --color-blue-300: color-mix(in srgb, #205ea6 55%, white);
+  --color-blue-400: color-mix(in srgb, #205ea6 80%, white);
+  --color-blue-500: #205ea6;
+  --color-blue-600: color-mix(in srgb, #205ea6 88%, black);
+  --color-blue-700: color-mix(in srgb, #205ea6 74%, black);
+  --color-blue-900: color-mix(in srgb, #205ea6 45%, black);
+  --color-blue-950: color-mix(in srgb, #205ea6 32%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #af3029 12%, #fffcf0);
+  --color-red-200: color-mix(in srgb, #af3029 35%, white);
+  --color-red-300: color-mix(in srgb, #af3029 55%, white);
+  --color-red-400: color-mix(in srgb, #af3029 80%, white);
+  --color-red-500: #af3029;
+  --color-red-600: color-mix(in srgb, #af3029 88%, black);
+  --color-red-700: color-mix(in srgb, #af3029 74%, black);
+  --color-red-900: color-mix(in srgb, #af3029 45%, black);
+  --color-red-950: color-mix(in srgb, #af3029 32%, black);
+}
+
+/* Dark (dark) — dark variant (.dark + html.theme-flexoki together on <html>) */
+html.theme-flexoki.dark {
+  --background: #100f0f;
+  --foreground: #cecdc3;
+
+  --wsd-link: #4385be;
+  --wsd-border: color-mix(in srgb, #cecdc3 20%, #100f0f);
+  --wsd-muted: color-mix(in srgb, #cecdc3 55%, #100f0f);
+  --wsd-code-bg: color-mix(in srgb, #cecdc3 10%, #100f0f);
+  --wsd-pre-bg: color-mix(in srgb, #100f0f 92%, black);
+  --wsd-heading: #4385be;
+  --wsd-accent: #da702c;
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: color-mix(in srgb, #cecdc3 92%, white);
+  --color-zinc-50: #cecdc3;
+  --color-zinc-100: color-mix(in srgb, #cecdc3 90%, #100f0f);
+  --color-zinc-200: color-mix(in srgb, #cecdc3 78%, #100f0f);
+  --color-zinc-300: color-mix(in srgb, #cecdc3 64%, #100f0f);
+  --color-zinc-400: color-mix(in srgb, #cecdc3 50%, #100f0f);
+  --color-zinc-500: color-mix(in srgb, #cecdc3 38%, #100f0f);
+  --color-zinc-600: color-mix(in srgb, #cecdc3 26%, #100f0f);
+  --color-zinc-700: color-mix(in srgb, #cecdc3 16%, #100f0f);
+  --color-zinc-800: color-mix(in srgb, #cecdc3 8%, #100f0f);
+  --color-zinc-900: #100f0f;
+  --color-zinc-950: color-mix(in srgb, #100f0f 85%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #4385be 20%, white);
+  --color-blue-100: color-mix(in srgb, #4385be 35%, white);
+  --color-blue-300: color-mix(in srgb, #4385be 65%, white);
+  --color-blue-400: #4385be;
+  --color-blue-500: color-mix(in srgb, #4385be 85%, black);
+  --color-blue-600: color-mix(in srgb, #4385be 70%, black);
+  --color-blue-700: color-mix(in srgb, #4385be 55%, black);
+  --color-blue-900: color-mix(in srgb, #4385be 30%, black);
+  --color-blue-950: color-mix(in srgb, #4385be 20%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #d14d41 18%, white);
+  --color-red-200: color-mix(in srgb, #d14d41 40%, white);
+  --color-red-300: color-mix(in srgb, #d14d41 60%, white);
+  --color-red-400: #d14d41;
+  --color-red-500: color-mix(in srgb, #d14d41 85%, black);
+  --color-red-600: color-mix(in srgb, #d14d41 70%, black);
+  --color-red-700: color-mix(in srgb, #d14d41 55%, black);
+  --color-red-900: color-mix(in srgb, #d14d41 30%, black);
+  --color-red-950: color-mix(in srgb, #d14d41 20%, black);
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). */
+html.theme-flexoki {
+  --color-amber-50: color-mix(in srgb, #ad8301 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #ad8301 55%, white);
+  --color-amber-400: color-mix(in srgb, #ad8301 80%, white);
+  --color-amber-500: #ad8301;
+  --color-amber-700: color-mix(in srgb, #ad8301 70%, black);
+  --color-amber-950: color-mix(in srgb, #ad8301 40%, black);
+  --color-emerald-50: color-mix(in srgb, #66800b 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #66800b 80%, white);
+  --color-emerald-500: #66800b;
+  --color-emerald-600: color-mix(in srgb, #66800b 88%, black);
+  --color-emerald-700: color-mix(in srgb, #66800b 70%, black);
+  --color-emerald-950: color-mix(in srgb, #66800b 40%, black);
+}
+html.theme-flexoki.dark {
+  --color-amber-50: color-mix(in srgb, #d0a215 22%, white);
+  --color-amber-300: color-mix(in srgb, #d0a215 72%, white);
+  --color-amber-400: color-mix(in srgb, #d0a215 86%, white);
+  --color-amber-500: #d0a215;
+  --color-amber-700: color-mix(in srgb, #d0a215 70%, black);
+  --color-amber-950: color-mix(in srgb, #d0a215 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #879a39 22%, white);
+  --color-emerald-400: color-mix(in srgb, #879a39 86%, white);
+  --color-emerald-500: #879a39;
+  --color-emerald-600: color-mix(in srgb, #879a39 90%, black);
+  --color-emerald-700: color-mix(in srgb, #879a39 70%, black);
+  --color-emerald-950: color-mix(in srgb, #879a39 26%, var(--background));
+}

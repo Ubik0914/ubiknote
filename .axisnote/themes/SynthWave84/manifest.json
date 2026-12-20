@@ -1,0 +1,12 @@
+{
+  "name": "SynthWave '84",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Robb Owen's SynthWave '84 color scheme, a neon retro-futurist dark theme. No official light variant exists, so a coherent pastel light complement is included.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

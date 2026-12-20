@@ -1,0 +1,12 @@
+{
+  "name": "Nightfox",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Nightfox (EdenEast/nightfox.nvim), adapted from its official Nightfox (dark) and Dawnfox (light) pair. Duskfox, Nordfox, and Terafox — the project's other shade variants — aren't included as separate entries.",
+  "variants": [
+    "Dawnfox (light)",
+    "Nightfox (dark)"
+  ]
+}
