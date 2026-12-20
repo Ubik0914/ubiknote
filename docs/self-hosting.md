@@ -105,7 +105,7 @@ npm run build      # 本番ビルド
 1. `AUTH_SECRET_PREVIOUS` に今の `AUTH_SECRET` の値を入力する
 2. `AUTH_SECRET` を新しい値（`npx auth secret`）にする
 3. デプロイする。既存のセッションは旧鍵で読まれ続け新しいセッションは新鍵で暗号化される
-4. セッションの寿命（7 日）が過ぎたら `AUTH_SECRET_PREVIOUS` を削除してもう一度デプロイする
+4. セッションの寿命（30 日）が過ぎたら `AUTH_SECRET_PREVIOUS` を削除してもう一度デプロイする
 
 MCP の接続を個別に失効させる仕組みはないので接続していたクライアントはもう一度認可が必要です。
 

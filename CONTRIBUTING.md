@@ -12,7 +12,7 @@ Thanks for wanting to help. Issues and pull requests are welcome.
 
 ## Development
 
-Setup is in the [README](./README.md#setting-it-up-clone--running). The checks
+Setup is in [developer/setup.md](./developer/setup.md). The checks
 a pull request has to pass are the same ones CI runs:
 
 ```sh
