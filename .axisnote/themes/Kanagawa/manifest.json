@@ -1,0 +1,9 @@
+{
+  "name": "Kanagawa",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Inspired by the colors of 'The Great Wave off Kanagawa', adapted from the Kanagawa VS Code/Neovim colorscheme. Ships a light (Lotus) and dark (Wave) variant.",
+  "variants": ["Lotus (light)", "Wave (dark)"]
+}

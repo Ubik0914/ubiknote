@@ -1,0 +1,9 @@
+{
+  "name": "Dracula",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "The famous dark theme plus its official light counterpart, adapted from the Dracula color scheme. Ships a light (Alucard) and dark (Dracula) variant.",
+  "variants": ["Alucard (light)", "Dracula (dark)"]
+}

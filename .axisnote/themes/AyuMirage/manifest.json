@@ -1,0 +1,12 @@
+{
+  "name": "Ayu Mirage",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "The Ayu color scheme's softer 'Mirage' dark variant, adapted from dempfi/ayu. Pairs with Ayu Light as its light complement.",
+  "variants": [
+    "Light (light)",
+    "Mirage (dark)"
+  ]
+}

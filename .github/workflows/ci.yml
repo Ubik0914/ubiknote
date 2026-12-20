@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: the job only reads the repo; nothing here writes back.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned to commit SHAs so a hijacked upstream tag can't
+      # inject code into CI (see #225). Dependabot keeps the pins fresh.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # `.nvmrc` is the one place the Node version is named, so a local
+          # `nvm use` matches CI. They diverged once and a devDependency whose
+          # engines required Node 22 installed fine locally while failing here.
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # A raw control character in a source file makes git and grep treat it as
+      # binary, which silently hides the file from review and search (#479).
+      - name: No control characters in source
+        run: |
+          if git grep -I --files-without-match '' -- '*.ts' '*.tsx' '*.css' '*.json' '*.md' | grep .; then
+            echo "::error::the files above are not treated as text by git (likely a stray control character)"
+            exit 1
+          fi
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        # Runs `next typegen` first so PageProps/LayoutProps route types exist
+        # before tsc (see #167).
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+      # End-to-end (#888): the built app in Chromium, against the local
+      # workspace (notes in the browser's own storage), so it needs no GitHub
+      # account or secrets. playwright.config.ts starts `next start` itself.
+      - name: Install Playwright's Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e

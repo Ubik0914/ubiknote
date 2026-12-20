@@ -1,0 +1,12 @@
+{
+  "name": "Quiet Light",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "VS Code's built-in Quiet Light theme — a low-contrast, pastel light palette. No official dark counterpart is published, so a coherent low-contrast dark complement is included.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

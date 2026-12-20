@@ -1,0 +1,7 @@
+{
+  "name": "Simple Chart",
+  "version": "1.0.0",
+  "description": "```bars ブロックを横棒グラフにし、開いているノートの文字数などを数えるコマンドを追加するサンプルです。",
+  "codeBlocks": ["bars"],
+  "commands": [{ "id": "note-stats", "title": "ノートの統計を表示" }]
+}

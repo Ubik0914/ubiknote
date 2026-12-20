@@ -1,0 +1,168 @@
+/*
+ * Kanagawa for UbikNote
+ * -----------------------------------------------------------------------------
+ * A theme inspired by the colors of Katsushika Hokusai's "The Great Wave off
+ * Kanagawa" (神奈川沖浪裏), adapted from the well-known Kanagawa VS Code /
+ * Neovim colorscheme (rebelot/kanagawa.nvim, qufiwefefwoyn.kanagawa).
+ *
+ * Two variants are provided:
+ *   - Lotus (light)  -> active on `html.theme-kanagawa`
+ *   - Wave  (dark)   -> active on `html.theme-kanagawa.dark`
+ *
+ * What this theme recolors:
+ *   1. The rendered-note tokens (`--wsd-*`, `--background`, `--foreground`)
+ *      that the prose styles in app/globals.css read.
+ *   2. The whole-page chrome (sidebar, header, file tree, modals, buttons …).
+ *      The app builds its chrome from Tailwind's `zinc`/`white`/`blue`/`red`
+ *      utilities, and Tailwind v4 compiles those to `var(--color-<name>)`. By
+ *      redefining that palette inside the `.theme-kanagawa` scope, every
+ *      existing utility picks up Kanagawa tones — no component changes needed.
+ *      The neutral (zinc/white) ramp keeps its light→dark ordering so surface
+ *      vs. text semantics are preserved in both light and dark mode.
+ *
+ * Palette reference (Wave):
+ *   sumiInk0 #16161D  sumiInk2 #2A2A37  sumiInk4 #54546D  fujiWhite  #DCD7BA
+ *   fujiGray #727169  crystalBlue #7E9CD8  springBlue #7FB4CA  carpYellow #E6C384
+ *   roninYellow #FF9E3B  springGreen #98BB6C  sakuraPink #D27E99  waveRed #E46876
+ * Palette reference (Lotus):
+ *   lotusInk1 #545464  lotusInk2 #43436C  lotusWhite3 #F2ECBC  lotusGray2 #716E61
+ *   lotusBlue4 #4D699B  lotusViolet4 #624C83  lotusOrange #CC6D00  lotusGreen #6F894E
+ * -----------------------------------------------------------------------------
+ */
+
+/* Lotus — light variant (no .dark on <html>) */
+html.theme-kanagawa {
+  --background: #f2ecbc; /* lotusWhite3 */
+  --foreground: #545464; /* lotusInk1  */
+
+  --wsd-link: #4d699b; /* lotusBlue4   */
+  --wsd-border: #d5cea3; /* lotusWhite0  */
+  --wsd-muted: #716e61; /* lotusGray2   */
+  --wsd-code-bg: #e6dcaa; /* lotusWhite2-ish */
+  --wsd-pre-bg: #e9e3ad;
+  --wsd-heading: #624c83; /* lotusViolet4 */
+  --wsd-accent: #cc6d00; /* lotusOrange  */
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). `white` is the
+     raised chrome (header / sidebar / cards); the zinc steps go from sunken
+     light surfaces down to body text. */
+  --color-white: #f8f3da;
+  --color-zinc-50: #f3edc8;
+  --color-zinc-100: #ece4ac;
+  --color-zinc-200: #dcd3a0;
+  --color-zinc-300: #c9c08c;
+  --color-zinc-400: #9a9580;
+  --color-zinc-500: #7c7a70;
+  --color-zinc-600: #65635a;
+  --color-zinc-700: #54546b;
+  --color-zinc-800: #44445f;
+  --color-zinc-900: #3a3a5a;
+  --color-zinc-950: #232132;
+
+  /* Accent (links / primary actions / focus) — lotusBlue family */
+  --color-blue-50: #e3e7f0;
+  --color-blue-100: #cdd6ea;
+  --color-blue-300: #8fa3c8;
+  --color-blue-400: #6f86b3;
+  --color-blue-500: #4d699b;
+  --color-blue-600: #45608c;
+  --color-blue-700: #3d5680;
+  --color-blue-900: #2b3c5a;
+  --color-blue-950: #1f2c42;
+
+  /* Destructive / error — lotusRed family */
+  --color-red-50: #f4e0dc;
+  --color-red-200: #e6bcb6;
+  --color-red-300: #d99a98;
+  --color-red-400: #cc6d72;
+  --color-red-500: #c34043;
+  --color-red-600: #b03b3e;
+  --color-red-700: #962f38;
+  --color-red-900: #5e2329;
+  --color-red-950: #43181d;
+}
+
+/* Wave — dark variant (.dark + html.theme-kanagawa together on <html>) */
+html.theme-kanagawa.dark {
+  --background: #1f1f28; /* sumiInk     */
+  --foreground: #dcd7ba; /* fujiWhite   */
+
+  --wsd-link: #7e9cd8; /* crystalBlue   */
+  --wsd-border: #54546d; /* sumiInk4      */
+  --wsd-muted: #727169; /* fujiGray      */
+  --wsd-code-bg: #2a2a37; /* sumiInk2    */
+  --wsd-pre-bg: #16161d; /* sumiInk0     */
+  --wsd-heading: #e6c384; /* carpYellow  */
+  --wsd-accent: #ff9e3b; /* roninYellow  */
+
+  /* App chrome — neutral ramp (light text → dark surfaces). `white` becomes
+     fujiWhite so inverted bits (`dark:bg-white`, `dark:text-white`) stay on
+     palette; zinc steps run from bright text down to the deepest sumiInk. */
+  --color-white: #dcd7ba;
+  --color-zinc-50: #f0ecd8;
+  --color-zinc-100: #dcd7ba; /* fujiWhite — primary dark-mode text */
+  --color-zinc-200: #c8c093; /* oldWhite  */
+  --color-zinc-300: #9c9a8a;
+  --color-zinc-400: #727169; /* fujiGray  */
+  --color-zinc-500: #6a6a82;
+  --color-zinc-600: #54546d; /* sumiInk4  */
+  --color-zinc-700: #363646; /* sumiInk3 — borders / chips */
+  --color-zinc-800: #2a2a37; /* sumiInk2 — hover / raised   */
+  --color-zinc-900: #1f1f28; /* sumiInk1 — panels           */
+  --color-zinc-950: #16161d; /* sumiInk0 — header / sidebar  */
+
+  /* Accent — crystalBlue / springBlue family */
+  --color-blue-50: #e8eef7;
+  --color-blue-100: #c5d4ee;
+  --color-blue-300: #9db8e0;
+  --color-blue-400: #7fb4ca; /* springBlue  */
+  --color-blue-500: #7e9cd8; /* crystalBlue */
+  --color-blue-600: #6f8fce;
+  --color-blue-700: #4d699b;
+  --color-blue-900: #2d4f67; /* waveBlue2   */
+  --color-blue-950: #223249; /* waveBlue1   */
+
+  /* Destructive / error — waveRed / peachRed family */
+  --color-red-50: #f6e2e0;
+  --color-red-200: #e8b3b0;
+  --color-red-300: #e88c92;
+  --color-red-400: #e46876; /* waveRed   */
+  --color-red-500: #ff5d62; /* peachRed  */
+  --color-red-600: #e04852;
+  --color-red-700: #c2454d;
+  --color-red-900: #43242b; /* winterRed */
+  --color-red-950: #2d1a1f;
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). Ramps are derived from a single hue per
+   family; only the shades the app actually uses are defined. */
+html.theme-kanagawa {
+  --color-amber-50: color-mix(in srgb, #cc6d00 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #cc6d00 55%, white);
+  --color-amber-400: color-mix(in srgb, #cc6d00 80%, white);
+  --color-amber-500: #cc6d00;
+  --color-amber-700: color-mix(in srgb, #cc6d00 70%, black);
+  --color-amber-950: color-mix(in srgb, #cc6d00 40%, black);
+  --color-emerald-50: color-mix(in srgb, #6f894e 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #6f894e 80%, white);
+  --color-emerald-500: #6f894e;
+  --color-emerald-600: color-mix(in srgb, #6f894e 88%, black);
+  --color-emerald-700: color-mix(in srgb, #6f894e 70%, black);
+  --color-emerald-950: color-mix(in srgb, #6f894e 40%, black);
+}
+html.theme-kanagawa.dark {
+  --color-amber-50: color-mix(in srgb, #ff9e3b 22%, white);
+  --color-amber-300: color-mix(in srgb, #ff9e3b 72%, white);
+  --color-amber-400: color-mix(in srgb, #ff9e3b 86%, white);
+  --color-amber-500: #ff9e3b;
+  --color-amber-700: color-mix(in srgb, #ff9e3b 70%, black);
+  --color-amber-950: color-mix(in srgb, #ff9e3b 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #98bb6c 22%, white);
+  --color-emerald-400: color-mix(in srgb, #98bb6c 86%, white);
+  --color-emerald-500: #98bb6c;
+  --color-emerald-600: color-mix(in srgb, #98bb6c 90%, black);
+  --color-emerald-700: color-mix(in srgb, #98bb6c 70%, black);
+  --color-emerald-950: color-mix(in srgb, #98bb6c 26%, var(--background));
+}

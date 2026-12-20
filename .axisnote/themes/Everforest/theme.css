@@ -1,0 +1,138 @@
+/*
+ * Everforest for UbikNote
+ * -----------------------------------------------------------------------------
+ * The Everforest color scheme (sainnhe/everforest), a warm forest-green palette designed for comfortable reading. Ships a light and dark variant.
+ * -----------------------------------------------------------------------------
+ */
+
+/* Light (light) — light variant (no .dark on <html>) */
+html.theme-everforest {
+  --background: #fdf6e3;
+  --foreground: #5c6a72;
+
+  --wsd-link: #3a94c5;
+  --wsd-border: color-mix(in srgb, #5c6a72 12%, #fdf6e3);
+  --wsd-muted: color-mix(in srgb, #5c6a72 60%, #fdf6e3);
+  --wsd-code-bg: color-mix(in srgb, #5c6a72 6%, #fdf6e3);
+  --wsd-pre-bg: color-mix(in srgb, #5c6a72 10%, #fdf6e3);
+  --wsd-heading: #35a77c;
+  --wsd-accent: #f57d26;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: color-mix(in srgb, #fdf6e3 96%, white);
+  --color-zinc-50: color-mix(in srgb, #5c6a72 3%, #fdf6e3);
+  --color-zinc-100: color-mix(in srgb, #5c6a72 8%, #fdf6e3);
+  --color-zinc-200: color-mix(in srgb, #5c6a72 16%, #fdf6e3);
+  --color-zinc-300: color-mix(in srgb, #5c6a72 28%, #fdf6e3);
+  --color-zinc-400: color-mix(in srgb, #5c6a72 45%, #fdf6e3);
+  --color-zinc-500: color-mix(in srgb, #5c6a72 62%, #fdf6e3);
+  --color-zinc-600: color-mix(in srgb, #5c6a72 76%, #fdf6e3);
+  --color-zinc-700: color-mix(in srgb, #5c6a72 88%, #fdf6e3);
+  --color-zinc-800: color-mix(in srgb, #5c6a72 95%, #fdf6e3);
+  --color-zinc-900: #5c6a72;
+  --color-zinc-950: color-mix(in srgb, #5c6a72 80%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #3a94c5 12%, #fdf6e3);
+  --color-blue-100: color-mix(in srgb, #3a94c5 24%, #fdf6e3);
+  --color-blue-300: color-mix(in srgb, #3a94c5 55%, white);
+  --color-blue-400: color-mix(in srgb, #3a94c5 80%, white);
+  --color-blue-500: #3a94c5;
+  --color-blue-600: color-mix(in srgb, #3a94c5 88%, black);
+  --color-blue-700: color-mix(in srgb, #3a94c5 74%, black);
+  --color-blue-900: color-mix(in srgb, #3a94c5 45%, black);
+  --color-blue-950: color-mix(in srgb, #3a94c5 32%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #f85552 12%, #fdf6e3);
+  --color-red-200: color-mix(in srgb, #f85552 35%, white);
+  --color-red-300: color-mix(in srgb, #f85552 55%, white);
+  --color-red-400: color-mix(in srgb, #f85552 80%, white);
+  --color-red-500: #f85552;
+  --color-red-600: color-mix(in srgb, #f85552 88%, black);
+  --color-red-700: color-mix(in srgb, #f85552 74%, black);
+  --color-red-900: color-mix(in srgb, #f85552 45%, black);
+  --color-red-950: color-mix(in srgb, #f85552 32%, black);
+}
+
+/* Dark (dark) — dark variant (.dark + html.theme-everforest together on <html>) */
+html.theme-everforest.dark {
+  --background: #2d353b;
+  --foreground: #d3c6aa;
+
+  --wsd-link: #7fbbb3;
+  --wsd-border: color-mix(in srgb, #d3c6aa 20%, #2d353b);
+  --wsd-muted: color-mix(in srgb, #d3c6aa 55%, #2d353b);
+  --wsd-code-bg: color-mix(in srgb, #d3c6aa 10%, #2d353b);
+  --wsd-pre-bg: color-mix(in srgb, #2d353b 92%, black);
+  --wsd-heading: #83c092;
+  --wsd-accent: #e69875;
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: color-mix(in srgb, #d3c6aa 92%, white);
+  --color-zinc-50: #d3c6aa;
+  --color-zinc-100: color-mix(in srgb, #d3c6aa 90%, #2d353b);
+  --color-zinc-200: color-mix(in srgb, #d3c6aa 78%, #2d353b);
+  --color-zinc-300: color-mix(in srgb, #d3c6aa 64%, #2d353b);
+  --color-zinc-400: color-mix(in srgb, #d3c6aa 50%, #2d353b);
+  --color-zinc-500: color-mix(in srgb, #d3c6aa 38%, #2d353b);
+  --color-zinc-600: color-mix(in srgb, #d3c6aa 26%, #2d353b);
+  --color-zinc-700: color-mix(in srgb, #d3c6aa 16%, #2d353b);
+  --color-zinc-800: color-mix(in srgb, #d3c6aa 8%, #2d353b);
+  --color-zinc-900: #2d353b;
+  --color-zinc-950: color-mix(in srgb, #2d353b 85%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #7fbbb3 20%, white);
+  --color-blue-100: color-mix(in srgb, #7fbbb3 35%, white);
+  --color-blue-300: color-mix(in srgb, #7fbbb3 65%, white);
+  --color-blue-400: #7fbbb3;
+  --color-blue-500: color-mix(in srgb, #7fbbb3 85%, black);
+  --color-blue-600: color-mix(in srgb, #7fbbb3 70%, black);
+  --color-blue-700: color-mix(in srgb, #7fbbb3 55%, black);
+  --color-blue-900: color-mix(in srgb, #7fbbb3 30%, black);
+  --color-blue-950: color-mix(in srgb, #7fbbb3 20%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #e67e80 18%, white);
+  --color-red-200: color-mix(in srgb, #e67e80 40%, white);
+  --color-red-300: color-mix(in srgb, #e67e80 60%, white);
+  --color-red-400: #e67e80;
+  --color-red-500: color-mix(in srgb, #e67e80 85%, black);
+  --color-red-600: color-mix(in srgb, #e67e80 70%, black);
+  --color-red-700: color-mix(in srgb, #e67e80 55%, black);
+  --color-red-900: color-mix(in srgb, #e67e80 30%, black);
+  --color-red-950: color-mix(in srgb, #e67e80 20%, black);
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). */
+html.theme-everforest {
+  --color-amber-50: color-mix(in srgb, #dfa000 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #dfa000 55%, white);
+  --color-amber-400: color-mix(in srgb, #dfa000 80%, white);
+  --color-amber-500: #dfa000;
+  --color-amber-700: color-mix(in srgb, #dfa000 70%, black);
+  --color-amber-950: color-mix(in srgb, #dfa000 40%, black);
+  --color-emerald-50: color-mix(in srgb, #8da101 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #8da101 80%, white);
+  --color-emerald-500: #8da101;
+  --color-emerald-600: color-mix(in srgb, #8da101 88%, black);
+  --color-emerald-700: color-mix(in srgb, #8da101 70%, black);
+  --color-emerald-950: color-mix(in srgb, #8da101 40%, black);
+}
+html.theme-everforest.dark {
+  --color-amber-50: color-mix(in srgb, #dbbc7f 22%, white);
+  --color-amber-300: color-mix(in srgb, #dbbc7f 72%, white);
+  --color-amber-400: color-mix(in srgb, #dbbc7f 86%, white);
+  --color-amber-500: #dbbc7f;
+  --color-amber-700: color-mix(in srgb, #dbbc7f 70%, black);
+  --color-amber-950: color-mix(in srgb, #dbbc7f 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #a7c080 22%, white);
+  --color-emerald-400: color-mix(in srgb, #a7c080 86%, white);
+  --color-emerald-500: #a7c080;
+  --color-emerald-600: color-mix(in srgb, #a7c080 90%, black);
+  --color-emerald-700: color-mix(in srgb, #a7c080 70%, black);
+  --color-emerald-950: color-mix(in srgb, #a7c080 26%, var(--background));
+}

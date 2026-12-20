@@ -1,0 +1,150 @@
+/*
+ * Nord for UbikNote
+ * -----------------------------------------------------------------------------
+ * An arctic, north-bluish palette, adapted from the well-known Nord color
+ * scheme (arcticicestudio/nord).
+ *
+ * Two variants are provided:
+ *   - Snow Storm (light) -> active on `html.theme-nord`
+ *   - Polar Night (dark) -> active on `html.theme-nord.dark`
+ *
+ * Palette reference:
+ *   Polar Night  nord0 #2E3440  nord1 #3B4252  nord2 #434C5E  nord3 #4C566A
+ *   Snow Storm   nord4 #D8DEE9  nord5 #E5E9F0  nord6 #ECEFF4
+ *   Frost        nord7 #8FBCBB  nord8 #88C0D0  nord9 #81A1C1  nord10 #5E81AC
+ *   Aurora       nord11 #BF616A nord13 #EBCB8B nord14 #A3BE8C nord15 #B48EAD
+ * -----------------------------------------------------------------------------
+ */
+
+/* Snow Storm — light variant (no .dark on <html>) */
+html.theme-nord {
+  --background: #eceff4; /* nord6 */
+  --foreground: #2e3440; /* nord0 */
+
+  --wsd-link: #5e81ac; /* nord10 */
+  --wsd-border: #d8dee9; /* nord4 */
+  --wsd-muted: #4c566a; /* nord3 */
+  --wsd-code-bg: #e5e9f0; /* nord5 */
+  --wsd-pre-bg: #e1e7ee;
+  --wsd-heading: #5e81ac; /* nord10 */
+  --wsd-accent: #5e81ac;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: #f7f9fc;
+  --color-zinc-50: #e9edf3;
+  --color-zinc-100: #dde3ec;
+  --color-zinc-200: #d0d8e4;
+  --color-zinc-300: #b4bfd1;
+  --color-zinc-400: #8b97ad;
+  --color-zinc-500: #69748c;
+  --color-zinc-600: #4c566a; /* nord3 */
+  --color-zinc-700: #3b4252; /* nord1 */
+  --color-zinc-800: #333a48;
+  --color-zinc-900: #2e3440; /* nord0 */
+  --color-zinc-950: #232830;
+
+  /* Accent — Frost blues */
+  --color-blue-50: #e7eef5;
+  --color-blue-100: #cfdcec;
+  --color-blue-300: #93b0d2;
+  --color-blue-400: #6f97c1;
+  --color-blue-500: #5e81ac; /* nord10 */
+  --color-blue-600: #54749c;
+  --color-blue-700: #496388;
+  --color-blue-900: #324460;
+  --color-blue-950: #26344a;
+
+  /* Destructive / error — Aurora red */
+  --color-red-50: #f6e3e5;
+  --color-red-200: #e8b8bc;
+  --color-red-300: #d9959b;
+  --color-red-400: #cd7b83;
+  --color-red-500: #bf616a; /* nord11 */
+  --color-red-600: #ac5860;
+  --color-red-700: #934a52;
+  --color-red-900: #5d2e33;
+  --color-red-950: #422125;
+}
+
+/* Polar Night — dark variant (.dark + html.theme-nord together on <html>) */
+html.theme-nord.dark {
+  --background: #2e3440; /* nord0 */
+  --foreground: #d8dee9; /* nord4 */
+
+  --wsd-link: #88c0d0; /* nord8 */
+  --wsd-border: #434c5e; /* nord2 */
+  --wsd-muted: #7b88a1;
+  --wsd-code-bg: #3b4252; /* nord1 */
+  --wsd-pre-bg: #2a2f3a;
+  --wsd-heading: #8fbcbb; /* nord7 */
+  --wsd-accent: #88c0d0; /* nord8 */
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: #eceff4; /* nord6 */
+  --color-zinc-50: #eceff4;
+  --color-zinc-100: #e5e9f0; /* nord5 */
+  --color-zinc-200: #d8dee9; /* nord4 */
+  --color-zinc-300: #aeb6c6;
+  --color-zinc-400: #7b88a1;
+  --color-zinc-500: #6d7a93;
+  --color-zinc-600: #4c566a; /* nord3 */
+  --color-zinc-700: #434c5e; /* nord2 */
+  --color-zinc-800: #3b4252; /* nord1 */
+  --color-zinc-900: #2e3440; /* nord0 */
+  --color-zinc-950: #272c36;
+
+  /* Accent — Frost */
+  --color-blue-50: #e8eff2;
+  --color-blue-100: #cfe0e6;
+  --color-blue-300: #9fc4d0;
+  --color-blue-400: #88c0d0; /* nord8 */
+  --color-blue-500: #81a1c1; /* nord9 */
+  --color-blue-600: #5e81ac; /* nord10 */
+  --color-blue-700: #4c6f96;
+  --color-blue-900: #34506e;
+  --color-blue-950: #283d54;
+
+  /* Destructive / error — Aurora red */
+  --color-red-50: #f3e1e3;
+  --color-red-200: #e3b3b8;
+  --color-red-300: #d59198;
+  --color-red-400: #cb7782;
+  --color-red-500: #bf616a; /* nord11 */
+  --color-red-600: #ad5660;
+  --color-red-700: #964952;
+  --color-red-900: #5e2e34;
+  --color-red-950: #432226;
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). Ramps are derived from a single hue per
+   family; only the shades the app actually uses are defined. */
+html.theme-nord {
+  --color-amber-50: color-mix(in srgb, #c08a1e 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #c08a1e 55%, white);
+  --color-amber-400: color-mix(in srgb, #c08a1e 80%, white);
+  --color-amber-500: #c08a1e;
+  --color-amber-700: color-mix(in srgb, #c08a1e 70%, black);
+  --color-amber-950: color-mix(in srgb, #c08a1e 40%, black);
+  --color-emerald-50: color-mix(in srgb, #7a8c5a 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #7a8c5a 80%, white);
+  --color-emerald-500: #7a8c5a;
+  --color-emerald-600: color-mix(in srgb, #7a8c5a 88%, black);
+  --color-emerald-700: color-mix(in srgb, #7a8c5a 70%, black);
+  --color-emerald-950: color-mix(in srgb, #7a8c5a 40%, black);
+}
+html.theme-nord.dark {
+  --color-amber-50: color-mix(in srgb, #ebcb8b 22%, white);
+  --color-amber-300: color-mix(in srgb, #ebcb8b 72%, white);
+  --color-amber-400: color-mix(in srgb, #ebcb8b 86%, white);
+  --color-amber-500: #ebcb8b;
+  --color-amber-700: color-mix(in srgb, #ebcb8b 70%, black);
+  --color-amber-950: color-mix(in srgb, #ebcb8b 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #a3be8c 22%, white);
+  --color-emerald-400: color-mix(in srgb, #a3be8c 86%, white);
+  --color-emerald-500: #a3be8c;
+  --color-emerald-600: color-mix(in srgb, #a3be8c 90%, black);
+  --color-emerald-700: color-mix(in srgb, #a3be8c 70%, black);
+  --color-emerald-950: color-mix(in srgb, #a3be8c 26%, var(--background));
+}

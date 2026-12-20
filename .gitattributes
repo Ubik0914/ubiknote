@@ -1,0 +1,17 @@
+# Treat source and config as text so git diffs them line by line. A single
+# stray control character used to make components/folder-picker.tsx read as
+# binary to git and grep alike (#479).
+*.ts    text
+*.tsx   text
+*.js    text
+*.mjs   text
+*.css   text
+*.json  text
+*.md    text
+*.svg   text
+
+# Binary assets — never munge these.
+*.png   binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary

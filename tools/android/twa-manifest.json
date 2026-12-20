@@ -1,0 +1,42 @@
+{
+  "packageId": "app.websidian.twa",
+  "host": "websidian-md.vercel.app",
+  "name": "UbikNote",
+  "launcherName": "UbikNote",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#ffffff",
+  "themeColorDark": "#09090b",
+  "navigationColor": "#ffffff",
+  "navigationColorDark": "#09090b",
+  "navigationDividerColor": "#ffffff",
+  "navigationDividerColorDark": "#09090b",
+  "backgroundColor": "#ffffff",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://websidian-md.vercel.app/icon-512.png",
+  "maskableIconUrl": "https://websidian-md.vercel.app/icon-maskable-512.png",
+  "webManifestUrl": "https://websidian-md.vercel.app/manifest.webmanifest",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "websidian"
+  },
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "fallbackType": "customtabs",
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 23,
+  "fullScopeUrl": "https://websidian-md.vercel.app/",
+  "generatorApp": "bubblewrap-cli",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "fingerprints": []
+}

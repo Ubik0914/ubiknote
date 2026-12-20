@@ -1,0 +1,12 @@
+{
+  "name": "Poimandres",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "The Poimandres color scheme, known for its mint-teal-on-navy signature. No official light variant is published, so a coherent light complement is included.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

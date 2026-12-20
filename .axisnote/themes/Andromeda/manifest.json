@@ -1,0 +1,12 @@
+{
+  "name": "Andromeda",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "The Andromeda color scheme (EliverLara/andromeda), known for its teal and purple signature. No official light variant is published, so a coherent light complement is included.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

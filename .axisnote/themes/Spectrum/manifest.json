@@ -1,0 +1,12 @@
+{
+  "name": "Spectrum",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "A warm dark grey ground with a full spectrum of pastel accents — yellow, pink, green and blue — plus a light complement.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

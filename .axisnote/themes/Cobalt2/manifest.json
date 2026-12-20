@@ -1,0 +1,12 @@
+{
+  "name": "Cobalt2",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Wes Bos's Cobalt2 color scheme, known for its deep blue background and signature yellow accent. No official light variant is published, so a coherent light complement is included.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

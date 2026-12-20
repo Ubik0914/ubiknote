@@ -1,0 +1,12 @@
+{
+  "name": "Tokyo Night Moon",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Tokyo Night's official 'Moon' variant, adapted from folke/tokyonight.nvim. Pairs with Tokyo Night's Day light variant.",
+  "variants": [
+    "Day (light)",
+    "Moon (dark)"
+  ]
+}

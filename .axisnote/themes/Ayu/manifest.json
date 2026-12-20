@@ -1,0 +1,12 @@
+{
+  "name": "Ayu",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "The Ayu color scheme (dempfi/ayu), adapted from its official Light and Dark variants. Ships a light (Light) and dark (Dark) variant; see also Ayu Mirage.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

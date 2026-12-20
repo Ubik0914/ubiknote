@@ -1,0 +1,153 @@
+/*
+ * Rosé Pine for UbikNote
+ * -----------------------------------------------------------------------------
+ * All natural pine, faux fur and a bit of soho vibes for the classy minimalist,
+ * adapted from the Rosé Pine color scheme (rose-pine/rose-pine-theme).
+ *
+ * Two variants are provided:
+ *   - Dawn (light) -> active on `html.theme-rosepine`
+ *   - Main (dark)  -> active on `html.theme-rosepine.dark`
+ *
+ * Palette reference (Main):
+ *   base #191724  surface #1f1d2e  overlay #26233a  muted #6e6a86
+ *   subtle #908caa  text #e0def4  love #eb6f92  gold #f6c177
+ *   rose #ebbcba  pine #31748f  foam #9ccfd8  iris #c4a7e7
+ * Palette reference (Dawn):
+ *   base #faf4ed  surface #fffaf3  overlay #f2e9e1  muted #9893a5
+ *   subtle #797593  text #575279  love #b4637a  gold #ea9d34
+ *   rose #d7827e  pine #286983  foam #56949f  iris #907aa9
+ * -----------------------------------------------------------------------------
+ */
+
+/* Dawn — light variant (no .dark on <html>) */
+html.theme-rosepine {
+  --background: #faf4ed; /* base    */
+  --foreground: #575279; /* text    */
+
+  --wsd-link: #286983; /* pine     */
+  --wsd-border: #f2e9e1; /* overlay */
+  --wsd-muted: #797593; /* subtle  */
+  --wsd-code-bg: #f2e9e1;
+  --wsd-pre-bg: #ece0d3;
+  --wsd-heading: #907aa9; /* iris   */
+  --wsd-accent: #d7827e; /* rose   */
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: #fffaf3; /* surface */
+  --color-zinc-50: #faf4ed;
+  --color-zinc-100: #f2e9e1; /* overlay */
+  --color-zinc-200: #e5dccc;
+  --color-zinc-300: #c8bdb1;
+  --color-zinc-400: #9893a5; /* muted   */
+  --color-zinc-500: #797593; /* subtle  */
+  --color-zinc-600: #6a667f;
+  --color-zinc-700: #575279; /* text    */
+  --color-zinc-800: #46426a;
+  --color-zinc-900: #36325a;
+  --color-zinc-950: #26233a;
+
+  /* Accent — pine / foam family */
+  --color-blue-50: #e3edf1;
+  --color-blue-100: #c5dae0;
+  --color-blue-300: #88b0bd;
+  --color-blue-400: #5a92a3;
+  --color-blue-500: #286983; /* pine */
+  --color-blue-600: #235c73;
+  --color-blue-700: #1c4d60;
+  --color-blue-900: #133644;
+  --color-blue-950: #0d2632;
+
+  /* Destructive / error — love family */
+  --color-red-50: #f4dfe3;
+  --color-red-200: #e2b5be;
+  --color-red-300: #d08a96;
+  --color-red-400: #be6c7c;
+  --color-red-500: #b4637a; /* love */
+  --color-red-600: #9c526a;
+  --color-red-700: #7e4256;
+  --color-red-900: #4d2735;
+  --color-red-950: #361a25;
+}
+
+/* Main — dark variant (.dark + html.theme-rosepine together on <html>) */
+html.theme-rosepine.dark {
+  --background: #191724; /* base    */
+  --foreground: #e0def4; /* text    */
+
+  --wsd-link: #9ccfd8; /* foam     */
+  --wsd-border: #26233a; /* overlay */
+  --wsd-muted: #6e6a86; /* muted   */
+  --wsd-code-bg: #26233a;
+  --wsd-pre-bg: #1f1d2e; /* surface */
+  --wsd-heading: #c4a7e7; /* iris   */
+  --wsd-accent: #ebbcba; /* rose   */
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: #e0def4; /* text   */
+  --color-zinc-50: #efeefb;
+  --color-zinc-100: #e0def4; /* text   */
+  --color-zinc-200: #c5c0e0;
+  --color-zinc-300: #a8a3c8;
+  --color-zinc-400: #908caa; /* subtle */
+  --color-zinc-500: #6e6a86; /* muted  */
+  --color-zinc-600: #545067;
+  --color-zinc-700: #393552;
+  --color-zinc-800: #26233a; /* overlay */
+  --color-zinc-900: #1f1d2e; /* surface */
+  --color-zinc-950: #191724; /* base    */
+
+  /* Accent — foam / iris family */
+  --color-blue-50: #e8f4f6;
+  --color-blue-100: #c9e6eb;
+  --color-blue-300: #a9d8e0;
+  --color-blue-400: #9ccfd8; /* foam */
+  --color-blue-500: #84bfca;
+  --color-blue-600: #6ba8b4;
+  --color-blue-700: #4f8e9c;
+  --color-blue-900: #2c5664;
+  --color-blue-950: #1e3d49;
+
+  /* Destructive / error — love family */
+  --color-red-50: #fbe2e9;
+  --color-red-200: #f3b6c4;
+  --color-red-300: #ee92a8;
+  --color-red-400: #eb6f92; /* love */
+  --color-red-500: #d65c81;
+  --color-red-600: #ba4d70;
+  --color-red-700: #973f5b;
+  --color-red-900: #5d2638;
+  --color-red-950: #401a26;
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). Ramps are derived from a single hue per
+   family; only the shades the app actually uses are defined. */
+html.theme-rosepine {
+  --color-amber-50: color-mix(in srgb, #ea9d34 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #ea9d34 55%, white);
+  --color-amber-400: color-mix(in srgb, #ea9d34 80%, white);
+  --color-amber-500: #ea9d34;
+  --color-amber-700: color-mix(in srgb, #ea9d34 70%, black);
+  --color-amber-950: color-mix(in srgb, #ea9d34 40%, black);
+  --color-emerald-50: color-mix(in srgb, #5c9072 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #5c9072 80%, white);
+  --color-emerald-500: #5c9072;
+  --color-emerald-600: color-mix(in srgb, #5c9072 88%, black);
+  --color-emerald-700: color-mix(in srgb, #5c9072 70%, black);
+  --color-emerald-950: color-mix(in srgb, #5c9072 40%, black);
+}
+html.theme-rosepine.dark {
+  --color-amber-50: color-mix(in srgb, #f6c177 22%, white);
+  --color-amber-300: color-mix(in srgb, #f6c177 72%, white);
+  --color-amber-400: color-mix(in srgb, #f6c177 86%, white);
+  --color-amber-500: #f6c177;
+  --color-amber-700: color-mix(in srgb, #f6c177 70%, black);
+  --color-amber-950: color-mix(in srgb, #f6c177 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #9cceA0 22%, white);
+  --color-emerald-400: color-mix(in srgb, #9cceA0 86%, white);
+  --color-emerald-500: #9cceA0;
+  --color-emerald-600: color-mix(in srgb, #9cceA0 90%, black);
+  --color-emerald-700: color-mix(in srgb, #9cceA0 70%, black);
+  --color-emerald-950: color-mix(in srgb, #9cceA0 26%, var(--background));
+}

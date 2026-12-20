@@ -1,0 +1,50 @@
+UbikNote
+Copyright (c) 2026 Ubik0914
+
+This product is licensed under the MIT License. See LICENSE for the full text.
+The MIT grant covers the source code in this repository. The three points
+below are not extra conditions on that grant — they say what the grant does
+and does not reach.
+
+
+1. Name, logo and icons are not licensed
+----------------------------------------
+
+The MIT License covers copyright in the software. It does not grant rights in
+names, logos or other trademarks.
+
+The name "UbikNote", the application icon (`app/icon.png` and the generated
+`public/icon-*.png`) and the project's visual identity are not covered by the
+MIT grant. Fork the code freely, but release your fork under its own name so
+users can tell the two apart.
+
+Issue #472 tracks the work of pulling the name out of the code into one place,
+so renaming a fork is an edit rather than a search-and-replace across 83 sites.
+
+
+2. Moral rights (Japan)
+-----------------------
+
+The author is in Japan, where moral rights (著作者人格権) — including the right
+of integrity (同一性保持権, Copyright Act art. 20) — are personal to the author
+and cannot be transferred or waived by contract. They therefore survive this
+licence, as they would survive any licence, whatever it said.
+
+In practice this does not restrict what the MIT grant already allows. Modifying
+the software, distributing modified versions and building products on it are
+all expressly permitted, and the author does not treat them as infringing the
+right of integrity. What the right reaches is presenting a modified version as
+if it were the author's own unmodified work — which point 1 already asks you
+not to do.
+
+`docs/ip.md` states the same intent in the author's own words. Where that prose
+and this file appear to differ, LICENSE and NOTICE are the operative terms.
+
+
+3. Third-party components
+-------------------------
+
+Dependencies retain their own licences; see `package.json` and the
+`node_modules/*/LICENSE` files of a resolved install. The CSS themes under
+`.websidian/themes/` are inspired by the colour schemes they are named after —
+each theme's `manifest.json` records its author and origin.

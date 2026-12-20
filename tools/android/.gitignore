@@ -1,0 +1,19 @@
+# The signing key and its passwords. Committing this would let anyone publish
+# an update to the app — it is the app's identity, not a build artifact.
+android.keystore
+*.jks
+*.keystore
+
+# Everything Bubblewrap generates from twa-manifest.json. `build.sh` recreates
+# it; only the manifest is worth tracking.
+app/
+gradle/
+gradlew
+gradlew.bat
+build.gradle
+settings.gradle
+gradle.properties
+local.properties
+store_icon.png
+*.apk
+*.aab

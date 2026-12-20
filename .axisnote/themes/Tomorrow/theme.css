@@ -1,0 +1,138 @@
+/*
+ * Tomorrow for UbikNote
+ * -----------------------------------------------------------------------------
+ * Chris Kempson's Tomorrow color scheme, adapted from its official Tomorrow (light) and Tomorrow Night (dark) pair.
+ * -----------------------------------------------------------------------------
+ */
+
+/* Tomorrow (light) — light variant (no .dark on <html>) */
+html.theme-tomorrow {
+  --background: #ffffff;
+  --foreground: #4d4d4c;
+
+  --wsd-link: #4271ae;
+  --wsd-border: color-mix(in srgb, #4d4d4c 12%, #ffffff);
+  --wsd-muted: color-mix(in srgb, #4d4d4c 60%, #ffffff);
+  --wsd-code-bg: color-mix(in srgb, #4d4d4c 6%, #ffffff);
+  --wsd-pre-bg: color-mix(in srgb, #4d4d4c 10%, #ffffff);
+  --wsd-heading: #4271ae;
+  --wsd-accent: #f5871f;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: color-mix(in srgb, #ffffff 96%, white);
+  --color-zinc-50: color-mix(in srgb, #4d4d4c 3%, #ffffff);
+  --color-zinc-100: color-mix(in srgb, #4d4d4c 8%, #ffffff);
+  --color-zinc-200: color-mix(in srgb, #4d4d4c 16%, #ffffff);
+  --color-zinc-300: color-mix(in srgb, #4d4d4c 28%, #ffffff);
+  --color-zinc-400: color-mix(in srgb, #4d4d4c 45%, #ffffff);
+  --color-zinc-500: color-mix(in srgb, #4d4d4c 62%, #ffffff);
+  --color-zinc-600: color-mix(in srgb, #4d4d4c 76%, #ffffff);
+  --color-zinc-700: color-mix(in srgb, #4d4d4c 88%, #ffffff);
+  --color-zinc-800: color-mix(in srgb, #4d4d4c 95%, #ffffff);
+  --color-zinc-900: #4d4d4c;
+  --color-zinc-950: color-mix(in srgb, #4d4d4c 80%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #4271ae 12%, #ffffff);
+  --color-blue-100: color-mix(in srgb, #4271ae 24%, #ffffff);
+  --color-blue-300: color-mix(in srgb, #4271ae 55%, white);
+  --color-blue-400: color-mix(in srgb, #4271ae 80%, white);
+  --color-blue-500: #4271ae;
+  --color-blue-600: color-mix(in srgb, #4271ae 88%, black);
+  --color-blue-700: color-mix(in srgb, #4271ae 74%, black);
+  --color-blue-900: color-mix(in srgb, #4271ae 45%, black);
+  --color-blue-950: color-mix(in srgb, #4271ae 32%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #c82829 12%, #ffffff);
+  --color-red-200: color-mix(in srgb, #c82829 35%, white);
+  --color-red-300: color-mix(in srgb, #c82829 55%, white);
+  --color-red-400: color-mix(in srgb, #c82829 80%, white);
+  --color-red-500: #c82829;
+  --color-red-600: color-mix(in srgb, #c82829 88%, black);
+  --color-red-700: color-mix(in srgb, #c82829 74%, black);
+  --color-red-900: color-mix(in srgb, #c82829 45%, black);
+  --color-red-950: color-mix(in srgb, #c82829 32%, black);
+}
+
+/* Tomorrow Night (dark) — dark variant (.dark + html.theme-tomorrow together on <html>) */
+html.theme-tomorrow.dark {
+  --background: #1d1f21;
+  --foreground: #c5c8c6;
+
+  --wsd-link: #81a2be;
+  --wsd-border: color-mix(in srgb, #c5c8c6 20%, #1d1f21);
+  --wsd-muted: color-mix(in srgb, #c5c8c6 55%, #1d1f21);
+  --wsd-code-bg: color-mix(in srgb, #c5c8c6 10%, #1d1f21);
+  --wsd-pre-bg: color-mix(in srgb, #1d1f21 92%, black);
+  --wsd-heading: #81a2be;
+  --wsd-accent: #de935f;
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: color-mix(in srgb, #c5c8c6 92%, white);
+  --color-zinc-50: #c5c8c6;
+  --color-zinc-100: color-mix(in srgb, #c5c8c6 90%, #1d1f21);
+  --color-zinc-200: color-mix(in srgb, #c5c8c6 78%, #1d1f21);
+  --color-zinc-300: color-mix(in srgb, #c5c8c6 64%, #1d1f21);
+  --color-zinc-400: color-mix(in srgb, #c5c8c6 50%, #1d1f21);
+  --color-zinc-500: color-mix(in srgb, #c5c8c6 38%, #1d1f21);
+  --color-zinc-600: color-mix(in srgb, #c5c8c6 26%, #1d1f21);
+  --color-zinc-700: color-mix(in srgb, #c5c8c6 16%, #1d1f21);
+  --color-zinc-800: color-mix(in srgb, #c5c8c6 8%, #1d1f21);
+  --color-zinc-900: #1d1f21;
+  --color-zinc-950: color-mix(in srgb, #1d1f21 85%, black);
+
+  /* Accent */
+  --color-blue-50: color-mix(in srgb, #81a2be 20%, white);
+  --color-blue-100: color-mix(in srgb, #81a2be 35%, white);
+  --color-blue-300: color-mix(in srgb, #81a2be 65%, white);
+  --color-blue-400: #81a2be;
+  --color-blue-500: color-mix(in srgb, #81a2be 85%, black);
+  --color-blue-600: color-mix(in srgb, #81a2be 70%, black);
+  --color-blue-700: color-mix(in srgb, #81a2be 55%, black);
+  --color-blue-900: color-mix(in srgb, #81a2be 30%, black);
+  --color-blue-950: color-mix(in srgb, #81a2be 20%, black);
+
+  /* Destructive / error */
+  --color-red-50: color-mix(in srgb, #cc6666 18%, white);
+  --color-red-200: color-mix(in srgb, #cc6666 40%, white);
+  --color-red-300: color-mix(in srgb, #cc6666 60%, white);
+  --color-red-400: #cc6666;
+  --color-red-500: color-mix(in srgb, #cc6666 85%, black);
+  --color-red-600: color-mix(in srgb, #cc6666 70%, black);
+  --color-red-700: color-mix(in srgb, #cc6666 55%, black);
+  --color-red-900: color-mix(in srgb, #cc6666 30%, black);
+  --color-red-950: color-mix(in srgb, #cc6666 20%, black);
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). */
+html.theme-tomorrow {
+  --color-amber-50: color-mix(in srgb, #eab700 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #eab700 55%, white);
+  --color-amber-400: color-mix(in srgb, #eab700 80%, white);
+  --color-amber-500: #eab700;
+  --color-amber-700: color-mix(in srgb, #eab700 70%, black);
+  --color-amber-950: color-mix(in srgb, #eab700 40%, black);
+  --color-emerald-50: color-mix(in srgb, #718c00 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #718c00 80%, white);
+  --color-emerald-500: #718c00;
+  --color-emerald-600: color-mix(in srgb, #718c00 88%, black);
+  --color-emerald-700: color-mix(in srgb, #718c00 70%, black);
+  --color-emerald-950: color-mix(in srgb, #718c00 40%, black);
+}
+html.theme-tomorrow.dark {
+  --color-amber-50: color-mix(in srgb, #f0c674 22%, white);
+  --color-amber-300: color-mix(in srgb, #f0c674 72%, white);
+  --color-amber-400: color-mix(in srgb, #f0c674 86%, white);
+  --color-amber-500: #f0c674;
+  --color-amber-700: color-mix(in srgb, #f0c674 70%, black);
+  --color-amber-950: color-mix(in srgb, #f0c674 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #b5bd68 22%, white);
+  --color-emerald-400: color-mix(in srgb, #b5bd68 86%, white);
+  --color-emerald-500: #b5bd68;
+  --color-emerald-600: color-mix(in srgb, #b5bd68 90%, black);
+  --color-emerald-700: color-mix(in srgb, #b5bd68 70%, black);
+  --color-emerald-950: color-mix(in srgb, #b5bd68 26%, var(--background));
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Catppuccin Macchiato",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Catppuccin's official 'Macchiato' flavor, adapted from catppuccin/catppuccin. Pairs with the Latte light flavor.",
+  "variants": [
+    "Latte (light)",
+    "Macchiato (dark)"
+  ]
+}

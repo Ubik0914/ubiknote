@@ -1,0 +1,12 @@
+{
+  "name": "Tomorrow",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Chris Kempson's Tomorrow color scheme, adapted from its official Tomorrow (light) and Tomorrow Night (dark) pair.",
+  "variants": [
+    "Tomorrow (light)",
+    "Tomorrow Night (dark)"
+  ]
+}

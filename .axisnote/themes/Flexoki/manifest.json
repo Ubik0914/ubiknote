@@ -1,0 +1,12 @@
+{
+  "name": "Flexoki",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "author": "UbikNote",
+  "authorUrl": "",
+  "description": "Flexoki, Robin Rendle's paper-inspired color scheme (stephango.com/flexoki). Ships a light and dark variant.",
+  "variants": [
+    "Light (light)",
+    "Dark (dark)"
+  ]
+}

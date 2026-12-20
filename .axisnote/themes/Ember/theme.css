@@ -1,0 +1,167 @@
+/*
+ * Ember for UbikNote
+ * -----------------------------------------------------------------------------
+ * A near-monochrome theme: a flat neutral canvas, white or near-black, carrying one hot coral red.
+ *
+ * Two variants:
+ *   - Light -> active on `html.theme-ember`
+ *   - Dark  -> active on `html.theme-ember.dark`
+ *
+ * Two deliberate departures, both because a palette of "grey plus one red" has
+ * to answer questions a single-accent launcher UI never asks of it:
+ *
+ *   1. The light variant's coral is deepened (#d63a3a, not #ff6363). #ff6363
+ *      on white measures 2.91:1 — fine for a logo, nowhere near enough for
+ *      link text you are meant to read. #d63a3a measures 4.64:1, which clears
+ *      AA. The dark variant keeps the original value, where the ground gives it
+ *      the contrast to spare: #ff6363 on #1a1a1a is 5.98:1.
+ *
+ *   2. Destructive red is pushed dark and cool (#a81d2b / #d13343), well away
+ *      from the coral. This app's primary button is `bg-blue-600` and its
+ *      Delete button is `bg-red-600`; mapping both families onto one red would
+ *      make Save and Delete the same button, which is not a look, it is a
+ *      hazard. Separated by value and saturation: bright salmon against deep
+ *      blood red.
+ *
+ * Headings take the coral too. That is a choice, not a slip: it lands the
+ * accent on the one element that already sits alone on its line, so the red
+ * marks a note's structure instead of speckling its prose. Body text stays
+ * neutral, so the count of hot things on screen barely moves — it is the
+ * headings and the links, and nothing else.
+ *
+ * Both values clear AA as body text, never mind as headings: #d63a3a on white
+ * is 4.64:1, #ff6363 on #1a1a1a is 5.98:1.
+ * -----------------------------------------------------------------------------
+ */
+
+/* Light — light variant (no .dark on <html>) */
+html.theme-ember {
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+
+  --wsd-link: #d63a3a;
+  --wsd-border: color-mix(in srgb, #1a1a1a 12%, #ffffff);
+  --wsd-muted: color-mix(in srgb, #1a1a1a 55%, #ffffff);
+  --wsd-code-bg: color-mix(in srgb, #1a1a1a 6%, #ffffff);
+  --wsd-pre-bg: color-mix(in srgb, #1a1a1a 9%, #ffffff);
+  --wsd-heading: #d63a3a;
+  --wsd-accent: #d63a3a;
+
+  /* App chrome — neutral ramp (light surfaces → dark ink). */
+  --color-white: #ffffff;
+  --color-zinc-50: color-mix(in srgb, #1a1a1a 3%, #ffffff);
+  --color-zinc-100: color-mix(in srgb, #1a1a1a 7%, #ffffff);
+  --color-zinc-200: color-mix(in srgb, #1a1a1a 14%, #ffffff);
+  --color-zinc-300: color-mix(in srgb, #1a1a1a 26%, #ffffff);
+  --color-zinc-400: color-mix(in srgb, #1a1a1a 44%, #ffffff);
+  --color-zinc-500: color-mix(in srgb, #1a1a1a 60%, #ffffff);
+  --color-zinc-600: color-mix(in srgb, #1a1a1a 74%, #ffffff);
+  --color-zinc-700: color-mix(in srgb, #1a1a1a 86%, #ffffff);
+  --color-zinc-800: color-mix(in srgb, #1a1a1a 94%, #ffffff);
+  --color-zinc-900: #1a1a1a;
+  --color-zinc-950: color-mix(in srgb, #1a1a1a 70%, black);
+
+  /* Accent — the coral, standing in for the app's blue family. */
+  --color-blue-50: color-mix(in srgb, #d63a3a 10%, #ffffff);
+  --color-blue-100: color-mix(in srgb, #d63a3a 20%, #ffffff);
+  --color-blue-300: color-mix(in srgb, #d63a3a 52%, white);
+  --color-blue-400: color-mix(in srgb, #d63a3a 78%, white);
+  --color-blue-500: #d63a3a;
+  --color-blue-600: color-mix(in srgb, #d63a3a 88%, black);
+  --color-blue-700: color-mix(in srgb, #d63a3a 74%, black);
+  --color-blue-900: color-mix(in srgb, #d63a3a 45%, black);
+  --color-blue-950: color-mix(in srgb, #d63a3a 32%, black);
+
+  /* Destructive / error — deliberately deeper and cooler than the accent. */
+  --color-red-50: color-mix(in srgb, #a81d2b 10%, #ffffff);
+  --color-red-200: color-mix(in srgb, #a81d2b 32%, white);
+  --color-red-300: color-mix(in srgb, #a81d2b 52%, white);
+  --color-red-400: color-mix(in srgb, #a81d2b 78%, white);
+  --color-red-500: #a81d2b;
+  --color-red-600: color-mix(in srgb, #a81d2b 88%, black);
+  --color-red-700: color-mix(in srgb, #a81d2b 74%, black);
+  --color-red-900: color-mix(in srgb, #a81d2b 45%, black);
+  --color-red-950: color-mix(in srgb, #a81d2b 32%, black);
+}
+
+/* Dark — dark variant (.dark + html.theme-ember together on <html>) */
+html.theme-ember.dark {
+  --background: #1a1a1a;
+  --foreground: #f2f2f2;
+
+  --wsd-link: #ff6363;
+  --wsd-border: color-mix(in srgb, #f2f2f2 16%, #1a1a1a);
+  --wsd-muted: color-mix(in srgb, #f2f2f2 52%, #1a1a1a);
+  --wsd-code-bg: color-mix(in srgb, #f2f2f2 8%, #1a1a1a);
+  --wsd-pre-bg: color-mix(in srgb, #1a1a1a 88%, black);
+  --wsd-heading: #ff6363;
+  --wsd-accent: #ff6363;
+
+  /* App chrome — neutral ramp (light text → dark surfaces). */
+  --color-white: #ffffff;
+  --color-zinc-50: #f2f2f2;
+  --color-zinc-100: color-mix(in srgb, #f2f2f2 88%, #1a1a1a);
+  --color-zinc-200: color-mix(in srgb, #f2f2f2 76%, #1a1a1a);
+  --color-zinc-300: color-mix(in srgb, #f2f2f2 62%, #1a1a1a);
+  --color-zinc-400: color-mix(in srgb, #f2f2f2 48%, #1a1a1a);
+  --color-zinc-500: color-mix(in srgb, #f2f2f2 36%, #1a1a1a);
+  --color-zinc-600: color-mix(in srgb, #f2f2f2 24%, #1a1a1a);
+  --color-zinc-700: color-mix(in srgb, #f2f2f2 15%, #1a1a1a);
+  --color-zinc-800: color-mix(in srgb, #f2f2f2 8%, #1a1a1a);
+  --color-zinc-900: #1a1a1a;
+  --color-zinc-950: color-mix(in srgb, #1a1a1a 80%, black);
+
+  /* Accent — the coral at its brand value, which dark ground can carry. */
+  --color-blue-50: color-mix(in srgb, #ff6363 20%, white);
+  --color-blue-100: color-mix(in srgb, #ff6363 35%, white);
+  --color-blue-300: color-mix(in srgb, #ff6363 65%, white);
+  --color-blue-400: #ff6363;
+  --color-blue-500: color-mix(in srgb, #ff6363 85%, black);
+  --color-blue-600: color-mix(in srgb, #ff6363 70%, black);
+  --color-blue-700: color-mix(in srgb, #ff6363 55%, black);
+  --color-blue-900: color-mix(in srgb, #ff6363 30%, black);
+  --color-blue-950: color-mix(in srgb, #ff6363 20%, black);
+
+  /* Destructive / error — deeper and cooler, so Delete never reads as Save. */
+  --color-red-50: color-mix(in srgb, #d13343 18%, white);
+  --color-red-200: color-mix(in srgb, #d13343 38%, white);
+  --color-red-300: color-mix(in srgb, #d13343 58%, white);
+  --color-red-400: #d13343;
+  --color-red-500: color-mix(in srgb, #d13343 85%, black);
+  --color-red-600: color-mix(in srgb, #d13343 70%, black);
+  --color-red-700: color-mix(in srgb, #d13343 55%, black);
+  --color-red-900: color-mix(in srgb, #d13343 30%, black);
+  --color-red-950: color-mix(in srgb, #d13343 20%, black);
+}
+
+/* Status colors — warning (amber) & success (emerald), harmonized to the
+   palette so the unsaved indicator, alerts and success states retheme with
+   the rest of the chrome (#85). */
+html.theme-ember {
+  --color-amber-50: color-mix(in srgb, #e08c1a 14%, var(--background));
+  --color-amber-300: color-mix(in srgb, #e08c1a 55%, white);
+  --color-amber-400: color-mix(in srgb, #e08c1a 80%, white);
+  --color-amber-500: #e08c1a;
+  --color-amber-700: color-mix(in srgb, #e08c1a 70%, black);
+  --color-amber-950: color-mix(in srgb, #e08c1a 40%, black);
+  --color-emerald-50: color-mix(in srgb, #1f9d58 14%, var(--background));
+  --color-emerald-400: color-mix(in srgb, #1f9d58 80%, white);
+  --color-emerald-500: #1f9d58;
+  --color-emerald-600: color-mix(in srgb, #1f9d58 88%, black);
+  --color-emerald-700: color-mix(in srgb, #1f9d58 70%, black);
+  --color-emerald-950: color-mix(in srgb, #1f9d58 40%, black);
+}
+html.theme-ember.dark {
+  --color-amber-50: color-mix(in srgb, #f5a623 22%, white);
+  --color-amber-300: color-mix(in srgb, #f5a623 72%, white);
+  --color-amber-400: color-mix(in srgb, #f5a623 86%, white);
+  --color-amber-500: #f5a623;
+  --color-amber-700: color-mix(in srgb, #f5a623 70%, black);
+  --color-amber-950: color-mix(in srgb, #f5a623 26%, var(--background));
+  --color-emerald-50: color-mix(in srgb, #4cc38a 22%, white);
+  --color-emerald-400: color-mix(in srgb, #4cc38a 86%, white);
+  --color-emerald-500: #4cc38a;
+  --color-emerald-600: color-mix(in srgb, #4cc38a 90%, black);
+  --color-emerald-700: color-mix(in srgb, #4cc38a 70%, black);
+  --color-emerald-950: color-mix(in srgb, #4cc38a 26%, var(--background));
+}

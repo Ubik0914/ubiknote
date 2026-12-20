@@ -1,0 +1,32 @@
+# Continuous dependency monitoring (see #225): npm for runtime/library
+# advisories (e.g. the js-yaml/dompurify moderates fixed in #223), and
+# github-actions to keep the SHA-pinned actions in ci.yml current.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # TypeScript 7 is the native rewrite, and its package no longer exports
+      # the classic compiler API. `typescript-eslint` is built on that API, so
+      # on TS 7 `npm run lint` does not report findings — it refuses to start
+      # ("typescript-eslint does not support TS 7.0"). #256 bumped 5.9.3 → 7.0.2
+      # and lint stayed broken for two and a half weeks, because the check that
+      # would have reported the breakage was the one thing broken. Majors stay
+      # out until typescript-eslint supports TS >= 7.1
+      # (typescript-eslint/typescript-eslint#10940); minors and patches of 6.x
+      # still come through the group above.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
