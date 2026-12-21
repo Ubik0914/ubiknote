@@ -12,7 +12,7 @@ import {
   syntaxHighlighting,
 } from "@codemirror/language";
 import { Compartment, EditorSelection, EditorState, Prec, type Extension } from "@codemirror/state";
-import { EditorView, drawSelection, highlightActiveLine, keymap } from "@codemirror/view";
+import { EditorView, drawSelection, highlightActiveLine, keymap, panels } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
@@ -119,6 +119,19 @@ type Props = {
    * showing under them.
    */
   bottomFill?: string;
+  /**
+   * Where the editor's bottom panels go instead of the end of the editor —
+   * in practice Vim's mode line (`-- INSERT --`, the `:` prompt).
+   *
+   * The editor is as tall as the note and scrolls inside the note's column,
+   * so a panel left at its end sat wherever the note ended: halfway down the
+   * screen under a short note, and under a long one a sticky strip a few
+   * pixels short of the bottom. The column puts an element at its own foot
+   * and hands it in here; the line then stays on the bottom edge whatever the
+   * note's length. CodeMirror copies the editor's theme classes onto it, so
+   * the panel keeps its look. `null` leaves panels where CodeMirror puts them.
+   */
+  bottomPanelContainer?: HTMLElement | null;
   /** Markdown note paths used for `[[`/`@` link suggestions. */
   notePaths?: string[];
   /** How a link names this note, for "copy link to block". */
@@ -208,6 +221,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, Props>(
       showToolbar = true,
       bottomInset = "0px",
       bottomFill = "0px",
+      bottomPanelContainer = null,
       notePaths,
       noteName,
       noteAliases,
@@ -281,6 +295,8 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, Props>(
     const vimCompartment = useRef(new Compartment());
     // Live co-editing (components/use-collab.ts), swapped like vim.
     const collabCompartment = useRef(new Compartment());
+    // Where bottom panels are mounted (`bottomPanelContainer`), swapped like vim.
+    const panelsCompartment = useRef(new Compartment());
     const onFollowLinkRef = useRef(onFollowLink);
     onFollowLinkRef.current = onFollowLink;
     const onExitRef = useRef(onExit);
@@ -423,6 +439,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, Props>(
           extensions: [
             vimCompartment.current.of([]),
             collabCompartment.current.of(collab ?? []),
+            panelsCompartment.current.of([]),
             history(),
             // VSCode風の複数カーソル/複数選択を許可する。これが無いと
             // searchKeymap の Cmd+D (selectNextOccurrence) を押しても選択が
@@ -740,6 +757,19 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, Props>(
       // Editor is created once; value/onChange updates flow through the effect below and refs above.
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // Bottom panels follow the container the column hands in. The element
+    // arrives a render after mount (it is a ref callback's state), so this
+    // runs after the editor exists and again whenever it changes.
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dispatch({
+        effects: panelsCompartment.current.reconfigure(
+          bottomPanelContainer ? panels({ bottomContainer: bottomPanelContainer }) : [],
+        ),
+      });
+    }, [bottomPanelContainer]);
 
     // Sync external `value` changes (eg. cancel-revert) without disturbing local edits.
     useEffect(() => {
