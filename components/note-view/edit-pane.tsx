@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { BOTTOM_BAR_HEIGHT } from "@/components/note-view/layout";
 import { InlineTitle } from "@/components/inline-title";
 import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/markdown-editor";
@@ -106,6 +108,10 @@ export function NoteEditPane(props: NoteEditPaneProps) {
     toolbarVisible,
     hasBottomToolbar,
   } = props;
+  // The element at the column's foot that the editor mounts its bottom
+  // panels into (see `bottomPanelContainer`). State, not a ref, so the editor
+  // hears when it appears.
+  const [panelBar, setPanelBar] = useState<HTMLDivElement | null>(null);
   return (
         // The title takes the same centred frame the read view uses. The editor
         // below it spans the pane, exactly as the read view's scroller does, and
@@ -306,8 +312,19 @@ export function NoteEditPane(props: NoteEditPaneProps) {
               // the note now, and a full-height box inside a scroller would
               // be a screenful of nothing under a short one.
               className="flex text-ink"
+              bottomPanelContainer={panelBar}
             />
           </div>
+          {/* The foot of the column, outside the scroller: the editor mounts
+              its bottom panels here (Vim's mode line), so they sit on the
+              screen's bottom edge however long the note is. Empty — and so
+              not laid out at all — while there is no panel (`!` because
+              CodeMirror copies its theme classes onto this element, and one
+              of them sets `display: flex`). The negative
+              margin takes back the column's own bottom padding on desktop,
+              which would otherwise leave the line floating 8px above the
+              edge. */}
+          <div ref={setPanelBar} className="shrink-0 empty:hidden! md:-mb-2" />
             <input
               ref={imageInputRef}
               type="file"
