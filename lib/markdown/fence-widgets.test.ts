@@ -181,11 +181,11 @@ describe("fence editing highlight (caret inside a fence stays rendered)", () => 
   it("lines up a cm-fence-src line decoration for every fence line, markers included", () => {
     const inside = DOC.indexOf("const") + 2;
     const out = editingDecos(DOC, inside);
-    const lineDecos = out.filter((d) => d.cls === "cm-fence-src");
-    expect(lineDecos.map((d) => d.from)).toEqual([
-      DOC.indexOf("```js"),
-      DOC.indexOf("const a"),
-      DOC.indexOf("```", DOC.indexOf("```js") + 1),
+    const lineDecos = out.filter((d) => d.cls.startsWith("cm-fence-src"));
+    expect(lineDecos.map((d) => [d.from, d.cls])).toEqual([
+      [DOC.indexOf("```js"), "cm-fence-src cm-fence-open"],
+      [DOC.indexOf("const a"), "cm-fence-src"],
+      [DOC.indexOf("```", DOC.indexOf("```js") + 1), "cm-fence-src cm-fence-close"],
     ]);
   });
 
@@ -203,7 +203,7 @@ describe("fence editing highlight (caret inside a fence stays rendered)", () => 
     const out = editingDecos(doc, doc.indexOf("whatever") + 1);
     expect(out.some((d) => d.cls.includes("hljs-"))).toBe(false);
     // Still gets the background line class though.
-    expect(out.filter((d) => d.cls === "cm-fence-src")).toHaveLength(3);
+    expect(out.filter((d) => d.cls.startsWith("cm-fence-src"))).toHaveLength(3);
   });
 
   it("stays out of mermaid/drawio fences (raw source, no diagram-as-code coloring)", () => {

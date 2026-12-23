@@ -4328,15 +4328,61 @@ html.wsd-docs .wsd-docs-next-title {
 }
 
 /* A code fence revealed for editing (fence-widgets.ts): the raw source stays
-   directly editable text, but a per-line background (cm-fence-src, matching
-   .websidian-prose pre) plus the same hljs-* palette keep it reading as a
-   code block instead of reverting to plain unstyled text while the caret is
-   inside it. */
+   directly editable text, with the same hljs-* palette, drawn in the same box
+   as the rendered block (.cm-lp-fence > pre) so that putting the caret in
+   moves nothing.
+
+   The rendered block is the widget's padding (0.6rem above and below, from
+   `.cm-lp`), then the <pre> (1rem of padding, 0.5rem corners, the column's
+   width less the line's right padding), then the code at 0.9em on the
+   <pre>'s line pitch. Here the two marker lines take the place of the
+   padding — the 0.6rem outside the box plus a 1rem line inside it, which is
+   where the ````lang` text sits — and every line between them is
+   a code line at the same size and pitch, 1rem in from the box's edge.
+
+   The box is a pseudo-element rather than the line's background so that it
+   can stop short of the line's right padding and round its corners on the
+   marker lines; `isolation` keeps it under the line's text and above
+   everything behind the editor. Padding and line-height only: CodeMirror
+   measures lines, and a margin would be space its height map never sees. */
 .cm-line.cm-fence-src {
-  line-height: var(--wsd-code-line-height, var(--wsd-note-line-height));
-  background: var(--wsd-pre-bg);
+  position: relative;
+  isolation: isolate;
   font-family: var(--wsd-code-font);
+  font-size: 0.9em;
+  /* The <pre>'s pitch is its line height at the body size; at 0.9em the
+     same pitch takes the factor over 0.9. */
+  line-height: calc(var(--wsd-code-line-height, var(--wsd-note-line-height)) / 0.9);
+  padding-left: calc(var(--wsd-cm-line-pad-left) + 1rem);
+  padding-right: calc(var(--wsd-cm-line-pad-right) + 1rem);
   white-space: pre;
+}
+.cm-line.cm-fence-src::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 var(--wsd-cm-line-pad-right) 0 var(--wsd-cm-line-pad-left);
+  background: var(--wsd-pre-bg);
+}
+.cm-line.cm-fence-open,
+.cm-line.cm-fence-close {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--wsd-muted);
+}
+.cm-line.cm-fence-open {
+  padding-top: 0.6rem;
+}
+.cm-line.cm-fence-open::before {
+  top: 0.6rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+.cm-line.cm-fence-close {
+  padding-bottom: 0.6rem;
+}
+.cm-line.cm-fence-close::before {
+  bottom: 0.6rem;
+  border-radius: 0 0 0.5rem 0.5rem;
 }
 .cm-fence-src .hljs-comment,
 .cm-fence-src .hljs-quote {
