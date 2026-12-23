@@ -60,3 +60,32 @@ export function parseImportAddress(
   if (!url.hostname.includes(".") && url.hostname !== "localhost") return null;
   return { dir, url: url.toString() };
 }
+
+/**
+ * Where `/import?url=<page>` sends someone: the import address above, in the
+ * workspace they last had open and the folder that workspace keeps imports in
+ * ("取り込んだページの場所"). This is what lets another app — the launcher's
+ * feed reader, a bookmarklet — hand over a page without knowing which
+ * repository the person writes in.
+ *
+ * `null` when there is no workspace to send it to: never opened one here, or
+ * the GitHub side with no repository remembered.
+ */
+export function importAddressHref({
+  backend,
+  workspace,
+  folder,
+  url,
+}: {
+  backend: "local" | "github" | null;
+  workspace: { owner: string; repo: string } | null;
+  folder: string;
+  url: string;
+}): string | null {
+  const dir = folder === "" ? "" : safeRepoPath(folder);
+  if (dir === null) return null;
+  const tail = `${dir ? `${dir.split("/").map(encodeURIComponent).join("/")}/` : ""}url=${encodeURIComponent(url)}`;
+  if (backend === "local") return `/local/note/${tail}`;
+  if (!workspace) return null;
+  return `/workspace/note/${encodeURIComponent(workspace.owner)}/${encodeURIComponent(workspace.repo)}/${tail}`;
+}

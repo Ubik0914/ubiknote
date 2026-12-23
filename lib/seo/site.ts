@@ -65,6 +65,7 @@ export const SITE_DESCRIPTION = BRAND.description;
 export const DISALLOWED_PREFIXES = [
   "/api/",
   "/local",
+  "/import",
   "/login",
   "/oauth/",
   "/offline",
