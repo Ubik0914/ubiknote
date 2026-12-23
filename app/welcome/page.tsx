@@ -17,7 +17,10 @@ const DESCRIPTION =
   "GitHub のリポジトリを Markdown のノート帳として開くエディタ。ブラウザで編集でき、保存するたびにコミットされます。";
 
 export const metadata: Metadata = {
-  title: TITLE,
+  // The tab reads just the product name: this page is the front door, and the
+  // headline is already the first thing on it. `absolute` skips the root
+  // layout's "%s · Name" template, which would otherwise repeat the name.
+  title: { absolute: SITE_NAME },
   description: DESCRIPTION,
   alternates: { canonical: "/welcome" },
   openGraph: {
