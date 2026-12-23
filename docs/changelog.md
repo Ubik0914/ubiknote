@@ -17,6 +17,10 @@ description: リリースごとの主な変更です。
 
 ## 次のリリース
 
+### 取り込み
+
+- `/import?url=<記事のURL>` を開くとこのブラウザで最後に開いたワークスペースに記事が取り込まれるようにしました。ワークスペースとフォルダの指定は不要です。UbikLauncher のフィードの「UbikNote に取り込む」はこのアドレスを利用します。UbikNote と UbikLauncher 以外から開いた場合は確認の画面が表示されます。
+
 ### ソースコード
 
 - ソースコードを [GitHub](https://github.com/Ubik0914/ubiknote) で MIT ライセンスで公開しました。脆弱性の報告方法は `SECURITY.md` に記載しています。開発への参加方法は `CONTRIBUTING.md` に記載しています。
