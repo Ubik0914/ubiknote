@@ -8,7 +8,6 @@ import { SiteFooter } from "@/components/welcome/site-footer";
 import { SITE_NAME, SOURCE_URL } from "@/lib/seo/site";
 
 import shotEdit from "@/public/welcome/edit.webp";
-import shotGraph from "@/public/welcome/graph.webp";
 import shotPalette from "@/public/welcome/palette.webp";
 import shotRead from "@/public/welcome/read.webp";
 
@@ -249,7 +248,7 @@ const FEATURES: { token: string; title: string; body: string }[] = [
   {
     token: "[[ ]]",
     title: "ノートをつなぐ",
-    body: "[[ノート名]] で別のノートにリンクできます。リンク元はバックリンクとグラフで確認できます。",
+    body: "[[ノート名]] で別のノートにリンクできます。リンク元はバックリンクで確認できます。",
   },
   {
     token: "- [ ]",
@@ -334,18 +333,18 @@ function Features() {
 function MoreScreens() {
   return (
     <Section>
-      <div className="grid gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8">
-        <Screen
-          src={shotGraph}
-          alt="グラフビュー。ノートが点、リンクが線で表示され、フォルダごとに色分けされている"
-          caption="グラフ：ノートどうしのリンクをフォルダごとに色分けして表示します。"
-          sizes="(min-width: 768px) 60vw, 100vw"
-        />
+      <div className="grid items-center gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
+        <div className="wsd-lp-reveal">
+          <Eyebrow>検索</Eyebrow>
+          <Heading>名前でも本文でも、すぐに見つかる。</Heading>
+          <Body>
+            ⌘K でコマンドパレットを開くと、ファイル名・本文・タグをまとめて検索できます。名前の一致と本文の一致は分けて表示されます。
+          </Body>
+        </div>
         <Screen
           src={shotPalette}
           alt="コマンドパレット。「引っ越し」で検索し、ノート名と本文の一致が表示されている"
-          caption="コマンドパレット：名前と本文の一致を分けて表示します。"
-          sizes="(min-width: 768px) 40vw, 100vw"
+          sizes="(min-width: 768px) 55vw, 100vw"
         />
       </div>
     </Section>
@@ -523,7 +522,7 @@ function Screen({
 }: {
   src: StaticImageData;
   alt: string;
-  caption: string;
+  caption?: string;
   sizes: string;
 }) {
   return (
@@ -531,7 +530,9 @@ function Screen({
       <Frame>
         <Image src={src} alt={alt} sizes={sizes} placeholder="blur" />
       </Frame>
-      <figcaption className="mt-4 text-xs leading-relaxed text-zinc-500 sm:text-sm">{caption}</figcaption>
+      {caption && (
+        <figcaption className="mt-4 text-xs leading-relaxed text-zinc-500 sm:text-sm">{caption}</figcaption>
+      )}
     </figure>
   );
 }

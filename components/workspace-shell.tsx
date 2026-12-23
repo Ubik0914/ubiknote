@@ -940,7 +940,8 @@ function WorkspaceShellInner({
       setFabAction,
       openSearch: () => setPaletteOpen(true),
       openHome: () => router.push(workspaceRootHref(owner, repo)),
-      openGraph: () => router.push(graphHref(owner, repo)),
+      // A beta feature: with beta off there is no way to the graph.
+      openGraph: beta ? () => router.push(graphHref(owner, repo)) : undefined,
       openCompose: () => openComposeRef.current(),
       readOnly,
       autosaveDelayMs,
@@ -2509,13 +2510,18 @@ function WorkspaceShellInner({
       pressed: atRoot,
       onSelect: () => router.push(workspaceRootHref(owner, repo)),
     },
-    {
-      id: "graph",
-      icon: <GraphIcon />,
-      label: t("graph.title"),
-      pressed: atGraph,
-      onSelect: () => router.push(graphHref(owner, repo)),
-    },
+    // The graph is a beta feature: its button exists only while beta is on.
+    ...(beta
+      ? [
+          {
+            id: "graph",
+            icon: <GraphIcon />,
+            label: t("graph.title"),
+            pressed: atGraph,
+            onSelect: () => router.push(graphHref(owner, repo)),
+          },
+        ]
+      : []),
     {
       id: "types",
       icon: <TypesIcon />,
@@ -2941,7 +2947,9 @@ function WorkspaceShellInner({
                     tagged nav-forward/nav-back (see wsd-nav-* in globals.css);
                     everything else (e.g. plain router.refresh()) is untagged
                     and stays instant via `default: "none"`. */}
-                  {atRoot ? (
+                  {/* With beta off, the graph's address shows the home board
+                      instead: the graph is a beta feature. */}
+                  {atRoot || (atGraph && !beta) ? (
                     // The workspace home is the notes list (一覧), the same board
                     // the /notes route renders — not a blank "create a note"
                     // prompt. Rendered the same way /notes renders it (a direct
