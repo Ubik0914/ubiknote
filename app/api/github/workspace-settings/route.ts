@@ -2,7 +2,35 @@ import { commitBatch } from "@/lib/github/batch";
 import { githubErrorResponse } from "@/lib/github/errors";
 import { withWorkspaceRoute } from "@/lib/security/route";
 import { workspaceConfigFiles } from "@/lib/axisnote/workspace-config";
+import { loadAppConfig } from "@/lib/axisnote/config";
+import { loadWorkspaceAppSettings } from "@/lib/axisnote/workspace-settings";
 import { BRAND } from "@/lib/branding";
+
+// Where a workspace keeps imported pages, and whether this person may write
+// to it: what the import page (components/import-chooser.tsx) shows under
+// each workspace before anything is saved. Only these two, not the settings
+// file: nothing else is needed there. A read, so a public read-only viewer is
+// admitted and told they cannot write.
+export const GET = withWorkspaceRoute(
+  { access: "read", target: "query" },
+  async ({ token, owner, repo, branch, meta, mode }) => {
+    const ref = branch || meta!.default_branch;
+    try {
+      const config = await loadAppConfig();
+      const loaded = await loadWorkspaceAppSettings(token, owner, repo, ref, config.themes, {
+        settings: config.settings,
+        appearance: config.appearance,
+        keybindings: config.keybindings,
+      });
+      return Response.json({
+        importFolder: loaded.settings.importFolder,
+        writable: mode === "readwrite",
+      });
+    } catch (error) {
+      return githubErrorResponse(error);
+    }
+  },
+);
 
 const WRITE_LIMIT = 30;
 const WRITE_WINDOW_MS = 60_000;
