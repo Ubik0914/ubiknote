@@ -167,6 +167,7 @@ const nextConfig: NextConfig = {
       { source: "/docs/capture-media", destination: "/docs/capture-url#画像音声動画pdf", permanent: true },
       { source: "/docs/export", destination: "/docs/publish#出力", permanent: true },
       { source: "/docs/beta", destination: "/docs/settings", permanent: true },
+      { source: "/docs/graph", destination: "/docs", permanent: true },
     ];
   },
 

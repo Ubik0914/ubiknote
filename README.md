@@ -12,7 +12,7 @@ Markdown files that you own.
 
 - **Edit** — a Markdown editor with read, edit and side-by-side modes, a
   toolbar, and an editable title that renames the note.
-- **Link** — `[[wiki links]]`, backlinks, a graph view and image embeds.
+- **Link** — `[[wiki links]]`, backlinks and image embeds.
 - **Render** — tables, task lists, Mermaid diagrams, math and frontmatter.
 - **Find** — a command palette (`⌘K`) that searches file names, note bodies
   and tags.
