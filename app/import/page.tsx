@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ImportRedirect } from "@/components/import-redirect";
+import { ImportChooser } from "@/components/import-chooser";
 import { noIndex } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default async function ImportPage({ searchParams }: PageProps<"/import">) {
   const raw = (await searchParams).url;
   const url = typeof raw === "string" ? webAddress(raw) : null;
-  return <ImportRedirect url={url} />;
+  return <ImportChooser url={url} />;
 }
 
 function webAddress(raw: string): string | null {
