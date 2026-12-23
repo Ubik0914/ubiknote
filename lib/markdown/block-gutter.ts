@@ -286,12 +286,29 @@ function activeBlockStart(state: EditorState): number | null {
  */
 function textColumn(view: EditorView): { left: number; right: number } {
   const box = view.contentDOM.getBoundingClientRect();
-  const line = view.contentDOM.querySelector(".cm-line");
+  // Not a code-fence line: those pad further in, to sit inside their box.
+  const line = view.contentDOM.querySelector(".cm-line:not(.cm-fence-src)");
   const cs = getComputedStyle(line ?? view.contentDOM);
   return {
     left: box.left + (parseFloat(cs.paddingLeft) || 0),
     right: box.right - (parseFloat(cs.paddingRight) || 0),
   };
+}
+
+/** The padding `side` of the line at `pos`, if that line carries `cls`; else 0. */
+function fencePadding(
+  view: EditorView,
+  pos: number,
+  cls: string,
+  side: "paddingTop" | "paddingBottom",
+): number {
+  let node: Node | null = view.domAtPos(pos).node;
+  while (node && !(node instanceof HTMLElement && node.classList.contains("cm-line"))) {
+    if (node === view.contentDOM) return 0;
+    node = node.parentNode;
+  }
+  if (!(node instanceof HTMLElement) || !node.classList.contains(cls)) return 0;
+  return parseFloat(getComputedStyle(node)[side]) || 0;
 }
 
 // A highlight rectangle for one block: the full width of the text column, the
@@ -314,8 +331,15 @@ function blockBox(view: EditorView, startLine: number, cls: string): RectangleMa
 
   // Vertical bounds from the layout blocks (also correct for lines a block
   // widget replaced); documentTop converts document space → client space.
-  const top = view.documentTop + view.lineBlockAt(first.from).top;
-  const bottom = view.documentTop + view.lineBlockAt(last.to).bottom;
+  let top = view.documentTop + view.lineBlockAt(first.from).top;
+  let bottom = view.documentTop + view.lineBlockAt(last.to).bottom;
+  // A code fence open for editing draws its box inside its marker lines'
+  // outer padding (`.cm-fence-open` / `.cm-fence-close` in globals.css), the
+  // same box the rendered block has. The highlight takes the box's edges
+  // rather than the lines', or it would show as a second, larger frame
+  // around the code.
+  top += fencePadding(view, first.from, "cm-fence-open", "paddingTop");
+  bottom -= fencePadding(view, last.from, "cm-fence-close", "paddingBottom");
 
   const { left, right } = textColumn(view);
 

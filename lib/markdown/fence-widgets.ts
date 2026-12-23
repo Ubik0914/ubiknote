@@ -439,8 +439,13 @@ function highlightRuns(lang: string | null, code: string): HighlightRun[] {
 
 // Applied to every line of a fence revealed for editing (marker lines
 // included) — keeps the code-block background while the raw source is shown,
-// same idea as table-widget.ts's `cm-table-src`.
+// same idea as table-widget.ts's `cm-table-src`. The two marker lines get a
+// class of their own: they stand in for the rendered block's top and bottom
+// padding, so the code between them stays where the widget drew it (see
+// `.cm-fence-open` in globals.css).
 const FENCE_SRC_LINE = Decoration.line({ class: "cm-fence-src" });
+const FENCE_OPEN_LINE = Decoration.line({ class: "cm-fence-src cm-fence-open" });
+const FENCE_CLOSE_LINE = Decoration.line({ class: "cm-fence-src cm-fence-close" });
 
 /**
  * Syntax-highlight a fence's raw source in place while the caret is inside
@@ -467,7 +472,9 @@ export function buildFenceEditingDecorations(state: EditorState): DecorationSet 
 
     for (let ln = b.start + 1; ln <= b.end + 1; ln++) {
       const line = state.doc.line(ln);
-      items.push({ from: line.from, to: line.from, deco: FENCE_SRC_LINE });
+      const deco =
+        ln === b.start + 1 ? FENCE_OPEN_LINE : ln === b.end + 1 ? FENCE_CLOSE_LINE : FENCE_SRC_LINE;
+      items.push({ from: line.from, to: line.from, deco });
     }
 
     if (b.end - b.start <= 1) continue; // no content lines
