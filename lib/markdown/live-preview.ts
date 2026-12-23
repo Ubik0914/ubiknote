@@ -292,10 +292,38 @@ function buildDecorations(view: EditorView): DecorationSet {
 
 
   for (const { from, to } of view.visibleRanges) {
+    // Code blocks in this range. The heading and list markers below are
+    // found by pattern, line by line, and a code block's lines match those
+    // patterns as readily as any other — so a `- item` or `## title` inside
+    // a fence was drawn as a bullet or a heading while being edited, though
+    // reading shows it as the text it is. Code is never rendered here.
+    const codeBlocks: { from: number; to: number }[] = [];
+    syntaxTree(state).iterate({
+      from,
+      to,
+      enter: (node) => {
+        if (node.name === "FencedCode" || node.name === "CodeBlock") {
+          // Whole lines: an indented block's node starts after the indent,
+          // and a fence inside a list item after the item's.
+          codeBlocks.push({
+            from: state.doc.lineAt(node.from).from,
+            to: state.doc.lineAt(node.to).to,
+          });
+          return false;
+        }
+      },
+    });
+    const inCodeBlock = (line: { from: number; to: number }) =>
+      codeBlocks.some((b) => line.from >= b.from && line.to <= b.to);
+
     // Heading markers — scan the lines in this visible range.
     let pos = from;
     while (pos <= to) {
       const line = state.doc.lineAt(pos);
+      if (inCodeBlock(line)) {
+        pos = line.to + 1;
+        continue;
+      }
       // A nested ordered item shows its letter on every line, the one being
       // edited too: only the digits are swapped, and Markdown has no other
       // way to write it, so there is nothing for the caret to see by revealing
