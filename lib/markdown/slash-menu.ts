@@ -82,12 +82,12 @@ const CHOICES: Choice[] = [
   },
   { label: "数式", section: "図と埋め込み", icon: "math", keywords: ["math", "latex", "katex", "equation", "数式"], insert: "$$\n\n$$", caret: 3 },
   {
-    label: "HTML（サンドボックス）",
+    label: "HTML",
     section: "図と埋め込み",
     icon: "html",
-    keywords: ["html", "sandbox", "iframe", "embed", "preview"],
-    insert: "```sandbox\n\n```",
-    caret: 11,
+    keywords: ["html", "iframe", "embed", "preview"],
+    insert: "```html\n\n```",
+    caret: 8,
   },
 ];
 

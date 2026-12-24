@@ -37,7 +37,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/workspace/[owner]/[repo]/note/[...path]">): Promise<Metadata> {
   const { path: segments } = await params;
-  if (parseImportAddress(segments)) return { title: "URLから取り込み" };
+  if (parseImportAddress(segments)) return { title: "URL から取り込み" };
   const path = safeRepoPath(joinPathSegments(segments));
   return { title: path ? baseName(path) : "Note" };
 }

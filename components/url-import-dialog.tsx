@@ -103,7 +103,7 @@ export function UrlImportDialog({
         <h2
           className={`${phone ? "text-base" : "text-sm"} font-semibold text-ink`}
         >
-          URLから取り込み
+          URL から取り込み
         </h2>
         <p className="mt-1 text-xs text-ink-muted">
           ページの本文をMarkdownにして、
@@ -163,7 +163,7 @@ export function UrlImportDialog({
       <BottomSheet
         open={sheetOpen}
         onClose={busy ? () => {} : close}
-        label="URLから取り込み"
+        label="URL から取り込み"
         size="fit"
       >
         {form}
@@ -171,7 +171,7 @@ export function UrlImportDialog({
     );
   }
   return (
-    <ModalOverlay onClose={busy ? () => {} : onClose} label="URLから取り込み">
+    <ModalOverlay onClose={busy ? () => {} : onClose} label="URL から取り込み">
       {form}
     </ModalOverlay>
   );

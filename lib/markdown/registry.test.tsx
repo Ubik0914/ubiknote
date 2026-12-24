@@ -45,6 +45,18 @@ describe("MarkdownView with the registry", () => {
     expect(html(fence, ["mermaid"])).toContain("language-mermaid");
   });
 
+  it("draws ```html as a framed page, and as code when html is off", () => {
+    const fence = "```html\n<b>hi</b>\n```\n";
+    expect(html(fence)).toContain("<iframe");
+    const off = html(fence, ["html"]);
+    expect(off).not.toContain("<iframe");
+    expect(off).toContain("language-html");
+  });
+
+  it("leaves the retired ```sandbox as code", () => {
+    expect(html("```sandbox\n<b>hi</b>\n```\n")).not.toContain("<iframe");
+  });
+
   it("renders math only while the math feature is on", () => {
     expect(html("$x^2$")).toContain("katex");
     expect(html("$x^2$", ["math"])).not.toContain("katex");
@@ -52,7 +64,7 @@ describe("MarkdownView with the registry", () => {
 
   // The sanitizer is not a feature. Whatever is switched off, raw markup a
   // note carries is still vetted.
-  it.each([[[]], [["math", "highlight", "sandbox"]], [MARKDOWN_FEATURES.map((f) => f.id)]])(
+  it.each([[[]], [["math", "highlight", "html"]], [MARKDOWN_FEATURES.map((f) => f.id)]])(
     "strips scripts and handlers with %j disabled",
     (disabled) => {
       const out = html('<script>alert(1)</script>\n\n<img src="x" onerror="alert(2)">\n', disabled);

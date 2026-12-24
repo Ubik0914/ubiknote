@@ -154,7 +154,7 @@ console.log("hello");
 | --- | --- |
 | `mermaid` | 図 |
 | `drawio` | draw.io の図 |
-| `sandbox` | HTML を動かした結果 |
+| `html` | HTML を動かした結果。設定の「HTML のコードブロック」で「テキスト」を選択するとコードのまま表示される |
 | `embed` | YouTube・X などの埋め込み |
 
 > [!info]- draw.io の図
@@ -176,10 +176,10 @@ console.log("hello");
 > </mxGraphModel>
 > ```
 
-> [!info]- HTML を動かす（sandbox）
+> [!info]- HTML を動かす
 > 枠の中のスクリプトはノートやアカウントに触れられません（[表示の安全設計](/docs/rendering-safety)）。
 >
-> ```sandbox
+> ```html
 > <style>
 >   .box { font: 600 15px/1.5 system-ui; padding: 14px 16px; border-radius: 10px;
 >          background: linear-gradient(135deg,#6366f1,#ec4899); color: #fff; }

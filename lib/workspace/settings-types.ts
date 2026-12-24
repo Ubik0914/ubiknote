@@ -23,6 +23,8 @@ export type SearchSort = "name" | "name-desc" | "recent" | "recent-commit";
 
 /** How a note's version history is laid out: list above, or list beside. */
 export type HistoryLayout = "vertical" | "split";
+/** How a ```html block is shown while reading (settings-schema.ts `htmlBlocks`). */
+export type HtmlBlocks = "render" | "text";
 
 /** How a folder row in the file tree is marked (Settings → Appearance). */
 export type FolderIconStyle = "folder" | "chevron";

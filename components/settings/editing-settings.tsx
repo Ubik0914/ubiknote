@@ -17,6 +17,7 @@ import { DEFAULT_COMMIT_MESSAGE } from "@/lib/workspace/commit-message";
 import { readVimMode, writeVimMode } from "@/lib/markdown/vim-mode";
 import type {
   HistoryLayout,
+  HtmlBlocks,
   UntitledNameSource,
 } from "@/lib/workspace/settings-types";
 
@@ -28,6 +29,8 @@ type Props = {
   toggleReadAfterSave: (on: boolean) => void;
   historyLayout: HistoryLayout;
   changeHistoryLayout: (layout: HistoryLayout) => void;
+  htmlBlocks: HtmlBlocks;
+  changeHtmlBlocks: (value: HtmlBlocks) => void;
   untitledName: UntitledNameSource;
   changeUntitledName: (source: UntitledNameSource) => void;
   commitMessageFormat: string;
@@ -42,6 +45,8 @@ export function EditingSettings({
   toggleReadAfterSave,
   historyLayout,
   changeHistoryLayout,
+  htmlBlocks,
+  changeHtmlBlocks,
   untitledName,
   changeUntitledName,
   commitMessageFormat,
@@ -92,6 +97,20 @@ export function EditingSettings({
           description={t("settings.historyLayout.description")}
         >
           <HistoryLayoutSwitch value={historyLayout} onChange={changeHistoryLayout} />
+        </SettingRow>
+        <SettingRow
+          title={t("settings.htmlBlocks")}
+          description={t("settings.htmlBlocks.description")}
+        >
+          <ChoiceSwitch
+            label={t("settings.htmlBlocks")}
+            value={htmlBlocks}
+            onChange={changeHtmlBlocks}
+            options={[
+              { value: "render", label: t("settings.htmlBlocks.render") },
+              { value: "text", label: t("settings.htmlBlocks.text") },
+            ]}
+          />
         </SettingRow>
 
         <SettingRow
@@ -150,5 +169,49 @@ function VimModeRow({ t }: { t: Translate }) {
         }}
       />
     </SettingRow>
+  );
+}
+
+/**
+ * A two-way choice drawn like the history-layout switch: a radio group whose
+ * highlight slides between the two sides.
+ */
+function ChoiceSwitch<V extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: V;
+  onChange: (value: V) => void;
+  options: [{ value: V; label: string }, { value: V; label: string }];
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="relative grid shrink-0 grid-cols-2 rounded-full bg-zinc-900/[0.06] p-0.5 dark:bg-white/[0.08]"
+    >
+      <span
+        aria-hidden="true"
+        className="wsd-segment-thumb absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-sm dark:bg-zinc-700"
+        style={{ translate: value === options[1].value ? "100% 0" : "0 0" }}
+      />
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`relative z-10 flex h-8 items-center justify-center rounded-full px-3 text-xs font-medium transition-colors duration-200 ${
+            value === o.value ? "text-zinc-900 dark:text-white" : "text-ink-muted"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-// A ```sandbox fence: the HTML inside it, rendered, inside a frame that can do
+// A ```html fence: the HTML inside it, rendered, inside a frame that can do
 // nothing to the app around it.
 //
 // Raw HTML in a note already renders — rehype-raw turns it into real DOM — but
@@ -17,16 +17,17 @@
 // has to be — the containment is the frame, not a filter.
 
 /**
- * Fence languages that mean "this is HTML, render it in a sandbox".
+ * Fence languages drawn as a page in a frame: ```html.
  *
- * Deliberately *not* `html`: a note that writes ```html is showing markup to a
- * reader, and turning the documentation someone wrote about a page into the
- * page itself is not a thing to do silently.
+ * Whether they are is the reader's choice (Settings → 編集と保存, the
+ * `htmlBlocks` setting): with "text" the block stays its highlighted source,
+ * for notes that show markup rather than a page. A ```sandbox fence used to be
+ * the way to ask for the page; it is gone, and such a block is now plain code.
  */
-export const SANDBOX_FENCES = new Set(["sandbox", "html-sandbox"]);
+export const HTML_FENCES = new Set(["html"]);
 
-export function isSandboxFence(lang: string | null | undefined): boolean {
-  return typeof lang === "string" && SANDBOX_FENCES.has(lang.toLowerCase());
+export function isHtmlFence(lang: string | null | undefined): boolean {
+  return typeof lang === "string" && HTML_FENCES.has(lang.toLowerCase());
 }
 
 /**
