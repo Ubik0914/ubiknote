@@ -4,7 +4,7 @@ import { ImportChooser } from "@/components/import-chooser";
 import { noIndex } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: "URLから取り込み",
+  title: "URL から取り込み",
   robots: noIndex,
 };
 

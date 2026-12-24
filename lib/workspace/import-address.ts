@@ -4,7 +4,7 @@
 //
 // e.g. /workspace/note/owner/notes/Import/url=https://example.com/post?id=1
 // opens a page that fetches example.com/post, turns it into Markdown and saves
-// it as a note in Import/ — the same import as "URLから取り込み" in the + menu,
+// it as a note in Import/ — the same import as "URL から取り込み" in the + menu,
 // reached by typing or by a bookmarklet, the way r.jina.ai/<url> is.
 //
 // The page's address arrives in pieces: the router splits it at every `/`, a
