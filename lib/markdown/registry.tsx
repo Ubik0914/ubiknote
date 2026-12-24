@@ -45,7 +45,7 @@ import { HtmlSandbox } from "@/components/html-sandbox";
 import { LinkBookmark } from "@/components/link-bookmark";
 import { LinkEmbed } from "@/components/link-embed";
 import { Mermaid } from "@/components/mermaid";
-import { SANDBOX_FENCES, isSandboxFence } from "@/lib/markdown/html-sandbox";
+import { HTML_FENCES, isHtmlFence } from "@/lib/markdown/html-sandbox";
 import { rehypeCallouts } from "@/lib/markdown/rehype-callouts";
 import { rehypeNoteEmbeds } from "@/lib/markdown/note-embed";
 import { rehypeBlockRefs } from "@/lib/markdown/block-refs";
@@ -209,15 +209,17 @@ export const MARKDOWN_FEATURES: readonly MarkdownFeature[] = [
     ],
   },
   {
-    // ```sandbox holds HTML, drawn in a frame of its own rather than in this
-    // page — which is what lets it keep its scripts and styles while the
+    // ```html, drawn as the page it holds in a frame of its own rather than in
+    // this page — which is what lets it keep its scripts and styles while the
     // sanitizer goes on stripping raw markup from the note itself. See
-    // lib/markdown/html-sandbox.ts.
-    id: "sandbox",
+    // lib/markdown/html-sandbox.ts. Switched off (left as highlighted code)
+    // when the reader chose to see the source: the `htmlBlocks` setting adds
+    // this id to the disabled features.
+    id: "html",
     fences: [
       {
-        languages: [...SANDBOX_FENCES],
-        matches: isSandboxFence,
+        languages: [...HTML_FENCES],
+        matches: isHtmlFence,
         render: (s) => <HtmlSandbox html={trimEnd(s)} />,
         pre: "bare",
         plainText: true,

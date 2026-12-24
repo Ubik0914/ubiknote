@@ -25,6 +25,7 @@ import {
 import type {
   FolderIconStyle,
   HistoryLayout,
+  HtmlBlocks,
   NoteFont,
   SearchSort,
   ThemeOption,
@@ -95,6 +96,7 @@ export type SettingsDialogProps = {
   autosaveDelayMs: number;
   readAfterSave: boolean;
   historyLayout: HistoryLayout;
+  htmlBlocks: HtmlBlocks;
   keybindings: AppKeybindings;
   saveState: SaveState;
   settingsCategory: SettingsCategory;
@@ -137,6 +139,7 @@ export type SettingsDialogProps = {
   changeNoteWidth: (value: number) => void;
   changeAutosaveDelayMs: (value: number) => void;
   changeHistoryLayout: (value: HistoryLayout) => void;
+  changeHtmlBlocks: (value: HtmlBlocks) => void;
   toggleReadAfterSave: (val: boolean) => void;
   toggleDotDirs: (val: boolean) => void;
   toggleClaudeMd: (val: boolean) => void;
@@ -201,6 +204,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
     autosaveDelayMs,
     readAfterSave,
     historyLayout,
+    htmlBlocks,
     keybindings,
     saveState,
     settingsCategory,
@@ -243,6 +247,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
     changeNoteWidth,
     changeAutosaveDelayMs,
     changeHistoryLayout,
+    changeHtmlBlocks,
     toggleReadAfterSave,
     toggleDotDirs,
     toggleClaudeMd,
@@ -554,6 +559,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       toggleReadAfterSave={toggleReadAfterSave}
                       historyLayout={historyLayout}
                       changeHistoryLayout={changeHistoryLayout}
+                      htmlBlocks={htmlBlocks}
+                      changeHtmlBlocks={changeHtmlBlocks}
                       untitledName={untitledName}
                       changeUntitledName={changeUntitledName}
                       commitMessageFormat={commitMessageFormat}

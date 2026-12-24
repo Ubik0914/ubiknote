@@ -121,6 +121,7 @@ import { HandledOperationError, type OperationOptions } from "@/components/works
 import type {
   FolderIconStyle,
   HistoryLayout,
+  HtmlBlocks,
   NoteFont,
   SearchSort,
   ThemeOption,
@@ -580,6 +581,7 @@ function WorkspaceShellInner({
     autosaveDelayMs: defaultAutosaveDelayMs,
     readAfterSave: defaultReadAfterSave,
     historyLayout: defaultHistoryLayout,
+    htmlBlocks: defaultHtmlBlocks,
     disabledMarkdownFeatures,
     propertyKeys: defaultPropertyKeys,
   } = settings;
@@ -663,6 +665,13 @@ function WorkspaceShellInner({
   const [readAfterSave, setReadAfterSaveState] = useState(defaultReadAfterSave);
   // How the note's version history lays out. Workspace-synced like the rest.
   const [historyLayout, setHistoryLayoutState] = useState<HistoryLayout>(defaultHistoryLayout);
+  const [htmlBlocks, setHtmlBlocksState] = useState<HtmlBlocks>(defaultHtmlBlocks);
+  // What reading renders: the workspace's hand-written switches, plus ```html
+  // when the reader chose to see its source (lib/markdown/registry.tsx).
+  const renderDisabledFeatures = useMemo(
+    () => (htmlBlocks === "text" ? [...disabledMarkdownFeatures, "html"] : disabledMarkdownFeatures),
+    [htmlBlocks, disabledMarkdownFeatures],
+  );
   const changeHistoryLayoutRef = useRef<(layout: HistoryLayout) => void>(() => {});
   const changeCssThemeRef = useRef<(slug: string) => void>(() => {});
   const openComposeRef = useRef<() => void>(() => {});
@@ -950,7 +959,7 @@ function WorkspaceShellInner({
       readAfterSave,
       dailyNotePath,
       historyLayout,
-      disabledMarkdownFeatures,
+      disabledMarkdownFeatures: renderDisabledFeatures,
       propertyKeys,
       // Through a ref, so the context value does not change identity every
       // render (the setter itself is recreated with each one).
@@ -995,7 +1004,7 @@ function WorkspaceShellInner({
       readAfterSave,
       dailyNotePath,
       historyLayout,
-      disabledMarkdownFeatures,
+      renderDisabledFeatures,
       propertyKeys,
       searchSort,
       untitledName,
@@ -1485,6 +1494,9 @@ function WorkspaceShellInner({
         ? "split"
         : "vertical",
     );
+    setHtmlBlocksState(
+      resolveWorkspaceSynced(storageKey("htmlBlocks"), defaultHtmlBlocks) === "text" ? "text" : "render",
+    );
     // Stable server-provided values; this runs once to hydrate from storage.
   }, [
     betaDefault,
@@ -1733,6 +1745,7 @@ function WorkspaceShellInner({
     autosaveDelayMs,
     readAfterSave,
     historyLayout,
+    htmlBlocks,
     propertyKeys,
   });
   useEffect(() => {
@@ -1767,6 +1780,7 @@ function WorkspaceShellInner({
       autosaveDelayMs,
       readAfterSave,
       historyLayout,
+      htmlBlocks,
       propertyKeys,
     };
   }, [
@@ -1800,6 +1814,7 @@ function WorkspaceShellInner({
     autosaveDelayMs,
     readAfterSave,
     historyLayout,
+    htmlBlocks,
     propertyKeys,
   ]);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1860,6 +1875,7 @@ function WorkspaceShellInner({
       autosaveDelayMs: s.autosaveDelayMs,
       readAfterSave: s.readAfterSave,
       historyLayout: s.historyLayout,
+      htmlBlocks: s.htmlBlocks,
       // Hand-written in settings.json, with no control here: sent back as it
       // came so a save from the app never drops it.
       disabledMarkdownFeatures,
@@ -1922,6 +1938,7 @@ function WorkspaceShellInner({
       localStorage.setItem(storageKey("autosaveDelayMs:base"), String(s.autosaveDelayMs));
       localStorage.setItem(storageKey("readAfterSave:base"), String(s.readAfterSave));
       localStorage.setItem(storageKey("historyLayout:base"), s.historyLayout);
+      localStorage.setItem(storageKey("htmlBlocks:base"), s.htmlBlocks);
       localStorage.setItem(storageKey("beta:base"), String(s.beta));
       localStorage.setItem(storageKey("keybindings:base"), JSON.stringify(s.keybindings));
       setSettingsDirty(false);
@@ -2126,6 +2143,12 @@ function WorkspaceShellInner({
   function changeHistoryLayout(value: HistoryLayout) {
     setHistoryLayoutState(value);
     localStorage.setItem(storageKey("historyLayout"), value);
+    markSettingsDirty();
+  }
+
+  function changeHtmlBlocks(value: HtmlBlocks) {
+    setHtmlBlocksState(value);
+    localStorage.setItem(storageKey("htmlBlocks"), value);
     markSettingsDirty();
   }
   useEffect(() => {
@@ -3074,6 +3097,7 @@ function WorkspaceShellInner({
           autosaveDelayMs={autosaveDelayMs}
           readAfterSave={readAfterSave}
           historyLayout={historyLayout}
+          htmlBlocks={htmlBlocks}
           keybindings={keybindings}
           saveState={saveState}
           settingsCategory={settingsCategory}
@@ -3116,6 +3140,7 @@ function WorkspaceShellInner({
           changeNoteWidth={changeNoteWidth}
           changeAutosaveDelayMs={changeAutosaveDelayMs}
           changeHistoryLayout={changeHistoryLayout}
+          changeHtmlBlocks={changeHtmlBlocks}
           toggleReadAfterSave={toggleReadAfterSave}
           toggleDotDirs={toggleDotDirs}
           toggleClaudeMd={toggleClaudeMd}

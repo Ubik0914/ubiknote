@@ -51,6 +51,7 @@ description: 設定で変更できる項目とその保存先です。
 | --- | --- | --- | --- |
 | 自動保存までの時間 | `autosaveDelayMs` | 1〜60 秒 | 5 秒 |
 | 保存後に閲覧モードへ | `readAfterSave` | オン・オフ | オン |
+| HTML のコードブロック | `htmlBlocks` | 描画する・テキスト | 描画する |
 | 無題ノートの名前 | `untitledName` | 本文の 1 行目・日時 | 本文の 1 行目 |
 | コミットの説明 | `commitMessageFormat` | 書式 | 決まった書式 |
 | 新規ノートの場所 | `noteFolder` | フォルダ | 開いているフォルダ |
@@ -94,7 +95,7 @@ description: 設定で変更できる項目とその保存先です。
 > [!info]- 停止できる記法の名前
 > | モード | 名前 |
 > | --- | --- |
-> | 閲覧モード | `gfm`・`math`・`breaks`・`table-lists`・`callouts`・`note-embeds`・`block-refs`・`mark`・`mermaid`・`drawio`・`link-cards`・`sandbox`・`highlight` |
+> | 閲覧モード | `gfm`・`math`・`breaks`・`table-lists`・`callouts`・`note-embeds`・`block-refs`・`mark`・`mermaid`・`drawio`・`link-cards`・`html`・`highlight` |
 > | 編集モード | `tables`・`word-motion`・`footnotes`・`fences`・`fence-autoclose`・`headings`・`blank-lines`・`live-preview`・`link-paste`・`html-paste` |
 
 ## 保存場所

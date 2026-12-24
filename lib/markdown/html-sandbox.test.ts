@@ -5,25 +5,23 @@ import {
   SANDBOX_MAX_HEIGHT,
   SANDBOX_MIN_HEIGHT,
   buildSandboxDocument,
-  isSandboxFence,
+  isHtmlFence,
   sandboxResizeHeight,
 } from "@/lib/markdown/html-sandbox";
 
-describe("isSandboxFence", () => {
-  it("claims the fences that mean HTML-in-a-sandbox", () => {
-    expect(isSandboxFence("sandbox")).toBe(true);
-    expect(isSandboxFence("html-sandbox")).toBe(true);
-    expect(isSandboxFence("SANDBOX")).toBe(true);
+describe("isHtmlFence", () => {
+  it("claims ```html, in any case", () => {
+    expect(isHtmlFence("html")).toBe(true);
+    expect(isHtmlFence("HTML")).toBe(true);
   });
 
-  it("leaves ```html alone", () => {
-    // A note that writes ```html is showing markup to a reader. Running it
-    // instead would turn documentation about a page into the page.
-    expect(isSandboxFence("html")).toBe(false);
-    expect(isSandboxFence("htm")).toBe(false);
-    expect(isSandboxFence("xml")).toBe(false);
-    expect(isSandboxFence(null)).toBe(false);
-    expect(isSandboxFence(undefined)).toBe(false);
+  it("leaves the retired ```sandbox and everything else as code", () => {
+    expect(isHtmlFence("sandbox")).toBe(false);
+    expect(isHtmlFence("html-sandbox")).toBe(false);
+    expect(isHtmlFence("htm")).toBe(false);
+    expect(isHtmlFence("xml")).toBe(false);
+    expect(isHtmlFence(null)).toBe(false);
+    expect(isHtmlFence(undefined)).toBe(false);
   });
 });
 

@@ -22,7 +22,6 @@ import {
 import katex from "katex";
 import { common, createLowlight } from "lowlight";
 
-import { SANDBOX_FENCES } from "@/lib/markdown/html-sandbox";
 import { loadMermaid, nextMermaidId } from "@/lib/markdown/mermaid-loader";
 
 // Same engine + grammar set as the view's rehype-highlight, so a fence gets
@@ -49,7 +48,6 @@ const RENDERED_ELSEWHERE = new Set([
   // A database view: its settings are text, its rows are the notes.
   "base",
   "database",
-  ...SANDBOX_FENCES,
 ]);
 
 const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})[ \t]*(.*)$/;

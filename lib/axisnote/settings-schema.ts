@@ -43,6 +43,13 @@ export type SettingsFolderIcon = (typeof VALID_FOLDER_ICONS)[number];
 export const VALID_HISTORY_LAYOUTS = ["vertical", "split"] as const;
 export type SettingsHistoryLayout = (typeof VALID_HISTORY_LAYOUTS)[number];
 
+/**
+ * How a ```html code block is shown while reading: as the page it describes,
+ * in a sandboxed frame (lib/markdown/html-sandbox.ts), or as its source.
+ */
+export const VALID_HTML_BLOCKS = ["render", "text"] as const;
+export type SettingsHtmlBlocks = (typeof VALID_HTML_BLOCKS)[number];
+
 /** Valid values for the search sort preference. */
 export const VALID_SEARCH_SORTS = [
   "name",
@@ -376,6 +383,15 @@ export const SETTINGS_SCHEMA = {
   historyLayout: def({
     default: "vertical" as SettingsHistoryLayout,
     parse: oneOf(VALID_HISTORY_LAYOUTS),
+  }),
+  /**
+   * A ```html block while reading: drawn as the page, in a frame that can do
+   * nothing to the app ("render"), or left as its highlighted source
+   * ("text"). The editor always shows the source.
+   */
+  htmlBlocks: def({
+    default: "render" as SettingsHtmlBlocks,
+    parse: oneOf(VALID_HTML_BLOCKS),
   }),
   /**
    * Markdown features this workspace switches off, by id — "mermaid",
