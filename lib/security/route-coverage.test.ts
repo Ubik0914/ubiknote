@@ -29,6 +29,8 @@ const EXEMPT: Record<string, string> = {
   "app/oauth/token/route.ts": "OAuth token endpoint: authenticated by the grant it is sent.",
   "app/oauth/authorize/decision/route.ts":
     "OAuth consent: session and same-origin checked, no GitHub token or repository involved.",
+  "app/docs-source.json/route.ts":
+    "Static public document: docs/*.md, already readable by anyone at /docs. Takes no input.",
   "app/.well-known/assetlinks.json/route.ts": "Static public document.",
   "app/.well-known/oauth-authorization-server/route.ts": "Public OAuth metadata.",
   "app/.well-known/oauth-protected-resource/route.ts": "Public OAuth metadata.",
