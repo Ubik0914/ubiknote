@@ -110,7 +110,6 @@ type Props = {
   rawBody: string;
   renderedBody: string;
   allPaths: string[];
-  frontmatter: Record<string, unknown>;
   /** Unsaved new note — nothing exists on the remote yet; save commits a single PUT. */
   isDraft?: boolean;
   /**
@@ -1163,7 +1162,7 @@ export function NoteView({
 
       // The editor holds the frontmatter too; the outline is of the body, so
       // its lines are moved down by however many lines the block takes.
-      const fm = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(draftRef.current);
+      const fm = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(draftRef.current);
       const offset = fm ? fm[0].split("\n").length - 1 : 0;
       // A block reference (`#^id`, lib/markdown/block-refs.ts): the line that
       // ends with that marker.

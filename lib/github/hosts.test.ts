@@ -68,6 +68,17 @@ describe("an enterprise deployment", () => {
   });
 });
 
+describe("githubAppSettingsUrl", () => {
+  it("leads to the App's own page, or to the list of installed Apps without a slug", async () => {
+    const hosts = await loadHosts({});
+
+    expect(hosts.githubAppSettingsUrl("my-app")).toBe(hosts.githubAppInstallUrl("my-app"));
+    expect(hosts.githubAppSettingsUrl(undefined)).toBe(
+      "https://github.com/settings/installations",
+    );
+  });
+});
+
 describe("githubAppInstallUrl", () => {
   it("percent-encodes the slug", async () => {
     const hosts = await loadHosts({});

@@ -17,7 +17,7 @@ import { flushOutbox } from "@/lib/workspace/outbox-flush";
 import { readStoredWorkspaceIndex } from "@/lib/workspace/search-index";
 import type { IndexedDocument } from "@/lib/workspace/search-index-diff";
 import type { ThemeOption } from "@/lib/workspace/settings-types";
-import { readFrontmatter } from "@/lib/workspace/simple-frontmatter";
+import { stripFrontmatter } from "@/lib/markdown/transform";
 import { buildFileTree, type TreeNode } from "@/lib/workspace/tree";
 
 /**
@@ -187,7 +187,7 @@ function OfflineNote({
   const doc = documents.find((d) => d.path === path);
   const allPaths = useMemo(() => documents.map((d) => d.path), [documents]);
   const content = doc?.content ?? "";
-  const { data: frontmatter, body } = useMemo(() => readFrontmatter(content), [content]);
+  const body = useMemo(() => stripFrontmatter(content), [content]);
   const outline = useMemo(() => buildOutline(body), [body]);
   const stats = useMemo(() => {
     const trimmed = body.trim();
@@ -220,7 +220,6 @@ function OfflineNote({
           rawBody={content}
           renderedBody=""
           allPaths={allPaths}
-          frontmatter={frontmatter}
         />
       </main>
       <NoteAside
