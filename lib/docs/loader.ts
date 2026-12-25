@@ -135,6 +135,26 @@ export function parseDoc(slug: string, raw: string): DocPage {
 }
 
 /**
+ * Every `docs/*.md` file unparsed, with the sidebar's group order and this
+ * release's version (app/docs-source.json/route.ts).
+ */
+export async function loadDocsSource(): Promise<{
+  version: string;
+  groupOrder: string[];
+  pages: { slug: string; raw: string }[];
+}> {
+  const names = (await fs.readdir(docsPath())).filter((n) => n.toLowerCase().endsWith(".md")).sort();
+  const pages = await Promise.all(
+    names.map(async (name) => ({
+      slug: name.replace(/\.md$/i, ""),
+      raw: await fs.readFile(docsPath(name), "utf8"),
+    })),
+  );
+  const { groupOrder } = await loadDocsSettings();
+  return { version: process.env.NEXT_PUBLIC_APP_VERSION ?? "", groupOrder, pages };
+}
+
+/**
  * Loads every `docs/*.md` page. Missing directory → empty list (so the route
  * degrades to an empty-state rather than crashing). Sorted by group, per
  * `docs/settings.json`'s `groupOrder`, then by each page's own `order`, then
