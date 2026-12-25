@@ -168,6 +168,18 @@ const nextConfig: NextConfig = {
       { source: "/docs/export", destination: "/docs/publish#出力", permanent: true },
       { source: "/docs/beta", destination: "/docs/settings", permanent: true },
       { source: "/docs/graph", destination: "/docs", permanent: true },
+      // The documentation of every UBIK GEAR service is read at
+      // docs.ubikgear.com (Ubik0914/ubikgear.docs), so the hosted app sends
+      // /docs there. Only on its own host: a self-hosted copy and a preview
+      // deployment keep serving the docs they were built with. Last, so the
+      // renames above still resolve first. Not permanent, so a browser does
+      // not go on sending readers there if that site has to be taken down.
+      {
+        source: "/docs/:path*",
+        has: [{ type: "host", value: "note.ubikgear.com" }],
+        destination: "https://docs.ubikgear.com/note/:path*",
+        permanent: false,
+      },
     ];
   },
 
