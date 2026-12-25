@@ -1,7 +1,6 @@
 import { UrlImportRun } from "@/components/url-import-run";
 import { parseImportAddress } from "@/lib/workspace/import-address";
 import type { Metadata } from "next";
-import matter from "gray-matter";
 
 import { auth } from "@/auth";
 import { NoteAside } from "@/components/note-aside";
@@ -19,7 +18,7 @@ import { getTree } from "@/lib/github/tree";
 import { resolveRepoAccess } from "@/lib/security/repo-access";
 import { NavTransition } from "@/components/nav-transition";
 import { buildOutline } from "@/lib/markdown/outline";
-import { transformWikiSyntax } from "@/lib/markdown/transform";
+import { stripFrontmatter, transformWikiSyntax } from "@/lib/markdown/transform";
 import {
   baseName,
   isHtml,
@@ -135,18 +134,14 @@ async function renderNotePage({
     return <NoteLoadError message={loadError} owner={owner} repo={repo} />;
   }
 
-  // Parse frontmatter, render wiki syntax, and build an outline. Each step
-  // is isolated: malformed YAML or pathological markdown in one note must not
-  // turn into a 500 for the whole page.
-  let frontmatter: Record<string, unknown> = {};
-  let body = content;
-  try {
-    const parsed = matter(content);
-    frontmatter = sanitizeFrontmatter(parsed.data);
-    body = parsed.content;
-  } catch (e) {
-    console.error("[note] frontmatter parse failed", { owner, repo, path }, e);
-  }
+  // The frontmatter is cut off, not parsed: the view reads its properties from
+  // the source itself. Do not bring gray-matter back here — it runs a block
+  // opened with `---js` as JavaScript on this server, and the error it throws
+  // for broken YAML carries the whole note into the log.
+  const body = stripFrontmatter(content);
+
+  // Render wiki syntax and build an outline. Each step is isolated:
+  // pathological markdown in one note must not turn into a 500 for the page.
 
   let outline: ReturnType<typeof buildOutline> = [];
   try {
@@ -182,7 +177,6 @@ async function renderNotePage({
           rawBody={content}
           renderedBody={rendered}
           allPaths={allPaths}
-          frontmatter={frontmatter}
         />
       </main>
       <NoteAside
@@ -347,16 +341,4 @@ function CenterMessage({ children }: { children: React.ReactNode }) {
       <p className="text-sm text-ink-dim">{children}</p>
     </div>
   );
-}
-
-// js-yaml (via gray-matter) can return Date, undefined, or other types that
-// aren't always safe to hand to a Client Component. A JSON round-trip coerces
-// Date to an ISO string and drops anything non-serializable.
-function sanitizeFrontmatter(data: unknown): Record<string, unknown> {
-  if (!data || typeof data !== "object") return {};
-  try {
-    return JSON.parse(JSON.stringify(data)) as Record<string, unknown>;
-  } catch {
-    return {};
-  }
 }

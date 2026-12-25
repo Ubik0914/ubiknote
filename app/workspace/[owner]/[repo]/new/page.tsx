@@ -113,7 +113,6 @@ export default async function NewNotePage({
         rawBody={body}
         renderedBody=""
         allPaths={allPaths}
-        frontmatter={{}}
         isDraft
         inbox={inbox}
       />

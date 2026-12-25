@@ -16,7 +16,7 @@ import {
 } from "@/lib/workspace/workspace-ref";
 import { getFile, listPaths } from "@/lib/workspace/local-store";
 import { subscribe } from "@/lib/workspace/events";
-import { readFrontmatter } from "@/lib/workspace/simple-frontmatter";
+import { stripFrontmatter } from "@/lib/markdown/transform";
 import { OPEN_TIMEOUT_MS, withTimeout } from "@/lib/workspace/local-recovery";
 
 // Client wrapper that renders the real <NoteView> + <NoteAside> for a local
@@ -103,10 +103,7 @@ export function LocalNote({ path, isDraft = false, inbox = false, template, seed
     };
   }, [path, isDraft, template, seedType]);
 
-  const { data: frontmatter, body } = useMemo(
-    () => readFrontmatter(content ?? ""),
-    [content],
-  );
+  const body = useMemo(() => stripFrontmatter(content ?? ""), [content]);
   const outline = useMemo(() => buildOutline(body), [body]);
   const stats = useMemo(() => {
     const trimmed = body.trim();
@@ -140,7 +137,6 @@ export function LocalNote({ path, isDraft = false, inbox = false, template, seed
           rawBody={content ?? ""}
           renderedBody=""
           allPaths={allPaths}
-          frontmatter={frontmatter}
           isDraft={isDraft}
           inbox={inbox}
         />

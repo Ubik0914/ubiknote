@@ -15,7 +15,19 @@ type TransformContext = {
 
 const EMBED_RE = /!\[\[([^\]]+?)\]\]/g;
 const WIKILINK_RE = /\[\[([^\]]+?)\]\]/g;
-const FRONTMATTER_RE = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
+// The closing `---` has to be a line of its own: a table written without outer
+// pipes has a `--- | ---` row, and taking that for the close would drop
+// everything above it from the page.
+const FRONTMATTER_RE = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
+
+/**
+ * A note without its leading frontmatter block. The block is cut, never parsed
+ * as YAML: a note that opens with `---` and never closes it (a horizontal rule
+ * on the first line, say) has no block and comes back whole.
+ */
+export function stripFrontmatter(markdown: string): string {
+  return markdown.replace(FRONTMATTER_RE, "");
+}
 
 /**
  * How many source lines {@link transformWikiSyntax} drops from the top (the
@@ -46,8 +58,7 @@ export function transformWikiSyntax(
 ): string {
   let inFence = false;
 
-  return markdown
-    .replace(FRONTMATTER_RE, "")
+  return stripFrontmatter(markdown)
     .split("\n")
     .map((line) => {
       const fence = line.match(/^\s*(```|~~~)/);
