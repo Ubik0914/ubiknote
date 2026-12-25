@@ -44,7 +44,7 @@ export async function importUrlToNote({
       ok: false,
       message:
         status === 409
-          ? "同じ名前のノートがすでにあります"
+          ? "同じ名前のノートが存在します"
           : status === 403
             ? "このワークスペースに書き込む権限がありません"
             : "取り込みに失敗しました",

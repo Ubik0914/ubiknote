@@ -25,7 +25,7 @@ export default function ContactPage() {
             お問い合わせ
           </h1>
           <p className="text-sm text-ink-muted">
-            ご質問・ご要望をお送りください。<span className="text-red-500">*</span>{" "}
+            質問・要望を送信できます。<span className="text-red-500">*</span>{" "}
             は必須項目です。
           </p>
         </div>

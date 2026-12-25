@@ -106,8 +106,8 @@ export function UrlImportDialog({
           URL から取り込み
         </h2>
         <p className="mt-1 text-xs text-ink-muted">
-          ページの本文をMarkdownにして、
-          {dir ? `${dir} に` : "Workspace直下に"}新しいノートを作ります。
+          ページの本文を Markdown に変換して、
+          {dir ? `${dir} に` : "ワークスペース直下に"}新しいノートを作成します。
         </p>
       </div>
       <input
@@ -120,7 +120,7 @@ export function UrlImportDialog({
         value={url}
         onChange={(e) => setUrl(e.target.value)}
         placeholder="https://example.com/article"
-        aria-label="取り込むURL"
+        aria-label="取り込む URL"
         // On a phone the keyboard comes up with the sheet: pasting the
         // address is the whole point of opening it.
         autoFocus={phone}

@@ -115,7 +115,7 @@ export function linkPasteChoices(
     {
       kind: "url",
       label: "URL",
-      detail: selected ? "選択したテキストをリンクにする" : "アドレスをそのまま貼る",
+      detail: selected ? "選択したテキストをリンクにする" : "アドレスを貼り付ける",
       markdown: selected ? inlineLink(selected, url) : url,
     },
   ];
@@ -156,7 +156,7 @@ export function linkPasteChoices(
     choices.push({
       kind: "import",
       label: "取り込み",
-      detail: "本文をMarkdownにして貼る",
+      detail: "本文を Markdown に変換して貼り付ける",
       markdown: "",
     });
   }

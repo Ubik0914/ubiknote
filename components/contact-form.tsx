@@ -19,9 +19,9 @@ function validate(values: Record<Field, string>): Errors {
 
 /** Why a send did not go through, in the words the form shows. */
 function failureText(status: number): string {
-  if (status === 429) return "送信が続いたため、受け付けを止めています。しばらくしてから送ってください。";
+  if (status === 429) return "短時間に送信が続いたため、受け付けを停止しています。時間をおいて再送信してください。";
   if (status === 400) return "本文を入力してください。";
-  return "送信できませんでした。時間をおいて、もう一度送ってください。";
+  return "送信できませんでした。時間をおいて再送信してください。";
 }
 
 const EMPTY: Record<Field, string> = { subject: "", message: "" };
@@ -85,7 +85,7 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
     setValues(EMPTY);
     if (compact) {
       setStatus("idle");
-      emitToast("success", "送信しました。ありがとうございます。");
+      emitToast("success", "送信しました。");
     } else {
       setStatus("success");
     }
@@ -100,7 +100,7 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
         <div className="space-y-1">
           <p className="text-sm font-medium text-ink">送信しました</p>
           <p className="text-sm text-ink-muted">
-            お問い合わせありがとうございます。いただいた内容は、今後の改善に使います。
+            送信内容は今後の改善に利用します。
           </p>
         </div>
         <button
@@ -165,7 +165,7 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
         disabled={submitting}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitting ? "送信中…" : "送信する"}
+        {submitting ? "送信中…" : "送信"}
       </button>
     </form>
   );
