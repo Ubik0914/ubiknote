@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { hasNextPage } from "@/lib/github/repos";
+import { addRepoToInstallation, hasNextPage } from "@/lib/github/repos";
+import type { GithubRepo } from "@/lib/github/types";
 
 // Whether the repository list keeps paging comes down to reading this one
 // header, so it is worth pinning the shapes GitHub actually sends.
@@ -38,5 +39,31 @@ describe("hasNextPage", () => {
     expect(hasNextPage(null)).toBe(false);
     expect(hasNextPage(undefined)).toBe(false);
     expect(hasNextPage("")).toBe(false);
+  });
+});
+
+describe("addRepoToInstallation", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const repo = { id: 9, owner: { login: "Me" } } as unknown as GithubRepo;
+
+  async function methodsSent(repository_selection: "all" | "selected"): Promise<string[]> {
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", async (_url: string, init?: RequestInit) => {
+      sent.push(init?.method ?? "GET");
+      return Response.json({
+        installations: [{ id: 5, account: { login: "me" }, repository_selection }],
+      });
+    });
+    await addRepoToInstallation("token", repo);
+    return sent;
+  }
+
+  it("adds the repository when the App is limited to selected ones", async () => {
+    expect(await methodsSent("selected")).toEqual(["GET", "PUT"]);
+  });
+
+  it("asks for nothing when the App already has every repository", async () => {
+    expect(await methodsSent("all")).toEqual(["GET"]);
   });
 });

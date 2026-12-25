@@ -82,6 +82,7 @@ export async function createRepo(
 type UserInstallation = {
   id: number;
   account: { login: string } | null;
+  repository_selection?: "all" | "selected";
 };
 
 /**
@@ -111,7 +112,8 @@ export async function addRepoToInstallation(
   const installation = installations.find(
     (i) => i.account?.login.toLowerCase() === owner,
   );
-  if (!installation) return;
+  // An App granted every repository already has this one; there is nothing to add.
+  if (!installation || installation.repository_selection === "all") return;
 
   await githubFetch(
     token,

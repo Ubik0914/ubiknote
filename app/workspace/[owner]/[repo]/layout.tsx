@@ -7,17 +7,20 @@ import { CachedWorkspaceOverlay } from "@/components/cached-workspace-overlay";
 import { EmptyRepo } from "@/components/empty-repo";
 import { ExitWorkspaceLink } from "@/components/exit-workspace-link";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
+import { RepoNotConnected } from "@/components/repo-not-connected";
 import { WorkspaceOpeningSkeleton } from "@/components/workspace-opening-skeleton";
 import { WorkspaceRelogin } from "@/components/workspace-relogin";
 import type { RepoRow } from "@/components/repositories-tree";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { getSessionJwt } from "@/lib/auth/token";
 import { GithubError } from "@/lib/github/client";
+import { githubAppSettingsUrl } from "@/lib/github/hosts";
 import { listRepos } from "@/lib/github/repos";
 import { withGithubTrace } from "@/lib/github/trace";
 import { getTree } from "@/lib/github/tree";
 import {
   getAllowedRepoIds,
+  invalidateAllowedRepoIds,
   resolveRepoAccess,
 } from "@/lib/security/repo-access";
 import { buildFileTree } from "@/lib/workspace/tree";
@@ -107,6 +110,9 @@ async function renderWorkspaceFrame({
   let treeSha: string | null = null;
   let treeIncomplete = false;
   let error: { status: number; message: string; retryAfterSeconds?: number } | null = null;
+  // The repo exists but the GitHub App was not granted it: the one 403 whose
+  // way out is known, so it gets a screen that leads there.
+  let notConnected = false;
   // Read-only when the user reached a public, opted-in workspace without write
   // access (see resolveRepoAccess). Drives the client's read-only UX; the real
   // guard is server-side (write routes still use the strict checkRepoAccess).
@@ -133,6 +139,10 @@ async function renderWorkspaceFrame({
     if (!access.ok) {
       // Repo exists but is not part of the user's GitHub App installation.
       error = { status: 403, message: "This workspace is not connected to the app." };
+      notConnected = true;
+      // The screen asks for a reload once access is granted, so the reload has
+      // to read the grant from GitHub rather than the list cached just now.
+      invalidateAllowedRepoIds(token);
     } else {
       readOnly = access.mode === "readonly";
       repoPrivate = access.meta.private;
@@ -216,6 +226,12 @@ async function renderWorkspaceFrame({
     // the dedicated notice: a countdown and a sign-out, not a looping link.
     const body = empty ? (
       <EmptyRepo owner={owner} repo={repo} branch={ref} locale={await acceptedLocale()} />
+    ) : notConnected ? (
+      <RepoNotConnected
+        fullName={`${owner}/${repo}`}
+        settingsUrl={githubAppSettingsUrl(process.env.GITHUB_APP_SLUG)}
+        locale={await acceptedLocale()}
+      />
     ) : (
       error.status === 429 ? (
         <RateLimitNotice retryAfterSeconds={error.retryAfterSeconds} />

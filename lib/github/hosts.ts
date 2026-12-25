@@ -62,3 +62,12 @@ export const GITHUB_OAUTH_TOKEN_URL = `${GITHUB_WEB_URL}/login/oauth/access_toke
 export function githubAppInstallUrl(appSlug: string): string {
   return `${GITHUB_WEB_URL}/apps/${encodeURIComponent(appSlug)}/installations/new`;
 }
+
+/**
+ * Where a user changes which repositories the App may open. GitHub sends the
+ * install page on to the existing installation's settings; without a slug, the
+ * account's list of installed Apps is the nearest page there is.
+ */
+export function githubAppSettingsUrl(appSlug: string | undefined): string {
+  return appSlug ? githubAppInstallUrl(appSlug) : `${GITHUB_WEB_URL}/settings/installations`;
+}

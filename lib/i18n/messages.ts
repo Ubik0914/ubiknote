@@ -141,6 +141,11 @@ const en = {
   "settings.backgroundVeil": "Veil",
   "settings.backgroundVeil.description":
     "How much of the page's own colour is laid over the photo. More veil, easier reading.",
+  "notConnected.title": "{repo} is not connected to the GitHub App",
+  "notConnected.body":
+    "Add this repository to the App's repository access on GitHub, then reload this page.",
+  "notConnected.open": "Add the repository on GitHub",
+  "notConnected.reload": "Reload",
   "emptyRepo.title": "This workspace is empty",
   "emptyRepo.body":
     "There is nothing to show yet. Create the first note to start.",
@@ -1026,6 +1031,11 @@ const ja: Partial<Record<MessageKey, string>> = {
   "settings.backgroundVeil": "背景写真の上の色の濃さ",
   "settings.backgroundVeil.description":
     "写真の上に重ねるページの色の濃さです。濃いほど本文が読みやすくなります。",
+  "notConnected.title": "{repo} は GitHub App に接続されていません",
+  "notConnected.body":
+    "GitHub で App の対象にこのリポジトリを追加してから、このページを再読み込みしてください。",
+  "notConnected.open": "GitHub でリポジトリを追加",
+  "notConnected.reload": "再読み込み",
   "emptyRepo.title": "このワークスペースにはノートがありません",
   "emptyRepo.body":
     "最初のノートを作成すると利用を開始できます。",

@@ -51,7 +51,7 @@ UbikNote のコードは [GitHub](https://github.com/Ubik0914/ubiknote) で MIT 
 | `AUTH_URL` | ○ | アプリの URL。MCP の OAuth の issuer にもなる。接続先の origin と一致させる |
 | `AUTH_SECRET_PREVIOUS` |  | ローテーション中だけ設定する旧鍵 |
 | `GITHUB_API_URL` / `GITHUB_WEB_URL` |  | GitHub Enterprise Server 用（API は通常 `https://<host>/api/v3`） |
-| `GITHUB_APP_SLUG` |  | トップページに App のインストールリンクを出す |
+| `GITHUB_APP_SLUG` |  | トップページと未接続のリポジトリの画面に App のインストールリンクを出す |
 | `NEXT_PUBLIC_SITE_URL` |  | 検索エンジンに見せる URL（canonical・OG 画像・サイトマップ）。未設定なら `AUTH_URL` 次に Vercel の本番ドメイン |
 | `BLOCK_DEFAULT_BRANCH_WRITES` |  | `true` で既定ブランチへの書き込みを 403 にする |
 | `DISABLE_REPO_ALLOWLIST` |  | 開発専用。許可リストの検査を無効化。本番では設定しない |
