@@ -83,7 +83,7 @@ export function UrlImportRun({
         </h1>
         <p className="mt-2 break-all text-xs text-ink-muted">{url}</p>
         <p className="mt-1 text-xs text-ink-muted">
-          保存先: {dir ? `${dir}/` : "Workspace直下"}
+          保存先: {dir ? `${dir}/` : "ワークスペース直下"}
         </p>
         {failed ? (
           <>
@@ -111,7 +111,7 @@ export function UrlImportRun({
                   onClick={() => void run()}
                   className="rounded-md bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400"
                 >
-                  もう一度試す
+                  再試行
                 </button>
               )}
             </div>

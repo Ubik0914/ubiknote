@@ -47,9 +47,9 @@ export function importPath({
 /** What went wrong, in words, for a failed `/api/url-to-markdown` call. */
 export function importErrorMessage(status: number): string {
   if (status === 401) return "取り込みにはサインインが必要です";
-  if (status === 429) return "取り込みの回数制限に達しました。少し待ってください";
-  if (status === 415) return "HTMLページではないため取り込めません";
+  if (status === 429) return "取り込みの回数制限に達しました。時間をおいて再試行してください";
+  if (status === 415) return "HTML ページではないため取り込めません";
   if (status === 422) return "本文を読み取れませんでした";
-  if (status === 400) return "取り込めないURLです";
+  if (status === 400) return "この URL は取り込めません";
   return "ページを取得できませんでした";
 }

@@ -50,3 +50,19 @@ Every Japanese text in this repository — `docs/*.md`, the Japanese strings in
   - 本文が短いときは、要点のまとめを書かない
   - 文書の前の章で書いた内容はくり返さず、「前の章で挙げた〜」のように参照する
 - 引用する原文（仕様書など）にこれらのルールに合わない表現があるときも、原文を書き換えずにそのまま引用する
+
+# UI wording (Japanese strings on screen)
+
+The Japanese strings in `lib/i18n/messages.ts` and any Japanese text written
+directly in components follow these rules in addition to the ones above:
+
+- UI文言は簡潔かつ中立的な書き言葉に統一する
+- 口語表現・感嘆表現・不要な副詞（まだ・もう一度・すぐに・そのまま など）を使わない
+- 見出し・ラベル・ステータスは原則として体言止めにする（例: 「読み込み中…」「背景写真なし」）
+- ボタンは操作対象と動作を簡潔に示す（例: 「テンプレートを作成」「絞り込みを解除」「再試行」）
+- 操作結果・エラー・案内には簡潔な敬体を使う（例: 「保存しました」「この端末にのみ適用されます。」）
+- 過剰な敬語や冗長な説明を使わない
+- 同一の概念には同一の用語を使う。用語は `docs/*.md` に合わせる（閲覧モード・書き出し・削除・ワークスペース・frontmatter など）
+- エラーは発生した事象と必要な対処を書く（例: 「GitLab のプロジェクトが見つかりません。プロジェクト URL を確認してください。」）
+- 親しみやすさよりも明瞭性・一貫性・可読性を優先する
+- 画面の文言を変更したときは、その文言を「」や表で引用している `docs/*.md` も同じ変更で更新する

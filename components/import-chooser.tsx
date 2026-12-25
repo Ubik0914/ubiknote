@@ -200,7 +200,7 @@ export function ImportChooser({ url }: { url: string | null }) {
               );
             })}
           {repos.status === "loading" && (
-            <p className="px-3 py-2.5 text-xs text-ink-muted">GitHub のワークスペースを読み込んでいます…</p>
+            <p className="px-3 py-2.5 text-xs text-ink-muted">GitHub のワークスペースを読み込み中…</p>
           )}
           {repos.status === "failed" && (
             <p className="px-3 py-2.5 text-xs text-ink-muted">GitHub のワークスペースを読み込めませんでした。</p>
@@ -210,8 +210,8 @@ export function ImportChooser({ url }: { url: string | null }) {
               GitHub のワークスペースに取り込むには{" "}
               <Link href="/login" className="text-ink underline underline-offset-2">
                 サインイン
-              </Link>{" "}
-              します。
+              </Link>
+              してください。
             </p>
           )}
         </div>
@@ -219,11 +219,11 @@ export function ImportChooser({ url }: { url: string | null }) {
 
       <p className="mt-3 text-xs text-ink-muted" aria-live="polite">
         {folder.status === "loading"
-          ? "保存先を確認しています…"
+          ? "保存先を確認中…"
           : folder.status === "failed"
             ? "このワークスペースの設定を読み込めませんでした。"
             : !folder.writable
-              ? "このワークスペースには書き込めません。"
+              ? "このワークスペースには書き込めません。別のワークスペースを選択してください。"
               : `保存先: ${folder.folder ? `${folder.folder}/` : "ワークスペース直下"}`}
       </p>
 
