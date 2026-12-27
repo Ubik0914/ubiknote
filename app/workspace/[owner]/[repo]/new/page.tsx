@@ -1,8 +1,8 @@
 import { auth } from "@/auth";
+import { NoteLoadError, type NoteLoadReason } from "@/components/note-load-error";
 import { NoteView } from "@/components/note-view";
 import { WorkspaceRelogin } from "@/components/workspace-relogin";
 import { getGithubAccessToken } from "@/lib/auth/token";
-import { GithubError } from "@/lib/github/client";
 import { getFileContent } from "@/lib/github/file";
 import { getTree } from "@/lib/github/tree";
 import { checkRepoAccess } from "@/lib/security/repo-access";
@@ -54,11 +54,12 @@ export default async function NewNotePage({
   let body = typeParam ? typeSeed(typeParam) : "";
   let ref = "main";
   // Error states are rendered outside the try/catch (react-hooks/error-boundaries).
-  let loadError: string | null = null;
+  let loadError: NoteLoadReason | null = null;
   try {
     const access = await checkRepoAccess(token, owner, repo);
     if (!access.ok) {
-      loadError = "This workspace is not connected to the app.";
+      // The layout has already turned away a workspace the App is not on.
+      loadError = "readOnly";
     } else {
       ref = access.meta.default_branch;
       const tree = await getTree(token, owner, repo, ref);
@@ -76,17 +77,10 @@ export default async function NewNotePage({
     }
   } catch (e) {
     console.error("[new-note] fetch failed", { owner, repo }, e);
-    const status = e instanceof GithubError ? e.status : 500;
-    loadError = status === 404 ? "Workspace not found." : "Failed to load this workspace.";
+    loadError = "failed";
   }
 
-  if (loadError) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-8">
-        <p className="text-sm text-ink-dim">{loadError}</p>
-      </div>
-    );
-  }
+  if (loadError) return <NoteLoadError reason={loadError} owner={owner} repo={repo} />;
 
   // Inbox quick-note: a real, timestamped target path, so the draft can be
   // saved without a name prompt — the timestamp is the fallback name when the

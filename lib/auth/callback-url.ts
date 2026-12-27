@@ -43,3 +43,15 @@ export function redirectToLoginExpired(): void {
   if (typeof window === "undefined") return;
   window.location.reload();
 }
+
+/**
+ * Sign in again although a session cookie is still here: GitHub has rejected
+ * its token, or a permission was granted after it was issued. /login alone
+ * would send such a visitor straight back, so the session is ended first.
+ *
+ * Link to it with a plain `<a>`: next/link could prefetch it, and fetching it
+ * signs the user out.
+ */
+export function expiredSignInHref(callbackUrl: string): string {
+  return `/api/auth/signout-expired?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+}

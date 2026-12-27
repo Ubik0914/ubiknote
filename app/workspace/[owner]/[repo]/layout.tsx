@@ -7,7 +7,7 @@ import { CachedWorkspaceOverlay } from "@/components/cached-workspace-overlay";
 import { EmptyRepo } from "@/components/empty-repo";
 import { ExitWorkspaceLink } from "@/components/exit-workspace-link";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
-import { RepoNotConnected } from "@/components/repo-not-connected";
+import { RepoUnavailable } from "@/components/repo-unavailable";
 import { WorkspaceOpeningSkeleton } from "@/components/workspace-opening-skeleton";
 import { WorkspaceRelogin } from "@/components/workspace-relogin";
 import type { RepoRow } from "@/components/repositories-tree";
@@ -226,8 +226,19 @@ async function renderWorkspaceFrame({
     // the dedicated notice: a countdown and a sign-out, not a looping link.
     const body = empty ? (
       <EmptyRepo owner={owner} repo={repo} branch={ref} locale={await acceptedLocale()} />
-    ) : notConnected ? (
-      <RepoNotConnected
+    ) : error.status === 429 ? (
+      <RateLimitNotice retryAfterSeconds={error.retryAfterSeconds} />
+    ) : (
+      <RepoUnavailable
+        reason={
+          notConnected
+            ? "notConnected"
+            : error.status === 404
+              ? "notFound"
+              : error.status === 403
+                ? "forbidden"
+                : "failed"
+        }
         fullName={`${owner}/${repo}`}
         settingsUrl={
           (await installationSettingsUrl(token, owner)) ??
@@ -235,26 +246,6 @@ async function renderWorkspaceFrame({
         }
         locale={await acceptedLocale()}
       />
-    ) : (
-      error.status === 429 ? (
-        <RateLimitNotice retryAfterSeconds={error.retryAfterSeconds} />
-      ) : (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
-          <p className="max-w-md rounded-md bg-red-50 p-4 text-center text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
-            {error.status === 404
-              ? "This workspace was not found, or you don't have access to it."
-              : error.status === 403
-                ? "Access forbidden. This repository may not be connected to the GitHub App — open the app's settings on GitHub, grant it access to this repository, then reload."
-                : error.message}
-          </p>
-          <ExitWorkspaceLink
-            href="/"
-            className="rounded-md border border-line px-4 py-2 text-sm text-ink-secondary hover:bg-fill-soft"
-          >
-            Home
-          </ExitWorkspaceLink>
-        </div>
-      )
     );
 
     return (

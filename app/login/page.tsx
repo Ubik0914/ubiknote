@@ -29,6 +29,8 @@ export default async function LoginPage({
   const params = await searchParams;
   const reason = Array.isArray(params.reason) ? params.reason[0] : params.reason;
   const sessionExpired = reason === "session_expired";
+  // Set by Auth.js when a sign-in did not complete (see `pages` in auth.ts).
+  const signInFailed = Boolean(params.error);
   // The page the user was on when their session expired. Preserved so they land
   // back there after re-authenticating instead of on the generic workspace list.
   const callbackUrl = sanitizeCallbackUrl(params.callbackUrl);
@@ -68,6 +70,10 @@ export default async function LoginPage({
       <main className="relative z-10 mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center px-5 py-14 sm:px-8">
         {/* A notice, so a toast, like every other in the app. */}
         {sessionExpired && <ToastOnMount variant="error" message="Your session expired. Sign in again." />}
+
+        {signInFailed && !sessionExpired && (
+          <ToastOnMount variant="error" message="Sign-in did not complete. Try again." />
+        )}
 
         {/* The landing page's character, over the card as it is over the
             headline there: the same one, so the two pages read as one site. */}

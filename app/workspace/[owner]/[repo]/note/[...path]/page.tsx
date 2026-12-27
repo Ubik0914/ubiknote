@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 import { auth } from "@/auth";
 import { NoteAside } from "@/components/note-aside";
-import { NoteLoadError } from "@/components/note-load-error";
+import { NoteLoadError, type NoteLoadReason } from "@/components/note-load-error";
 import { NoteMissing } from "@/components/note-missing";
 import { workspaceRootHref } from "@/lib/workspace/workspace-ref";
 import { NoteView } from "@/components/note-view";
@@ -71,7 +71,7 @@ async function renderNotePage({
   const path = safeRepoPath(joinPathSegments(segments));
 
   if (!path || (!isMarkdown(path) && !isHtml(path) && !isCanvasPath(path))) {
-    return <CenterMessage>This note path is invalid.</CenterMessage>;
+    return <NoteLoadError reason="invalidPath" owner={owner} repo={repo} />;
   }
 
   // An `.html` file is a page, not a note: it is shown rather than edited, in
@@ -93,12 +93,12 @@ async function renderNotePage({
   let ref = "";
   // Error states are rendered outside the try/catch (react-hooks/error-boundaries).
   let missing = false;
-  let loadError: string | null = null;
+  let loadError: NoteLoadReason | null = null;
   try {
     // Read: any access level (read-write or public read-only) may open a note.
     const access = await resolveRepoAccess(token, owner, repo);
     if (!access.ok) {
-      loadError = "This workspace is not connected to the app.";
+      loadError = "disconnected";
     } else {
       ref = access.meta.default_branch;
       // The commit is read beside the content, not after it: a save anchors to
@@ -121,17 +121,12 @@ async function renderNotePage({
     const status = e instanceof GithubError ? e.status : 500;
     // Not there: back to the home, which says so (components/note-missing.tsx).
     if (status === 404) missing = true;
-    loadError =
-      status === 404
-        ? "Note not found."
-        : status === 403
-          ? "You don't have permission to read this note."
-          : "Failed to load this note.";
+    loadError = status === 403 ? "forbidden" : "failed";
   }
 
   if (missing) return <NoteMissing homeHref={workspaceRootHref(owner, repo)} path={path} />;
   if (loadError) {
-    return <NoteLoadError message={loadError} owner={owner} repo={repo} />;
+    return <NoteLoadError reason={loadError} owner={owner} repo={repo} />;
   }
 
   // The frontmatter is cut off, not parsed: the view reads its properties from
@@ -203,11 +198,11 @@ async function renderCanvasPage({
   path: string;
 }) {
   let loaded: { content: string; sha: string; allPaths: string[]; ref: string; readOnly: boolean } | null = null;
-  let loadError: string | null = null;
+  let loadError: NoteLoadReason | null = null;
   try {
     const access = await resolveRepoAccess(token, owner, repo);
     if (!access.ok) {
-      loadError = "This workspace is not connected to the app.";
+      loadError = "disconnected";
     } else {
       const ref = access.meta.default_branch;
       const [tree, file] = await Promise.all([
@@ -226,10 +221,10 @@ async function renderCanvasPage({
     console.error("[canvas] fetch failed", { owner, repo, path }, e);
     const status = e instanceof GithubError ? e.status : 500;
     if (status === 404) return <NoteMissing homeHref={workspaceRootHref(owner, repo)} path={path} />;
-    loadError = "Failed to load this file.";
+    loadError = "failed";
   }
   if (loadError || !loaded) {
-    return <NoteLoadError message={loadError ?? "Failed to load this file."} owner={owner} repo={repo} />;
+    return <NoteLoadError reason={loadError ?? "failed"} owner={owner} repo={repo} />;
   }
   return (
     <NavTransition>
@@ -264,7 +259,7 @@ async function renderHtmlPage({
   try {
     const access = await resolveRepoAccess(token, owner, repo);
     if (!access.ok) {
-      return <NoteLoadError message="This workspace is not connected to the app." owner={owner} repo={repo} />;
+      return <NoteLoadError reason="disconnected" owner={owner} repo={repo} />;
     }
     const file = await getFileWithSha(token, owner, repo, path, access.meta.default_branch);
     return (
@@ -280,7 +275,7 @@ async function renderHtmlPage({
     if (status === 404) return <NoteMissing homeHref={workspaceRootHref(owner, repo)} path={path} />;
     return (
       <NoteLoadError
-        message={status === 404 ? "File not found." : "Failed to load this file."}
+        reason="failed"
         owner={owner}
         repo={repo}
       />
@@ -301,14 +296,14 @@ async function renderUrlImport({
   dir: string;
   url: string;
 }) {
-  let loadError: string | null = null;
+  let loadError: NoteLoadReason | null = null;
   let branch = "";
   let existingPaths: string[] = [];
   let readOnly = false;
   try {
     const access = await resolveRepoAccess(token, owner, repo);
     if (!access.ok) {
-      loadError = "This workspace is not connected to the app.";
+      loadError = "disconnected";
     } else {
       branch = access.meta.default_branch;
       readOnly = access.mode !== "readwrite";
@@ -317,10 +312,10 @@ async function renderUrlImport({
     }
   } catch (e) {
     console.error("[note] url import setup failed", { owner, repo }, e);
-    loadError = "Failed to load this workspace.";
+    loadError = "failed";
   }
   if (loadError) {
-    return <NoteLoadError message={loadError} owner={owner} repo={repo} />;
+    return <NoteLoadError reason={loadError} owner={owner} repo={repo} />;
   }
   return (
     <UrlImportRun
@@ -332,13 +327,5 @@ async function renderUrlImport({
       existingPaths={existingPaths}
       readOnly={readOnly}
     />
-  );
-}
-
-function CenterMessage({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex flex-1 items-center justify-center p-8">
-      <p className="text-sm text-ink-dim">{children}</p>
-    </div>
   );
 }
