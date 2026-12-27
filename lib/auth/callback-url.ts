@@ -13,7 +13,9 @@
  * same-origin, absolute *paths* are allowed: it must start with a single "/"
  * and must not be protocol-relative ("//host") or a backslash trick ("/\\host")
  * — otherwise an attacker could craft a session-expired link that redirects to
- * an external site after login (open redirect).
+ * an external site after login (open redirect). Control characters are refused
+ * for the same reason: browsers drop tabs and newlines before they read a URL,
+ * so "/<tab>/host" arrives as "//host".
  */
 export function sanitizeCallbackUrl(
   raw: string | string[] | undefined | null,
@@ -23,6 +25,7 @@ export function sanitizeCallbackUrl(
   if (!value.startsWith("/")) return null;
   // Reject "//evil.com" and "/\evil.com".
   if (value.startsWith("//") || value.startsWith("/\\")) return null;
+  if (/[\u0000-\u001f\u007f]/.test(value)) return null;
   return value;
 }
 

@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { auth } from "@/auth";
 import { getSessionJwt } from "@/lib/auth/token";
 import { openClient, sealCode } from "@/lib/oauth/tokens";
-import { checkRepoAccess } from "@/lib/security/repo-access";
+import { checkRepoConnected } from "@/lib/security/repo-access";
 import { auditLog, requestClientInfo } from "@/lib/security/audit";
 import { crossOriginResponse, isSameOriginRequest } from "@/lib/security/origin";
 
@@ -94,9 +94,9 @@ export async function POST(request: NextRequest) {
     return errorRedirect(redirectUri, state, "invalid_request", "Pick a workspace.");
   }
 
-  // The workspace came from a form field, so prove the user really may write to it
-  // — the same check every write route makes, against the App's installation.
-  const access = await checkRepoAccess(token, owner, repo);
+  // The workspace came from a form field, so prove it is connected for
+  // this user, against the App's installation.
+  const access = await checkRepoConnected(token, owner, repo);
   if (!access.ok) {
     return errorRedirect(
       redirectUri,

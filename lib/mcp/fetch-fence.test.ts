@@ -11,7 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 // actual server on loopback and checks that the tool cannot reach it — the
 // property that matters, exercised end to end through the code that ships.
 vi.mock("@/lib/security/repo-access", () => ({
-  checkRepoAccess: async () => ({
+  checkRepoConnected: async () => ({
     ok: true,
     meta: { id: 7, full_name: "me/notes", default_branch: "main" },
   }),

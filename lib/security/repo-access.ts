@@ -175,12 +175,19 @@ export type RepoAccess =
 export type AccessMode = "readwrite" | "readonly";
 
 export type ResolvedAccess =
-  | { ok: true; meta: GithubRepo; mode: AccessMode }
+  | { ok: true; meta: GithubRepo; mode: AccessMode; installed: boolean }
   | { ok: false; error: Response };
 
 function notConnectedResponse(): Response {
   return Response.json(
     { error: "Repository not connected. Install the GitHub App on this repository." },
+    { status: 403 },
+  );
+}
+
+function readOnlyResponse(): Response {
+  return Response.json(
+    { error: "You have read-only access to this repository." },
     { status: 403 },
   );
 }
@@ -232,11 +239,17 @@ async function isPublicReadonlyEnabled(
   return false;
 }
 
+function pushMode(meta: GithubRepo): AccessMode {
+  return meta.permissions?.push === false ? "readonly" : "readwrite";
+}
+
 /**
  * Resolves the current user's access level for a repo (VAULT-003 allowlist,
  * plus the public read-only opt-in).
  *
- * - In the installation allowlist → read-write.
+ * - In the installation allowlist → read-write, or read-only when GitHub says
+ *   the person may not push. GitHub refuses their commits either way, but
+ *   publishing and live editing never reach GitHub, so this is their only check.
  * - Public repo that opted in via `.websidian` (publicReadonly) → read-only,
  *   even without the App installed. Public content is world-readable, so this
  *   exposes nothing new; write routes must still reject a read-only mode.
@@ -257,7 +270,7 @@ export async function resolveRepoAccess(
   // Escape hatch for local development against a classic OAuth App, where
   // /user/installations is not available. Never set this in production.
   if (process.env.DISABLE_REPO_ALLOWLIST === "true") {
-    return { ok: true, meta, mode: "readwrite" };
+    return { ok: true, meta, mode: pushMode(meta), installed: true };
   }
 
   // Public repos never need the expensive allowlist re-read on a miss: a
@@ -266,7 +279,9 @@ export async function resolveRepoAccess(
     rereadOnMiss: meta.private,
   });
   if (firstPass === "error") return { ok: false, error: notConnectedResponse() };
-  if (firstPass === "allowed") return { ok: true, meta, mode: "readwrite" };
+  if (firstPass === "allowed") {
+    return { ok: true, meta, mode: pushMode(meta), installed: true };
+  }
 
   if (!meta.private) {
     const enabled = await isPublicReadonlyEnabled(
@@ -275,7 +290,7 @@ export async function resolveRepoAccess(
       repo,
       meta.default_branch,
     );
-    if (enabled) return { ok: true, meta, mode: "readonly" };
+    if (enabled) return { ok: true, meta, mode: "readonly", installed: false };
   }
   return { ok: false, error: notConnectedResponse() };
 }
@@ -294,7 +309,25 @@ export async function checkRepoAccess(
 ): Promise<RepoAccess> {
   const access = await resolveRepoAccess(token, owner, repo);
   if (!access.ok) return access;
-  if (access.mode !== "readwrite") return { ok: false, error: notConnectedResponse() };
+  if (access.mode !== "readwrite") {
+    return { ok: false, error: access.installed ? readOnlyResponse() : notConnectedResponse() };
+  }
+  return { ok: true, meta: access.meta };
+}
+
+/**
+ * Whether the repo is in the user's installation, whatever they may do in it.
+ * For the MCP server, which people who can only read a repo also use to read
+ * notes. Its writes are all commits, and GitHub refuses those on its own.
+ */
+export async function checkRepoConnected(
+  token: string,
+  owner: string,
+  repo: string,
+): Promise<RepoAccess> {
+  const access = await resolveRepoAccess(token, owner, repo);
+  if (!access.ok) return access;
+  if (!access.installed) return { ok: false, error: notConnectedResponse() };
   return { ok: true, meta: access.meta };
 }
 

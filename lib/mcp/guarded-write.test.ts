@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The workspace half is GitHub, stubbed down to the three things this path
 // touches: the repo check, reading a note, and committing.
-const checkRepoAccess = vi.fn();
+const checkRepoConnected = vi.fn();
 const getFileWithSha = vi.fn();
 const commitBatch = vi.fn();
 
 vi.mock("@/lib/security/repo-access", () => ({
-  checkRepoAccess: (...args: unknown[]) => checkRepoAccess(...args),
+  checkRepoConnected: (...args: unknown[]) => checkRepoConnected(...args),
   checkBranchWritable: () => null,
 }));
 vi.mock("@/lib/github/file", async (importOriginal) => {
@@ -39,7 +39,7 @@ const SHA = "3dea8d8cf02111888b6de9e632d7345d23ee0c77";
 
 beforeEach(() => {
   vi.clearAllMocks();
-  checkRepoAccess.mockResolvedValue({
+  checkRepoConnected.mockResolvedValue({
     ok: true,
     meta: { id: 7, full_name: "me/notes", default_branch: "main" },
   });

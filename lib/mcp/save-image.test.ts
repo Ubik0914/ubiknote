@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Everything outside this tool is stubbed: the workspace is GitHub, the fence
 // is the network, and both are somebody else's tests. What is under test is
 // what the tool decides — what the bytes are, where they go, what is refused.
-const checkRepoAccess = vi.fn();
+const checkRepoConnected = vi.fn();
 const fetchPublicImage = vi.fn();
 const enforceRateLimit = vi.fn();
 const getTree = vi.fn();
@@ -14,7 +14,7 @@ const putBinaryFile = vi.fn();
 const commitBatch = vi.fn();
 
 vi.mock("@/lib/security/repo-access", () => ({
-  checkRepoAccess: (...args: unknown[]) => checkRepoAccess(...args),
+  checkRepoConnected: (...args: unknown[]) => checkRepoConnected(...args),
   checkBranchWritable: () => null,
 }));
 vi.mock("@/lib/net/fetch-page", () => ({
@@ -78,7 +78,7 @@ function written(): string | null {
 let log: LogSpy;
 
 beforeEach(() => {
-  checkRepoAccess.mockResolvedValue({
+  checkRepoConnected.mockResolvedValue({
     ok: true,
     meta: { id: 7, full_name: "me/notes", default_branch: "main" },
   });

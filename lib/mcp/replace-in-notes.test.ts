@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const checkRepoAccess = vi.fn();
+const checkRepoConnected = vi.fn();
 const getFileWithSha = vi.fn();
 const getTree = vi.fn();
 const commitBatch = vi.fn();
 const readManyFiles = vi.fn();
 
 vi.mock("@/lib/security/repo-access", () => ({
-  checkRepoAccess: (...args: unknown[]) => checkRepoAccess(...args),
+  checkRepoConnected: (...args: unknown[]) => checkRepoConnected(...args),
   checkBranchWritable: () => null,
 }));
 vi.mock("@/lib/github/file", async (importOriginal) => {
@@ -68,7 +68,7 @@ const run = (input: Record<string, unknown>) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  checkRepoAccess.mockResolvedValue({
+  checkRepoConnected.mockResolvedValue({
     ok: true,
     meta: { id: 7, full_name: "me/notes", default_branch: "main" },
   });
@@ -195,7 +195,7 @@ describe("replace_in_notes", () => {
 
     vi.clearAllMocks();
     commitBatch.mockResolvedValue({ committed: true, commitSha: "c", expandedMoves: [], expandedDeletes: [], skippedPaths: [] });
-    checkRepoAccess.mockResolvedValue({
+    checkRepoConnected.mockResolvedValue({
       ok: true,
       meta: { id: 7, full_name: "me/notes", default_branch: "main" },
     });

@@ -68,7 +68,7 @@ import {
 } from "@/lib/workspace/search-notes";
 import { auditLog, type OutboundFetchAuditEntry } from "@/lib/security/audit";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
-import { checkBranchWritable, checkRepoAccess } from "@/lib/security/repo-access";
+import { checkBranchWritable, checkRepoConnected } from "@/lib/security/repo-access";
 import { workspaceInstructions } from "@/lib/mcp/instructions";
 import {
   listProtocolResources,
@@ -632,7 +632,7 @@ function splitWorkspace(workspace: string): { owner: string; repo: string } | nu
 }
 
 /**
- * Resolves the workspace this grant covers and confirms the App still has write
+ * Resolves the workspace this grant covers and confirms the App still has
  * access to it. Re-checked on every call rather than trusted from the token:
  * an installation can be removed after the token was issued, and that must
  * take effect immediately.
@@ -640,7 +640,7 @@ function splitWorkspace(workspace: string): { owner: string; repo: string } | nu
 async function openWorkspace(ctx: ToolContext) {
   const parts = splitWorkspace(ctx.grant.workspace);
   if (!parts) return { ok: false as const, text: "This connection has no valid workspace." };
-  const access = await checkRepoAccess(ctx.grant.gh, parts.owner, parts.repo);
+  const access = await checkRepoConnected(ctx.grant.gh, parts.owner, parts.repo);
   if (!access.ok) {
     return {
       ok: false as const,

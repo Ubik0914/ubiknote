@@ -14,7 +14,7 @@ import { getFileContent } from "@/lib/github/file";
 import { getRepo } from "@/lib/github/tree";
 import { githubJson } from "@/lib/github/client";
 
-import { resolveRepoAccess } from "./repo-access";
+import { checkRepoAccess, checkRepoConnected, resolveRepoAccess } from "./repo-access";
 
 const getRepoMock = vi.mocked(getRepo);
 const githubJsonMock = vi.mocked(githubJson);
@@ -24,12 +24,15 @@ const getFileContentMock = vi.mocked(getFileContent);
 let tokenSeq = 0;
 const freshToken = () => `tok-${++tokenSeq}`;
 
-function meta(overrides: Partial<{ id: number; private: boolean }> = {}) {
+function meta(
+  overrides: Partial<{ id: number; private: boolean; permissions: { push: boolean } }> = {},
+) {
   return {
     id: overrides.id ?? 100,
     private: overrides.private ?? false,
     default_branch: "main",
     full_name: "owner/repo",
+    permissions: overrides.permissions,
   } as never;
 }
 
@@ -58,6 +61,30 @@ describe("resolveRepoAccess", () => {
     const r = await resolveRepoAccess(freshToken(), "owner", "repo");
     expect(r.ok).toBe(true);
     expect(r.ok && r.mode).toBe("readwrite");
+  });
+
+  it("is read-only for an installed repo the person may not push to", async () => {
+    getRepoMock.mockResolvedValue(meta({ id: 100, private: true, permissions: { push: false } }));
+    mockAllowlist([100]);
+    const r = await resolveRepoAccess(freshToken(), "owner", "repo");
+    expect(r.ok && r.mode).toBe("readonly");
+    const write = await checkRepoAccess(freshToken(), "owner", "repo");
+    expect(!write.ok && write.error.status).toBe(403);
+    // The MCP server still opens it, to read.
+    expect((await checkRepoConnected(freshToken(), "owner", "repo")).ok).toBe(true);
+  });
+
+  it("grants read-write when GitHub says the person may push", async () => {
+    getRepoMock.mockResolvedValue(meta({ id: 100, private: true, permissions: { push: true } }));
+    mockAllowlist([100]);
+    expect((await checkRepoAccess(freshToken(), "owner", "repo")).ok).toBe(true);
+  });
+
+  it("does not count an opted-in public repo as connected", async () => {
+    getRepoMock.mockResolvedValue(meta({ id: 200, private: false }));
+    mockAllowlist([]);
+    getFileContentMock.mockResolvedValue(JSON.stringify({ publicReadonly: true }));
+    expect((await checkRepoConnected(freshToken(), "owner", "repo")).ok).toBe(false);
   });
 
   it("grants read-only for a public repo that opted in via publicReadonly", async () => {
