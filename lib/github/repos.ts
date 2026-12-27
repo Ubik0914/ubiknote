@@ -2,6 +2,7 @@ import "server-only";
 
 import { githubFetch, githubJson } from "./client";
 import { getFileSha, putFileContent } from "./file";
+import { GITHUB_WEB_URL } from "./hosts";
 import type { GithubRepo } from "./types";
 import { BRAND } from "@/lib/branding";
 
@@ -83,7 +84,36 @@ type UserInstallation = {
   id: number;
   account: { login: string } | null;
   repository_selection?: "all" | "selected";
+  html_url?: string;
 };
+
+/**
+ * The page where the user chooses which repositories the App may open: the
+ * settings of their own installation, as GitHub gives it. GITHUB_APP_SLUG can
+ * only point at the App by the name it had when the variable was set, and a
+ * renamed App leaves that link on a 404.
+ *
+ * Null when the App is installed nowhere yet, or GitHub can't say.
+ */
+export async function installationSettingsUrl(
+  token: string,
+  owner?: string,
+): Promise<string | null> {
+  try {
+    const { installations } = await githubJson<{ installations: UserInstallation[] }>(
+      token,
+      "/user/installations?per_page=100",
+    );
+    const own = owner?.toLowerCase();
+    const installation = own
+      ? installations.find((i) => i.account?.login.toLowerCase() === own)
+      : installations[0];
+    const url = installation?.html_url;
+    return url?.startsWith(`${GITHUB_WEB_URL}/`) ? url : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Attaches a just-created repository to the user's GitHub App installation so

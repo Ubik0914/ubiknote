@@ -24,8 +24,9 @@ type State = "deciding" | "empty" | "none-connected" | "rate-limited" | "error";
 
 
 
-export function RootRedirect({ installUrl }: { installUrl?: string | null }) {
+export function RootRedirect({ installUrl: fallbackUrl }: { installUrl?: string | null }) {
   const router = useRouter();
+  const [installUrl, setInstallUrl] = useState(fallbackUrl);
   const [state, setState] = useState<State>("deciding");
   const [retryAfter, setRetryAfter] = useState<number | undefined>(undefined);
 
@@ -59,7 +60,8 @@ export function RootRedirect({ installUrl }: { installUrl?: string | null }) {
           }
           return;
         }
-        const data = (await res.json()) as { repos?: ListedRepo[] };
+        const data = (await res.json()) as { repos?: ListedRepo[]; settingsUrl?: string | null };
+        if (!cancelled && data.settingsUrl) setInstallUrl(data.settingsUrl);
         const repos = data.repos ?? [];
         if (repos.length === 0) {
           if (!cancelled) setState("empty");

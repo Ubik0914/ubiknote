@@ -1,6 +1,7 @@
 import {
   addRepoToInstallation,
   createRepo,
+  installationSettingsUrl,
   listRepos,
   seedWorkspaceReadme,
 } from "@/lib/github/repos";
@@ -33,8 +34,12 @@ export const GET = withWorkspaceRoute({ access: "none" }, async ({ token }) => {
     } catch {
       allowed = null;
     }
+    // With nothing to open, the caller sends the person to GitHub to grant
+    // access, so it needs the page that does that.
+    const openable = allowed ? repos.some((r) => allowed.has(r.id)) : repos.length > 0;
     return Response.json({
       repos: allowed ? repos.map((r) => ({ ...r, connected: allowed.has(r.id) })) : repos,
+      ...(openable ? {} : { settingsUrl: await installationSettingsUrl(token) }),
     });
   } catch (error) {
     return githubErrorResponse(error);
@@ -120,6 +125,11 @@ export const POST = withWorkspaceRoute<CreateBody>(
 
       return Response.json({ repo }, { status: 201 });
     } catch (error) {
+      // The person only sees a summary, so what GitHub said is kept here.
+      console.error("Failed to create repository", {
+        status: error instanceof GithubError ? error.status : undefined,
+        message: error instanceof Error ? error.message : String(error),
+      });
       // The generic 403 copy talks about the App not being connected to "this
       // repository" — which reads as nonsense here, where the repository is the
       // thing that failed to come into existence. Creating one needs the App's
