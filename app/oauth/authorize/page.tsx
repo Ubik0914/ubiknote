@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 
 import { ConsentButtons, SignInButton } from "@/components/oauth-consent-controls";
 import { auth } from "@/auth";
+import { expiredSignInHref } from "@/lib/auth/callback-url";
 import { getSessionJwt } from "@/lib/auth/token";
 import { GithubError } from "@/lib/github/client";
-import { listRepos } from "@/lib/github/repos";
+import { githubAppSettingsUrl } from "@/lib/github/hosts";
+import { installationSettingsUrl, listRepos } from "@/lib/github/repos";
 import { openClient } from "@/lib/oauth/tokens";
 import { getAllowedRepoIds } from "@/lib/security/repo-access";
 import { noIndex } from "@/lib/seo/site";
@@ -34,11 +36,23 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Problem({ title, detail }: { title: string; detail: string }) {
+const LINK_CLASS =
+  "flex items-center justify-center rounded-md border border-line px-3 py-2 text-sm font-medium text-ink-soft hover:bg-fill";
+
+function Problem({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail: string;
+  children?: React.ReactNode;
+}) {
   return (
     <Shell>
       <h1 className="text-lg font-semibold text-ink">{title}</h1>
       <p className="text-sm text-ink-secondary">{detail}</p>
+      {children}
       <p className="text-xs text-ink-dim">
         Nothing was shared. You can close this window.
       </p>
@@ -150,10 +164,11 @@ export default async function AuthorizePage({
           Your GitHub sign-in has expired, so your workspaces couldn&rsquo;t be listed. Signing in
           again brings you straight back here.
         </p>
-        <SignInButton
-          href={`/login?callbackUrl=${encodeURIComponent(selfHref)}`}
-          label="Sign in with GitHub"
-        />
+        {/* Not /login: the session is still there, so that page would send
+            them straight back here with the same rejected token. */}
+        <a href={expiredSignInHref(selfHref)} className={LINK_CLASS}>
+          Sign in with GitHub
+        </a>
       </Shell>
     );
   }
@@ -162,8 +177,12 @@ export default async function AuthorizePage({
     return (
       <Problem
         title="Couldn't load your workspaces"
-        detail="GitHub didn't answer just now. Close this window and try connecting again in a moment."
-      />
+        detail="GitHub didn't answer just now. Wait a moment, then try again."
+      >
+        <a href={selfHref} className={LINK_CLASS}>
+          Try again
+        </a>
+      </Problem>
     );
   }
 
@@ -171,8 +190,23 @@ export default async function AuthorizePage({
     return (
       <Problem
         title="No workspaces to connect"
-        detail="The GitHub App isn't installed on any repository yet. Open the app, create or connect a workspace, then try again."
-      />
+        detail="The GitHub App isn't installed on any repository yet. Add one on GitHub, then reload this page."
+      >
+        <a
+          href={
+            (await installationSettingsUrl(token)) ??
+            githubAppSettingsUrl(process.env.GITHUB_APP_SLUG)
+          }
+          target="_blank"
+          rel="noopener noreferrer"
+          className={LINK_CLASS}
+        >
+          Add a repository on GitHub
+        </a>
+        <a href={selfHref} className={LINK_CLASS}>
+          Reload
+        </a>
+      </Problem>
     );
   }
 

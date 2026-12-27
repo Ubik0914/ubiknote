@@ -7,6 +7,7 @@ import { NewRepoButton } from "@/components/new-repo-button";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { NoteSkeleton } from "@/components/skeletons";
 import { readLastWorkspace } from "@/lib/workspace/last-workspace";
+import { expiredSignInHref } from "@/lib/auth/callback-url";
 import { repoToOpen, type ListedRepo } from "@/lib/github/pick-repo";
 import { noteHref, workspaceRootHref } from "@/lib/workspace/workspace-ref";
 import { BRAND } from "@/lib/branding";
@@ -54,6 +55,11 @@ export function RootRedirect({ installUrl: fallbackUrl }: { installUrl?: string 
               const header = Number(res.headers.get("retry-after"));
               setRetryAfter(Number.isFinite(header) && header > 0 ? header : undefined);
               setState("rate-limited");
+            } else if (res.status === 401) {
+              // Reloading would send the same rejected token again.
+              window.location.assign(expiredSignInHref("/"));
+            } else if (res.status === 403) {
+              setState("none-connected");
             } else {
               setState("error");
             }

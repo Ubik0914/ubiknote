@@ -93,6 +93,21 @@ const APP_VERSION: string = (() => {
   }
 })();
 
+/** Pages that moved to the new host; see `redirects` below. */
+const OLD_HOST_PAGES = [
+  "/",
+  "/welcome",
+  "/login",
+  "/contact",
+  "/import",
+  "/n-back",
+  "/docs/:path*",
+  "/p/:path*",
+  "/vault/:path*",
+  "/workspaces",
+  "/workspace/:path*",
+];
+
 const nextConfig: NextConfig = {
   // Let `next dev` / `next build` interrupt an agent when the installed Next
   // version carries a published security advisory — which is how 16.4.0 → 16.4.5
@@ -133,7 +148,28 @@ const nextConfig: NextConfig = {
   // downgraded to a GET.
   async redirects() {
     return [
-      { source: "/vaults", destination: "/workspaces", permanent: true },
+      // The hosted app's address before it moved to note.ubikgear.com. Pages
+      // only, listed one by one: MCP clients connected to the old address go
+      // on calling /api/mcp and /oauth/token there, and a redirect to another
+      // host would drop their Authorization header.
+      //
+      // /local stays as well, and so does "/" for a browser last seen there:
+      // that workspace is stored per address, so its notes can only be opened
+      // from the old one. Not permanent, so it can be taken back.
+      ...OLD_HOST_PAGES.map((source) => ({
+        source,
+        has: [{ type: "host" as const, value: "axisnote.vercel.app" }],
+        ...(source === "/"
+          ? { missing: [{ type: "cookie" as const, key: "wsd-last-backend", value: "local" }] }
+          : {}),
+        destination: `https://note.ubikgear.com${source}`,
+        permanent: false,
+      })),
+      // An address that stops short of a workspace: "/" opens the last one.
+      { source: "/workspaces", destination: "/", permanent: false },
+      { source: "/workspace", destination: "/", permanent: false },
+      { source: "/workspace/:owner", destination: "/", permanent: false },
+      { source: "/vaults", destination: "/", permanent: false },
       { source: "/vault/:path*", destination: "/workspace/:path*", permanent: true },
       { source: "/api/vault/:path*", destination: "/api/workspace/:path*", permanent: true },
       {

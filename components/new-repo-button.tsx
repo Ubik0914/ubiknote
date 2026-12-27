@@ -6,8 +6,9 @@ import { createPortal } from "react-dom";
 
 import { useModalFocusTrap } from "@/components/modal";
 import { Toggle } from "@/components/toggle";
-import { redirectToLoginExpired } from "@/lib/auth/callback-url";
+import { expiredSignInHref, redirectToLoginExpired } from "@/lib/auth/callback-url";
 import type { GithubRepo } from "@/lib/github/types";
+import { browserLanguages, resolveLocale, translate } from "@/lib/i18n/locale";
 
 // GitHub's own client-side rule for repo names; mirrored server-side too.
 const REPO_NAME_RE = /^[A-Za-z0-9._-]+$/;
@@ -53,6 +54,7 @@ export function NewRepoDialog({
   const [description, setDescription] = useState("");
   const [isPrivate, setIsPrivate] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [settingsUrl, setSettingsUrl] = useState<string | null>(null);
   const dialogRef = useModalFocusTrap(() => { if (!submitting) onClose(); });
 
   const trimmed = name.trim();
@@ -75,10 +77,18 @@ export function NewRepoDialog({
       const data = (await res.json().catch(() => ({}))) as {
         repo?: GithubRepo;
         error?: string;
+        settingsUrl?: string;
       };
       if (!res.ok || !data.repo) {
         if (res.status === 401) {
           redirectToLoginExpired();
+          return;
+        }
+        // Refused for want of a permission: trying again cannot help, so the
+        // dialog leads to where it is granted.
+        if (res.status === 403 && data.settingsUrl) {
+          setSettingsUrl(data.settingsUrl);
+          setSubmitting(false);
           return;
         }
         emitToast("error", data.error ?? "Failed to create repository.");
@@ -170,6 +180,8 @@ export function NewRepoDialog({
             <Toggle checked={isPrivate} onChange={setIsPrivate} />
           </label>
 
+          {settingsUrl && <PermissionNeeded settingsUrl={settingsUrl} />}
+
           <div className="flex gap-2 pt-1">
             <button
               type="button"
@@ -191,5 +203,31 @@ export function NewRepoDialog({
       </div>
     </div>,
     document.body,
+  );
+}
+
+/**
+ * GitHub refused to create the repository. The token in this session was
+ * issued before the permission was accepted, so signing in again is the second
+ * half of the fix. Rendered only after a press, so reading the browser's
+ * language here cannot disagree with the server.
+ */
+function PermissionNeeded({ settingsUrl }: { settingsUrl: string }) {
+  const locale = resolveLocale("auto", browserLanguages());
+  const link = "rounded-md border border-line px-3 py-1.5 text-xs text-ink-secondary hover:bg-fill-soft";
+  return (
+    <div role="alert" className="space-y-2">
+      <p className="text-xs text-red-600 dark:text-red-400">
+        {translate(locale, "newRepo.forbidden")}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <a href={settingsUrl} target="_blank" rel="noopener noreferrer" className={link}>
+          {translate(locale, "newRepo.openSettings")}
+        </a>
+        <a href={expiredSignInHref("/")} className={link}>
+          {translate(locale, "newRepo.signIn")}
+        </a>
+      </div>
+    </div>
   );
 }

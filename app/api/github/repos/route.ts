@@ -6,6 +6,7 @@ import {
   seedWorkspaceReadme,
 } from "@/lib/github/repos";
 import { GithubError } from "@/lib/github/client";
+import { githubAppSettingsUrl } from "@/lib/github/hosts";
 import { githubErrorResponse } from "@/lib/github/errors";
 import { withWorkspaceRoute } from "@/lib/security/route";
 import { getAllowedRepoIds, invalidateAllowedRepoIds } from "@/lib/security/repo-access";
@@ -145,6 +146,9 @@ export const POST = withWorkspaceRoute<CreateBody>(
               '"Administration: Read & write" permission, and if it was added ' +
               "recently, the installation has to accept the updated permissions — " +
               "then sign out and back in.",
+            settingsUrl:
+              (await installationSettingsUrl(token)) ??
+              githubAppSettingsUrl(process.env.GITHUB_APP_SLUG),
           },
           { status: 403 },
         );

@@ -56,6 +56,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
+  // A failed sign-in comes back to our own page with `?error=`, rather than to
+  // Auth.js's bare "Error" page, which has no way to try again.
+  pages: { signIn: "/login", error: "/login" },
   callbacks: {
     // Persist the GitHub access token and identity into the (encrypted,
     // server-side) JWT, and keep the access token fresh by refreshing it before

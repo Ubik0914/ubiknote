@@ -146,6 +146,24 @@ const en = {
     "Add this repository to the App's repository access on GitHub, then reload this page.",
   "notConnected.open": "Add the repository on GitHub",
   "notConnected.reload": "Reload",
+  "repoNotFound.title": "{repo} was not found",
+  "repoNotFound.body":
+    "Check the address. For a private repository, add it to the App's repository access on GitHub, then reload this page.",
+  "repoForbidden.title": "GitHub refused access to {repo}",
+  "repoForbidden.body":
+    "Check the App's repository access and permissions on GitHub, then reload this page.",
+  "repoFailed.title": "{repo} could not be loaded",
+  "repoFailed.body": "Wait a moment, then reload this page.",
+  "noteLoad.disconnected": "This workspace is not connected to the GitHub App. Reload this page.",
+  "noteLoad.readOnly": "Notes cannot be created without write access to this workspace.",
+  "noteLoad.forbidden": "This note cannot be opened without read access to it.",
+  "noteLoad.invalidPath": "The note's address is invalid.",
+  "noteLoad.failed": "The page could not be loaded. Reload this page.",
+  "noteLoad.home": "Workspace home",
+  "newRepo.forbidden":
+    "GitHub refused to create the repository. Accept the App's updated permissions on GitHub, then sign in again.",
+  "newRepo.openSettings": "Open the App's settings",
+  "newRepo.signIn": "Sign in again",
   "emptyRepo.title": "This workspace is empty",
   "emptyRepo.body":
     "There is nothing to show yet. Create the first note to start.",
@@ -1068,6 +1086,25 @@ const ja: Partial<Record<MessageKey, string>> = {
     "GitHub で App の対象にこのリポジトリを追加してから、このページを再読み込みしてください。",
   "notConnected.open": "GitHub でリポジトリを追加",
   "notConnected.reload": "再読み込み",
+  "repoNotFound.title": "{repo} が見つかりません",
+  "repoNotFound.body":
+    "アドレスを確認してください。非公開のリポジトリの場合は、GitHub で App の対象に追加してから、このページを再読み込みしてください。",
+  "repoForbidden.title": "{repo} へのアクセスが GitHub に拒否されました",
+  "repoForbidden.body":
+    "GitHub で App の対象リポジトリと権限を確認してから、このページを再読み込みしてください。",
+  "repoFailed.title": "{repo} を読み込めませんでした",
+  "repoFailed.body": "時間をおいて、このページを再読み込みしてください。",
+  "noteLoad.disconnected":
+    "このワークスペースは GitHub App に接続されていません。このページを再読み込みしてください。",
+  "noteLoad.readOnly": "このワークスペースへの書き込み権限がないため、ノートを作成できません。",
+  "noteLoad.forbidden": "閲覧権限がないため、このノートを開けません。",
+  "noteLoad.invalidPath": "ノートのアドレスが無効です。",
+  "noteLoad.failed": "読み込めませんでした。このページを再読み込みしてください。",
+  "noteLoad.home": "ワークスペースのホーム",
+  "newRepo.forbidden":
+    "リポジトリの作成が GitHub に拒否されました。GitHub で App の新しい権限を承認してから、サインインし直してください。",
+  "newRepo.openSettings": "App の設定を開く",
+  "newRepo.signIn": "サインインし直す",
   "emptyRepo.title": "このワークスペースにはノートがありません",
   "emptyRepo.body":
     "最初のノートを作成すると利用を開始できます。",
