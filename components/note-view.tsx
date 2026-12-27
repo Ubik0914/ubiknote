@@ -9,6 +9,7 @@ import {
 } from "@/components/note-view/layout";
 import { NoteReadPane } from "@/components/note-view/read-pane";
 import { NoteEditPane } from "@/components/note-view/edit-pane";
+import { useNoteContextMenu } from "@/components/note-context-menu";
 import { NoteMobileBar } from "@/components/note-view/mobile-bar";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useTransition, useEffect, useMemo, useRef, useState } from "react";
@@ -1480,6 +1481,25 @@ export function NoteView({
   const followLinkRef = useRef(followLink);
   followLinkRef.current = followLink;
 
+  // Right-click in the note's text, in either mode.
+  const contextMenu = useNoteContextMenu({
+    t,
+    locked,
+    readOnly,
+    getView: () => editorRef.current?.getView() ?? null,
+    followLink,
+    wikiUrl: (wiki) => {
+      const hash = wiki.indexOf("#");
+      const name = hash < 0 ? wiki : wiki.slice(0, hash);
+      const section = hash < 0 ? "" : wiki.slice(hash + 1);
+      const target = name.trim() ? resolveNoteTarget(name.trim(), linkPaths) : path;
+      if (!target) return null;
+      const url = absoluteNoteUrl(window.location.origin, owner, repo, target);
+      return section ? `${url}#${encodeURIComponent(section.trim())}` : url;
+    },
+    startEditing: () => toggleLockRef.current(),
+  });
+
   // New notes open ready to type — ⌘N → focused empty editor, no extra click.
   // An unnamed folder draft instead focuses the inline title first (name, then
   // body), so the editor auto-focus is skipped in that case.
@@ -2529,6 +2549,7 @@ export function NoteView({
           icon={icon}
           changeIcon={changeIcon}
           onReadClick={onReadClick}
+          onContextMenu={contextMenu.onContextMenu}
           commitTitle={commitTitle}
           cancelTitle={cancelTitle}
           ptrContentRef={ptrContentRef}
@@ -2547,6 +2568,7 @@ export function NoteView({
       ) : (
         <NoteEditPane
           t={t}
+          onContextMenu={contextMenu.onContextMenu}
           headerSlotCtx={headerSlotCtx}
           readOnly={readOnly}
           disabledFeatures={disabledFeatures}
@@ -2606,6 +2628,8 @@ export function NoteView({
         pillInline={pillInline}
         toolbarVisible={toolbarVisible}
       />
+
+      {contextMenu.menu}
 
       {printOpen && (
         <PrintOptionsDialog onClose={() => setPrintOpen(false)} onPrint={printWith} />
