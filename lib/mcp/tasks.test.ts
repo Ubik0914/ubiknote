@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const checkRepoAccess = vi.fn();
+const checkRepoConnected = vi.fn();
 const getFileWithSha = vi.fn();
 const commitBatch = vi.fn();
 const scanWorkspaceTasks = vi.fn();
 
 vi.mock("@/lib/security/repo-access", () => ({
-  checkRepoAccess: (...args: unknown[]) => checkRepoAccess(...args),
+  checkRepoConnected: (...args: unknown[]) => checkRepoConnected(...args),
   checkBranchWritable: () => null,
 }));
 vi.mock("@/lib/github/file", async (importOriginal) => {
@@ -41,7 +41,7 @@ const NOTE = ["# Plan", "", "- [ ] ship it", "- [x] write it", "not a task"].joi
 
 beforeEach(() => {
   vi.clearAllMocks();
-  checkRepoAccess.mockResolvedValue({
+  checkRepoConnected.mockResolvedValue({
     ok: true,
     meta: { id: 7, full_name: "me/notes", default_branch: "main" },
   });

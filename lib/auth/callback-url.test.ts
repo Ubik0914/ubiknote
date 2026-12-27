@@ -25,5 +25,8 @@ describe("sanitizeCallbackUrl", () => {
     expect(sanitizeCallbackUrl("/\\evil.com")).toBeNull();
     expect(sanitizeCallbackUrl("javascript:alert(1)")).toBeNull();
     expect(sanitizeCallbackUrl("relative/path")).toBeNull();
+    expect(sanitizeCallbackUrl("/\t/evil.com")).toBeNull();
+    expect(sanitizeCallbackUrl("/\n/evil.com")).toBeNull();
+    expect(sanitizeCallbackUrl("/\r/evil.com")).toBeNull();
   });
 });

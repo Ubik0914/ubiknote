@@ -14,6 +14,9 @@ export type GithubRepo = {
   /** Repository size as GitHub reports it, in KiB. Used by the backup's
    *  size guard, which refuses a repository too big to carry. */
   size?: number;
+  /** What the person asking may do in the repository. GitHub sends it on a
+   *  single-repository read made with a user token. */
+  permissions?: { push?: boolean };
 };
 
 export type GithubTreeEntry = {

@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // The workspace half is GitHub; only the page-fetching tool is under test here,
 // so the repo check is stubbed to a connected workspace and the fence and the
 // limiter are stubbed so each case can choose what they say.
-const checkRepoAccess = vi.fn();
+const checkRepoConnected = vi.fn();
 const fetchPublicHtml = vi.fn();
 const enforceRateLimit = vi.fn();
 
 vi.mock("@/lib/security/repo-access", () => ({
-  checkRepoAccess: (...args: unknown[]) => checkRepoAccess(...args),
+  checkRepoConnected: (...args: unknown[]) => checkRepoConnected(...args),
   checkBranchWritable: () => null,
 }));
 vi.mock("@/lib/net/fetch-page", () => ({
@@ -51,7 +51,7 @@ function auditLines(spy: LogSpy): Array<Record<string, unknown>> {
 let log: LogSpy;
 
 beforeEach(() => {
-  checkRepoAccess.mockResolvedValue({
+  checkRepoConnected.mockResolvedValue({
     ok: true,
     meta: { id: 7, full_name: "me/notes", default_branch: "main" },
   });
@@ -91,7 +91,7 @@ describe("fetch_page", () => {
   it("never fetches when the workspace is no longer connected", async () => {
     // The grant's whole reason to exist is that workspace. Losing it must take
     // the outbound reach with it, not leave a bare fetcher behind.
-    checkRepoAccess.mockResolvedValue({ ok: false });
+    checkRepoConnected.mockResolvedValue({ ok: false });
     const result = await executeMcpTool("fetch_page", { url: "https://example.com/post" }, CTX);
     expect(result.ok).toBe(false);
     expect(fetchPublicHtml).not.toHaveBeenCalled();
@@ -149,7 +149,7 @@ describe("fetch_page", () => {
       const result = await executeMcpTool("fetch_page", input, CTX);
       expect(result.ok).toBe(false);
     }
-    expect(checkRepoAccess).not.toHaveBeenCalled();
+    expect(checkRepoConnected).not.toHaveBeenCalled();
     expect(fetchPublicHtml).not.toHaveBeenCalled();
   });
 });
