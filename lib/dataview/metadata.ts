@@ -53,6 +53,8 @@ export type Page = {
 };
 
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+/** A line of YAML that is neither blank nor a comment. */
+const YAML_CONTENT_RE = /^[ \t]*[^\s#]/m;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
 const NUMBER_RE = /^-?\d+(?:\.\d+)?$/;
 // `key:: value` on a line of its own (optionally a list item), or bracketed
@@ -124,6 +126,8 @@ function fromYaml(v: unknown, depth = 0): Value {
 function readFrontmatter(content: string): { fields: Record<string, Value>; error?: string; bodyStart: number } {
   const m = FRONTMATTER_RE.exec(content);
   if (!m) return { fields: {}, bodyStart: 0 };
+  // js-yaml 5 throws on a block with nothing in it; that is no fields, not an error.
+  if (!YAML_CONTENT_RE.test(m[1])) return { fields: {}, bodyStart: m[0].length };
   try {
     const data = load(m[1], { schema: CORE_SCHEMA });
     if (data === null || data === undefined) return { fields: {}, bodyStart: m[0].length };

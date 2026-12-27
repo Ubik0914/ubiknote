@@ -27,7 +27,7 @@
 //
 // Plain frontmatter and Markdown, so the folder reads without this app.
 
-import { dump, JSON_SCHEMA, load } from "js-yaml";
+import { CORE_SCHEMA, dump, load } from "js-yaml";
 
 import { PROTOCOLS_DIR } from "@/lib/workspace/config-dir";
 
@@ -124,7 +124,9 @@ export function parseProtocol(id: string, raw: string): Protocol {
   if (!m) throw new Error("The file has no frontmatter block.");
   let data: unknown;
   try {
-    data = load(m[1], { schema: JSON_SCHEMA });
+    // Not JSON_SCHEMA: since js-yaml 5 it reads an empty value as "" and `~` as
+    // text, so a field left blank would no longer fall back to its default.
+    data = load(m[1], { schema: CORE_SCHEMA });
   } catch (e) {
     throw new Error(`The frontmatter is not valid YAML: ${(e as Error).message.split("\n")[0]}`);
   }
@@ -171,7 +173,7 @@ export function serializeProtocol(p: Protocol): string {
     created_at: p.created_at,
     updated_at: p.updated_at,
   };
-  const head = dump(fields, { lineWidth: -1, noRefs: true, quotingType: '"' });
+  const head = dump(fields, { lineWidth: -1, noRefs: true, quoteStyle: "double" });
   const body = p.content === "" || p.content.endsWith("\n") ? p.content : `${p.content}\n`;
   return `---\n${head}---\n${body}`;
 }
