@@ -19,6 +19,8 @@ import { resolveNoteTarget } from "@/lib/workspace/resolve";
 
 export type NoteEditPaneProps = {
   t: import("@/components/i18n").Translate;
+  /** Right-click in the note (components/note-context-menu.tsx). */
+  onContextMenu: (e: React.MouseEvent<HTMLElement>) => void;
   headerSlotCtx: import("@/components/header-slot-context").HeaderSlotContextValue | null;
   readOnly: boolean;
   disabledFeatures: readonly string[] | undefined;
@@ -107,6 +109,7 @@ export function NoteEditPane(props: NoteEditPaneProps) {
     saveRef,
     toolbarVisible,
     hasBottomToolbar,
+    onContextMenu,
   } = props;
   // The element at the column's foot that the editor mounts its bottom
   // panels into (see `bottomPanelContainer`). State, not a ref, so the editor
@@ -149,6 +152,7 @@ export function NoteEditPane(props: NoteEditPaneProps) {
               e.preventDefault();
               editorRef.current?.openLineAtEnd();
             }}
+            onContextMenu={onContextMenu}
             className="min-h-0 flex-1 cursor-text overflow-y-auto"
           >
             {/* Same mobile-only extra top clearance as read mode's title, for

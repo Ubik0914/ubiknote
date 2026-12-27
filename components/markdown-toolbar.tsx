@@ -192,7 +192,7 @@ function RedoIcon() {
     </svg>
   );
 }
-function BoldIcon() {
+export function BoldIcon() {
   return (
     <svg {...iconProps}>
       <path d="M6 4h7a4 4 0 0 1 0 8H6z" />
@@ -208,7 +208,7 @@ function PaperclipIcon() {
     </svg>
   );
 }
-function ItalicIcon() {
+export function ItalicIcon() {
   return (
     <svg {...iconProps}>
       <line x1="19" y1="4" x2="10" y2="4" />
@@ -217,7 +217,7 @@ function ItalicIcon() {
     </svg>
   );
 }
-function StrikeIcon() {
+export function StrikeIcon() {
   return (
     <svg {...iconProps}>
       <path d="M4 12h16" />
@@ -226,7 +226,7 @@ function StrikeIcon() {
     </svg>
   );
 }
-function HighlightIcon() {
+export function HighlightIcon() {
   return (
     <svg {...iconProps}>
       <path d="m9 11-6 6v3h9l3-3" />
@@ -234,7 +234,7 @@ function HighlightIcon() {
     </svg>
   );
 }
-function CodeIcon() {
+export function CodeIcon() {
   return (
     <svg {...iconProps}>
       <polyline points="16 18 22 12 16 6" />
@@ -242,7 +242,7 @@ function CodeIcon() {
     </svg>
   );
 }
-function CodeBlockIcon() {
+export function CodeBlockIcon() {
   return (
     <svg {...iconProps}>
       <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -251,7 +251,7 @@ function CodeBlockIcon() {
     </svg>
   );
 }
-function UlIcon() {
+export function UlIcon() {
   return (
     <svg {...iconProps}>
       <line x1="8" y1="6" x2="21" y2="6" />
@@ -263,7 +263,7 @@ function UlIcon() {
     </svg>
   );
 }
-function OlIcon() {
+export function OlIcon() {
   return (
     <svg {...iconProps}>
       <line x1="10" y1="6" x2="21" y2="6" />
@@ -275,7 +275,7 @@ function OlIcon() {
     </svg>
   );
 }
-function TaskIcon() {
+export function TaskIcon() {
   return (
     <svg {...iconProps}>
       <rect x="3" y="5" width="6" height="6" rx="1" />
@@ -286,7 +286,7 @@ function TaskIcon() {
     </svg>
   );
 }
-function QuoteIcon() {
+export function QuoteIcon() {
   return (
     <svg {...iconProps}>
       <path d="M6 17h3l2-4V7H5v6h3z" />

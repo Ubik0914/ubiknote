@@ -17,6 +17,8 @@ export type NoteReadPaneProps = {
   repo: string;
   branch: string;
   t: import("@/components/i18n").Translate;
+  /** Right-click in the note (components/note-context-menu.tsx). */
+  onContextMenu: (e: React.MouseEvent<HTMLElement>) => void;
   headerSlotCtx: import("@/components/header-slot-context").HeaderSlotContextValue | null;
   readOnly: boolean;
   disabledFeatures: readonly string[] | undefined;
@@ -91,6 +93,7 @@ export function NoteReadPane(props: NoteReadPaneProps) {
     propsOpen,
     setPropsOpen,
     workspaceTags,
+    onContextMenu,
   } = props;
   const propsId = useId();
   return (
@@ -118,6 +121,7 @@ export function NoteReadPane(props: NoteReadPaneProps) {
           // the rest of the content instead of leaving a permanent gap.
           className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain pb-[var(--wsd-note-tail)] pt-[var(--wsd-page-top)]"
           onClick={onReadClick}
+          onContextMenu={onContextMenu}
           onTouchStart={(e) => {
             ptr.onTouchStart(e);
             onBounceStart(e);
