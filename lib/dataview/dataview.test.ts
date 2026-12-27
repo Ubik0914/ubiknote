@@ -93,6 +93,13 @@ describe("metadata", () => {
     expect(p.file.name).toBe("Broken");
   });
 
+  it.each(["", "  ", "# only a comment"])("reads a frontmatter block with nothing in it as no fields (%j)", (block) => {
+    const p = parsePage("a.md", `---\n${block}\n---\n- [ ] real\n`);
+    expect(p.frontmatterError).toBeUndefined();
+    expect(p.fields).toEqual({});
+    expect(p.tasks.map((t) => t.text)).toEqual(["real"]);
+  });
+
   it("keeps tasks inside code fences out", () => {
     const p = parsePage("a.md", "```\n- [ ] not a task\n```\n- [ ] real\n");
     expect(p.tasks.map((t) => t.text)).toEqual(["real"]);

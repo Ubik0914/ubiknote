@@ -57,6 +57,16 @@ describe("protocol files", () => {
     expect(parseProtocol(p.id, serializeProtocol(p))).toEqual(p);
   });
 
+  it("gives blank fields their defaults", () => {
+    const p = parseProtocol("x", "---\nname: A\ntype: core\ndescription: ~\nscope:\npriority:\nstatus:\nversion: 1\ncreated_at: 2026-01-01\nupdated_at: 2026-01-01\n---\n");
+    const same = parseProtocol("x", "---\nname: A\ntype: core\nversion: 1\ncreated_at: 2026-01-01\nupdated_at: 2026-01-01\n---\n");
+    expect(p).toEqual(same);
+  });
+
+  it("writes quoted values with double quotes", () => {
+    expect(serializeProtocol(base({ description: "a: b" }))).toContain('description: "a: b"');
+  });
+
   it("refuse files that are not protocols, saying why", () => {
     expect(() => parseProtocol("x", "no frontmatter")).toThrow(/frontmatter/);
     expect(() => parseProtocol("x", "---\nname: A\ntype: core\nversion: 0\ncreated_at: 2026-01-01\nupdated_at: 2026-01-01\n---\n")).toThrow(/version/);
