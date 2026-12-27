@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { addRepoToInstallation, hasNextPage } from "@/lib/github/repos";
+import { addRepoToInstallation, hasNextPage, installationSettingsUrl } from "@/lib/github/repos";
+import { GITHUB_WEB_URL } from "@/lib/github/hosts";
 import type { GithubRepo } from "@/lib/github/types";
 
 // Whether the repository list keeps paging comes down to reading this one
@@ -65,5 +66,40 @@ describe("addRepoToInstallation", () => {
 
   it("asks for nothing when the App already has every repository", async () => {
     expect(await methodsSent("all")).toEqual(["GET"]);
+  });
+});
+
+describe("installationSettingsUrl", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const page = (id: number) => `${GITHUB_WEB_URL}/settings/installations/${id}`;
+  function installedOn(...logins: string[]) {
+    vi.stubGlobal("fetch", async () =>
+      Response.json({
+        installations: logins.map((login, i) => ({ id: i, account: { login }, html_url: page(i) })),
+      }),
+    );
+  }
+
+  it("is the settings page of the owner's installation", async () => {
+    installedOn("acme", "Me");
+    expect(await installationSettingsUrl("token", "me")).toBe(page(1));
+    expect(await installationSettingsUrl("token")).toBe(page(0));
+  });
+
+  it("is null when the App is not installed there", async () => {
+    installedOn("acme");
+    expect(await installationSettingsUrl("token", "me")).toBeNull();
+    installedOn();
+    expect(await installationSettingsUrl("token")).toBeNull();
+  });
+
+  it("is null when GitHub fails, or answers with another site's address", async () => {
+    vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
+    expect(await installationSettingsUrl("token")).toBeNull();
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ installations: [{ id: 1, account: { login: "me" }, html_url: "https://evil.example/x" }] }),
+    );
+    expect(await installationSettingsUrl("token")).toBeNull();
   });
 });

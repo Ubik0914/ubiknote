@@ -15,7 +15,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { getSessionJwt } from "@/lib/auth/token";
 import { GithubError } from "@/lib/github/client";
 import { githubAppSettingsUrl } from "@/lib/github/hosts";
-import { listRepos } from "@/lib/github/repos";
+import { installationSettingsUrl, listRepos } from "@/lib/github/repos";
 import { withGithubTrace } from "@/lib/github/trace";
 import { getTree } from "@/lib/github/tree";
 import {
@@ -229,7 +229,10 @@ async function renderWorkspaceFrame({
     ) : notConnected ? (
       <RepoNotConnected
         fullName={`${owner}/${repo}`}
-        settingsUrl={githubAppSettingsUrl(process.env.GITHUB_APP_SLUG)}
+        settingsUrl={
+          (await installationSettingsUrl(token, owner)) ??
+          githubAppSettingsUrl(process.env.GITHUB_APP_SLUG)
+        }
         locale={await acceptedLocale()}
       />
     ) : (
