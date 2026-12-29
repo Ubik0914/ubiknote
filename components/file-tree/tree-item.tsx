@@ -6,7 +6,6 @@ import { useSyncExternalStore, useRef } from "react";
 import {
   CheckboxCheckedIcon,
   CheckboxIcon,
-  FileIcon,
   FolderIcon,
   FolderOpenIcon,
   ImageFileIcon,
@@ -26,6 +25,7 @@ import { tapHaptic } from "@/lib/haptics";
 import { buildNoteHref } from "@/lib/workspace/tree-utils";
 import type { TreeNode } from "@/lib/workspace/tree";
 
+import { NoteRowGlyph } from "@/components/file-tree/note-icons";
 import { isFileDrag, useTreeCtx } from "@/components/file-tree/shared";
 
 // ─── TreeItem ─────────────────────────────────────────────────────────────────
@@ -581,7 +581,7 @@ export function TreeItem({
       >
         {isRenaming ? (
           <div className="flex min-w-0 flex-1 items-center gap-1.5 py-3.5 md:py-1 md:touch:min-h-11">
-            <FileIcon className="shrink-0 text-ink-quiet" />
+            <NoteRowGlyph path={node.path} />
             <input
               autoFocus
               value={renameValue}
@@ -631,7 +631,7 @@ export function TreeItem({
                 onToggle={() => toggleSelected(node.path)}
               />
             )}
-            <FileIcon className="shrink-0 text-ink-quiet" />
+            <NoteRowGlyph path={node.path} />
             <span className="truncate">{displayName}</span>
           </Link>
         )}
