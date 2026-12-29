@@ -22,8 +22,9 @@ test("the tree shows the icon a note sets, and the file icon otherwise", async (
   await expect(icon("Word")).toHaveCount(0);
   await expect(icon("Plain")).toHaveCount(0);
 
-  // Names line up whatever leads them.
-  const x = async (name: string) => (await row(name).locator("span.truncate").boundingBox())!.x;
+  // Names line up whatever leads them. Measured in layout, not on screen: each
+  // row slides in on its own delay, so screen positions differ until it lands.
+  const x = (name: string) => row(name).locator("span.truncate").evaluate((el) => (el as HTMLElement).offsetLeft);
   expect(await x("Emoji")).toBe(await x("Plain"));
   expect(await x("Drawn")).toBe(await x("Plain"));
 
