@@ -74,6 +74,7 @@ import {
   useActiveNotePath,
   TreeCtx,
 } from "@/components/file-tree/shared";
+import { NoteIconsProvider } from "@/components/file-tree/note-icons";
 import { TreeItem, NewFolderInput } from "@/components/file-tree/tree-item";
 import { contextMenuItems } from "@/components/file-tree/menu";
 import { ConfirmDialog, SelectionBar, MoveDialog } from "@/components/file-tree/dialogs";
@@ -1530,9 +1531,11 @@ export function FileTree({
         }}
       >
         {creatingFolderIn === "" && <NewFolderInput depth={0} />}
-        {visible.map((node, i) => (
-          <TreeItem key={node.path} node={node} depth={0} index={i} />
-        ))}
+        <NoteIconsProvider owner={owner} repo={repo} gitRef={gitRef}>
+          {visible.map((node, i) => (
+            <TreeItem key={node.path} node={node} depth={0} index={i} />
+          ))}
+        </NoteIconsProvider>
         {/* The workspace's own "+", for what goes at the top level: after the
             last row, where a list is added to — a bordered bar the width of
             the tree, the "+" in its middle. Folders carry their own. */}
