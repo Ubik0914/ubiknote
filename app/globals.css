@@ -292,8 +292,15 @@
   --wsd-code-font: var(--wsd-stack-mono);
 }
 
+/* The installed app's note tabs (components/note-tabs.tsx). With an ordinary
+   title bar above the page they are a bar of their own; without one they sit
+   in the title-bar strip, whose height the rule below gives. */
+:root[data-note-tabs] {
+  --wsd-titlebar-h: 36px;
+}
 @media (display-mode: window-controls-overlay) {
-  :root {
+  :root,
+  :root[data-note-tabs] {
     --wsd-titlebar-h: env(titlebar-area-height, 0px);
   }
 }
@@ -315,9 +322,84 @@
     width: env(titlebar-area-width, 100%);
     height: env(titlebar-area-height, 0px);
     z-index: 80;
+    /* It only names a region; the tabs beneath it take their own clicks. */
+    pointer-events: none;
     app-region: drag;
     -webkit-app-region: drag;
   }
+}
+
+.wsd-note-tabs {
+  position: fixed;
+  top: env(titlebar-area-y, 0px);
+  /* Over the note's column, clear of the window's buttons on the left. */
+  --tabs-left: max(env(titlebar-area-x, 0px), var(--tabs-from, 0px));
+  left: var(--tabs-left);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  /* Some of the strip always stays free to hold the window by. */
+  width: calc(
+    env(titlebar-area-x, 0px) + env(titlebar-area-width, 100vw) - var(--tabs-left) - 4rem
+  );
+  height: var(--wsd-titlebar-h);
+  padding: 4px 8px 0;
+  /* The note scrolls under the strip; the shadow covers the free end. */
+  background: var(--background);
+  box-shadow: 4rem 0 0 var(--background);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wsd-note-tab {
+  display: flex;
+  flex: 0 1 180px;
+  align-items: center;
+  min-width: 88px;
+  height: 100%;
+  border-radius: 8px 8px 0 0;
+  color: var(--wsd-ink-muted);
+  font-size: 12px;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+.wsd-note-tab:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.wsd-note-tab[data-active] {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: var(--foreground);
+}
+.wsd-note-tab a {
+  flex: 1;
+  min-width: 0;
+  padding-left: 10px;
+  overflow: hidden;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wsd-note-tab button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 4px;
+  border-radius: 6px;
+}
+.wsd-note-tab button:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.wsd-note-tab button svg {
+  width: 12px;
+  height: 12px;
+}
+.wsd-note-tab :is(a, button):focus-visible {
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: -2px;
 }
 
 /* The docs site's typography (lib/docs/appearance.ts puts this class on <html>

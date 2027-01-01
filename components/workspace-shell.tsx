@@ -44,6 +44,7 @@ import {
 } from "@/lib/workspace/workspace-fonts";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import type { SaveState, SettingsCategory, User } from "@/components/settings/settings-meta";
+import { NoteTabs } from "@/components/note-tabs";
 import { PluginProvider } from "@/components/plugins";
 import { ReminderScheduler } from "@/components/reminder-scheduler";
 import { SEARCH_SORT_VALUES } from "@/components/settings/options";
@@ -2818,6 +2819,18 @@ function WorkspaceShellInner({
           </div>
           </div>
         </aside>
+
+        {/* After the sidebar, which has the same z-index, so it draws over it;
+            before every dialog, so it dims with the rest of the page. */}
+        <NoteTabs
+          owner={owner}
+          repo={repo}
+          activePath={activeNotePath}
+          // An empty or cut-short list cannot say that a note is gone.
+          paths={treeIncomplete || treeFilePaths.length === 0 ? null : treeFilePaths}
+          left={sidebarOpen ? sidebarWidth : 0}
+          onNavigate={handleNavigate}
+        />
 
         {/* Desktop sidebar resize handle */}
         {sidebarOpen && (
