@@ -22,6 +22,7 @@ description: Claude などの AI クライアントからノートを読み書�
 
 | できること | ツールの例 |
 | --- | --- |
+| ノートの書き方を確認する | `get_workspace_guide` |
 | ノートを検索して読む | `search_notes`・`read_note`・`backlinks` |
 | ノートを記述する・修正する・移動する | `write_note`・`edit_notes`・`move_note` |
 | 変更を取り消す | `undo_change` |
@@ -33,6 +34,7 @@ description: Claude などの AI クライアントからノートを読み書�
 > [!info]- すべてのツール
 > | 分類 | ツール | 内容 |
 > | --- | --- | --- |
+> | ガイド | `get_workspace_guide` | プロパティ・ノートの種類・タグ・テンプレート・記法・ツールの選び方を 1 つの Markdown で返す |
 > | 検索する | `search_notes` | 本文からノートを探し当たった行と行番号を返す |
 > | | `list_notes` | ノートのパスを一覧する |
 > | | `read_note` | ノート 1 件を版の番号を添えて読む |
@@ -64,7 +66,7 @@ description: Claude などの AI クライアントからノートを読み書�
 
 ## AI への指示
 
-つないだときワークスペースのルールが AI に渡されます。
+つないだとき「ノートを書く前に `get_workspace_guide` を呼ぶ」という案内とワークスペースのルールが AI に渡されます。
 
 | ワークスペース | 渡されるもの |
 | --- | --- |
@@ -72,3 +74,19 @@ description: Claude などの AI クライアントからノートを読み書�
 | 運用ルールがない | `.workspace-md/rules.md`・`AGENTS.md`・`CLAUDE.md` のうち最初に見つかったファイル（8 KB まで） |
 
 会話の中の利用者の指示は渡されたルールより優先されます。
+
+## AI 向けのガイド
+
+`get_workspace_guide` はワークスペースの設定とノートから次の内容を作成して返します。呼び出すたびに作成されるためガイドのファイルを用意する必要はありません。
+
+| 内容 | 元になるもの |
+| --- | --- |
+| frontmatter のプロパティと値の形式・選択肢 | 設定の[プロパティ](/docs/settings#プロパティ) |
+| ノートの種類ごとの項目・`status` の値・フォルダ・テンプレート | ノートの frontmatter |
+| 利用中のタグ | ノートの frontmatter と本文 |
+| テンプレート | `.workspace-md/template/` |
+| 新規ノートなどの保存先 | 設定のフォルダ |
+| 表示できる[記法](/docs/markdown-cheatsheet) | アプリの機能。設定でオフにした記法は含まれない |
+| 目的別のツール | MCP のツール |
+
+名前の付け方や記述してはいけないことはガイドに含まれません。[運用ルール](/docs/workspace-protocol)に登録します。

@@ -122,6 +122,20 @@ export function frameRules(path: string, text: string): string {
 }
 
 /**
+ * Sent on every connection, whether or not the workspace has rules: what it
+ * supports is worth knowing in both cases, and a tool nobody mentions is one
+ * the model finds only after it has written the note.
+ */
+export const GUIDE_POINTER =
+  "Before you create or change notes here for the first time in a conversation, call get_workspace_guide. " +
+  "It lists the frontmatter properties, note types, templates and notation this workspace supports, and which tool to use for what.";
+
+/** The guide pointer, then the workspace's rules when it has any. */
+export function withGuidePointer(rules: string | undefined): string {
+  return rules ? `${GUIDE_POINTER}\n\n${rules}` : GUIDE_POINTER;
+}
+
+/**
  * Read the workspace's conventions, or nothing if it has none.
  *
  * One GraphQL request covers all three candidates (lib/github/bulk-read.ts),
