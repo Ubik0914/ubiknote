@@ -20,6 +20,8 @@ type Props = {
   /** Set the icon (an emoji or `svg:<id>`) or clear it (null). */
   onChange: (icon: string | null) => void;
   className?: string;
+  /** Put "Add icon" at the line's right end: its left is taken. */
+  addOnRight?: boolean;
 };
 
 /** The large page icon's box and glyph size, the same in reading and editing. */
@@ -41,7 +43,7 @@ const COLUMNS = 7;
  * modes (P10) whether or not the button is showing. The caller's wrapper is
  * `relative` and the editing frame is a `group`.
  */
-export function IconPicker({ icon, editable, onChange, className }: Props) {
+export function IconPicker({ icon, editable, onChange, className, addOnRight = false }: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -110,7 +112,7 @@ export function IconPicker({ icon, editable, onChange, className }: Props) {
           ? `relative ${open ? "z-30" : ""} ${className ?? ""}`
           : // Over the page's top padding, just above the title: out of the
             // flow, so showing it moves nothing.
-            `absolute bottom-full left-0 mb-1 ${open ? "z-30" : "z-10"} ${className ?? ""}`
+            `absolute bottom-full mb-1 ${addOnRight ? "right-0" : "left-0"} ${open ? "z-30" : "z-10"} ${className ?? ""}`
       }
     >
       <button
@@ -146,7 +148,9 @@ export function IconPicker({ icon, editable, onChange, className }: Props) {
           // Opens to the right of the trigger, which now sits at the left of the
           // title — `right-0` ran the panel off the left edge of the screen. The
           // width is clamped so it can't overflow a narrow phone either.
-          className="wsd-glass wsd-glass-thick wsd-glass-lift absolute left-0 z-20 mt-1 w-[17.5rem] max-w-[calc(100vw-1rem)] rounded-lg border p-2"
+          className={`wsd-glass wsd-glass-thick wsd-glass-lift absolute z-20 mt-1 w-[17.5rem] max-w-[calc(100vw-1rem)] rounded-lg border p-2 ${
+            addOnRight && !icon ? "right-0" : "left-0"
+          }`}
         >
           <div ref={gridRef} className="max-h-72 overflow-y-auto overflow-x-hidden overscroll-contain pr-0.5">
             <Section label="Icons">

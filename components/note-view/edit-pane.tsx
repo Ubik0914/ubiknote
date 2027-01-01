@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { BOTTOM_BAR_HEIGHT } from "@/components/note-view/layout";
 import { InlineTitle } from "@/components/inline-title";
+import { NoteBreadcrumbs } from "@/components/note-breadcrumbs";
 import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/markdown-editor";
 import { ATTACH_ACCEPT } from "@/components/use-attach-files";
 import { ColorPicker } from "@/components/color-picker";
@@ -18,6 +19,8 @@ import { baseName } from "@/lib/workspace/path";
 import { resolveNoteTarget } from "@/lib/workspace/resolve";
 
 export type NoteEditPaneProps = {
+  owner: string;
+  repo: string;
   t: import("@/components/i18n").Translate;
   /** Right-click in the note (components/note-context-menu.tsx). */
   onContextMenu: (e: React.MouseEvent<HTMLElement>) => void;
@@ -92,6 +95,8 @@ export function NoteEditPane(props: NoteEditPaneProps) {
     attachImages,
     relockToReadRef,
     aliasInfo,
+    owner,
+    repo,
     linkPaths,
     notePaths,
     recentPaths,
@@ -173,8 +178,20 @@ export function NoteEditPane(props: NoteEditPaneProps) {
             >
               {/* The page icon above the title, as in reading; with none,
                   "Add icon" shows above the title on hover (icon-picker.tsx). */}
+              {!draftMode && (
+                // "Add icon" has the right of the line while there is none.
+                <div className={icon ? undefined : "pr-28"}>
+                  <NoteBreadcrumbs owner={owner} repo={repo} path={path} allPaths={linkPaths} />
+                </div>
+              )}
               <div className="relative">
-              <IconPicker icon={icon} editable onChange={changeIcon} />
+              <IconPicker
+                icon={icon}
+                editable
+                onChange={changeIcon}
+                // The folders have the left of that line.
+                addOnRight={!draftMode && path.includes("/")}
+              />
               <div className="flex items-center">
                 <InlineTitle
                   value={titleDraft}

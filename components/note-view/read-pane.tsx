@@ -3,6 +3,7 @@
 import { useId } from "react";
 
 import { InlineTitle } from "@/components/inline-title";
+import { NoteBreadcrumbs } from "@/components/note-breadcrumbs";
 import { NoteProperties, PropertiesAccordion } from "@/components/note-properties";
 import { MarkdownView } from "@/components/markdown-view";
 import { DataviewProvider } from "@/components/dataview-block";
@@ -167,6 +168,7 @@ export function NoteReadPane(props: NoteReadPaneProps) {
                 without one puts the title hard against the frame's edge in
                 both modes. See the note in icon-picker.tsx. */}
             <div className="relative mb-[var(--wsd-note-title-gap)]">
+              {!draftMode && <NoteBreadcrumbs owner={owner} repo={repo} path={path} allPaths={linkPaths} />}
               {/* The page icon, large and above the title, as Notion lays it
                   out. No colour control while reading: it is set in the
                   editor, and the note's colour is already what the board
