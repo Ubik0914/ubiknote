@@ -64,9 +64,10 @@ export function registerVimActions(view: EditorView, a: VimActions): void {
 // keys for itself — Ctrl+G, Ctrl+N — and stops them there. A chord the app
 // binds is answered here, before Vim sees it, by the same action the app's
 // own listener would run (which skips the event once it has been handled).
-let passthrough: { chord: Chord; run: () => void }[] = [];
+// One that had nothing to do (`false`) stays Vim's.
+let passthrough: { chord: Chord; run: () => void | boolean }[] = [];
 
-export function setVimPassthrough(bindings: { chord: Chord; run: () => void }[]): void {
+export function setVimPassthrough(bindings: { chord: Chord; run: () => void | boolean }[]): void {
   passthrough = bindings;
 }
 
@@ -74,9 +75,8 @@ const appShortcutsFirst = Prec.highest(
   EditorView.domEventHandlers({
     keydown: (e) => {
       const hit = passthrough.find((b) => eventMatchesChord(e, b.chord));
-      if (!hit) return false;
+      if (!hit || hit.run() === false) return false;
       e.preventDefault();
-      hit.run();
       return true;
     },
   }),

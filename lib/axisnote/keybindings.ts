@@ -30,6 +30,11 @@ export const KEYBINDING_ACTIONS = [
   { id: "new-note", label: "New Inbox note", group: "general" },
   { id: "daily-note", label: "Open the daily note", group: "general" },
   { id: "toggle-sidebar", label: "Toggle sidebar", group: "general" },
+  { id: "previous-tab", label: "Previous tab (installed desktop app)", group: "general" },
+  { id: "next-tab", label: "Next tab (installed desktop app)", group: "general" },
+  { id: "new-tab", label: "Open a note in a new tab (installed desktop app)", group: "general" },
+  { id: "close-tab", label: "Close tab (installed desktop app)", group: "general" },
+  { id: "reopen-tab", label: "Reopen closed tab (installed desktop app)", group: "general" },
   { id: "switch-profile", label: "Switch workspace (profiles)", group: "general" },
   { id: "open-settings", label: "Open settings", group: "general" },
   { id: "shortcut-help", label: "Show keyboard shortcuts", group: "general" },
@@ -49,6 +54,13 @@ export const DEFAULT_KEYBINDINGS: AppKeybindings = {
   // ⌘⇧J is free and sits next to ⌘N, which is the other way a note starts.
   "daily-note": ["Mod+Shift+J"],
   "toggle-sidebar": ["Mod+Shift+D"],
+  // The browser's own keys for its tabs. They act only where the app shows
+  // tabs (components/note-tabs.tsx) and are the browser's everywhere else.
+  "previous-tab": ["Mod+Alt+ArrowLeft"],
+  "next-tab": ["Mod+Alt+ArrowRight"],
+  "new-tab": ["Mod+T"],
+  "close-tab": ["Mod+W"],
+  "reopen-tab": ["Mod+Shift+T"],
   // ⌘⇧M — "move". ⌘M is the window minimise on macOS and a browser menu
   // elsewhere, so the shifted one is the first free chord in that family.
   "switch-profile": ["Mod+Shift+M"],

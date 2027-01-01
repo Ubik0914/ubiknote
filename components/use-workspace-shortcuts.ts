@@ -12,6 +12,7 @@ import {
   type KeybindingActionId,
   type AppKeybindings,
 } from "@/lib/axisnote/keybindings";
+import { runTabCommand } from "@/lib/workspace/note-tabs";
 import { workspaceRootHref } from "@/lib/workspace/workspace-ref";
 
 type Toggle = Dispatch<SetStateAction<boolean>>;
@@ -88,7 +89,8 @@ export function useWorkspaceShortcuts({
   }, [captureFolder]);
 
   useEffect(() => {
-    const handlers: Record<KeybindingActionId, () => void> = {
+    // `false` means there was nothing to do here: the key is left alone.
+    const handlers: Record<KeybindingActionId, () => void | boolean> = {
       search: () => setPaletteOpen((v) => !v),
       // ⌘⇧F / Ctrl+⇧F: open the sidebar's Search view (read-only, never
       // touches editor/dirty state). ⌘F stays note-local find.
@@ -107,6 +109,16 @@ export function useWorkspaceShortcuts({
       // template if it is not. Nothing is written by looking.
       "daily-note": () => tabHandlersRef.current.onOpenDailyNote(),
       "toggle-sidebar": () => setSidebarOpen((v) => !v),
+      "previous-tab": () => runTabCommand("previous"),
+      "next-tab": () => runTabCommand("next"),
+      // A tab is a note, so a new one starts from choosing which.
+      "new-tab": () => {
+        if (!runTabCommand("new")) return false;
+        setPaletteOpen(true);
+      },
+      "reopen-tab": () => runTabCommand("reopen"),
+      // With no tab to close, ⌘W closes the window as it always has.
+      "close-tab": () => runTabCommand("close"),
       // ⌘⇧M: the list of workspaces this browser can open — the local one and
       // each GitHub repository — so moving between them is one gesture.
       "switch-profile": () => setProfilesOpen((v) => !v),
@@ -146,8 +158,8 @@ export function useWorkspaceShortcuts({
             continue;
           }
         }
+        if (handlers[action]() === false) continue;
         e.preventDefault();
-        handlers[action]();
         return;
       }
 

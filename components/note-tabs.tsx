@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { useT } from "@/components/i18n";
 import { useInstalledDesktop } from "@/components/use-installed-desktop";
@@ -17,12 +18,15 @@ import {
   moveTabs,
   parseTabs,
   readTabsRaw,
+  setTabCommands,
   setTabsOn,
   subscribeTabs,
   tabAfterClosing,
+  tabBeside,
   updateTabs,
   visibleTabs,
   withTab,
+  withTabAt,
 } from "@/lib/workspace/note-tabs";
 import { subscribeTreeChanges, type TreeChange } from "@/lib/workspace/optimistic-tree";
 import { baseName } from "@/lib/workspace/path";
@@ -48,7 +52,8 @@ type Props = {
  * ordinary title bar: see .wsd-note-tabs in app/globals.css.
  */
 export function NoteTabs(props: Props) {
-  return useInstalledDesktop() ? <Tabs {...props} /> : null;
+  // Keyed: what was closed in one workspace is not reopened in another.
+  return useInstalledDesktop() ? <Tabs key={`${props.owner}/${props.repo}`} {...props} /> : null;
 }
 
 function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
@@ -74,12 +79,21 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
   // asks first, and staying there keeps its tab.
   const closing = useRef<{ path: string; to: string | null } | null>(null);
   const previous = useRef<string | null>(null);
+  // Closed tabs and where they stood, the latest last, for as long as the
+  // window is open.
+  const closedTabs = useRef<{ path: string; at: number }[]>([]);
+  const remove = (list: string[], path: string) => {
+    const at = list.indexOf(path);
+    if (at < 0) return list;
+    closedTabs.current.push({ path, at });
+    return list.filter((p) => p !== path);
+  };
   useEffect(() => {
     const closed = closing.current;
     closing.current = null;
     updateTabs(owner, repo, (list) => {
       const next = activePath === null ? list : withTab(list, activePath, previous.current);
-      return closed && closed.to === activePath ? next.filter((p) => p !== closed.path) : next;
+      return closed && closed.to === activePath ? remove(next, closed.path) : next;
     });
     previous.current = activePath;
   }, [owner, repo, activePath]);
@@ -93,6 +107,10 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
         if (!change.changes.some((c) => c.kind === "move")) return;
         moves.set(change.id, change.changes);
         updateTabs(owner, repo, (list) => moveTabs(list, change.changes));
+        closedTabs.current = closedTabs.current.map(({ path, at }) => ({
+          path: moveTabs([path], change.changes)[0],
+          at,
+        }));
       },
       landed: (id) => void moves.delete(id),
       failed: (id) => {
@@ -131,7 +149,7 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
 
   function close(path: string) {
     if (path !== activePath) {
-      updateTabs(owner, repo, (list) => list.filter((p) => p !== path));
+      updateTabs(owner, repo, (list) => remove(list, path));
       return;
     }
     // Followed as a link, not pushed: the note view watches for links to save
@@ -140,6 +158,50 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
     closing.current = { path, to };
     (to === null ? homeRef.current : linkOf(to))?.click();
   }
+
+  function reopen() {
+    for (let last = closedTabs.current.pop(); last; last = closedTabs.current.pop()) {
+      const { path, at } = last;
+      // Opened again since, or its note is gone: the one closed before it.
+      if (tabs.includes(path) || (known !== null && !known.has(path))) continue;
+      closing.current = null;
+      // Drawn now, so that there is a link to follow.
+      flushSync(() => updateTabs(owner, repo, (list) => withTabAt(list, path, at)));
+      linkOf(path)?.click();
+      return;
+    }
+  }
+
+  // Where the keys last went, until the address says so: pressed twice quickly
+  // they go two tabs along.
+  const heading = useRef<{ to: string } | null>(null);
+  useEffect(() => {
+    heading.current = null;
+  }, [activePath]);
+  useEffect(() => {
+    setTabCommands((command) => {
+      if (command === "new") return true;
+      if (command === "reopen") {
+        reopen();
+        return true;
+      }
+      if (!shown) return false;
+      if (command === "close") {
+        if (activePath === null) return false;
+        close(activePath);
+        return true;
+      }
+      const from = heading.current?.to ?? activePath;
+      const to = tabBeside(tabs, from, command === "next" ? 1 : -1);
+      if (to !== null) {
+        closing.current = null;
+        heading.current = { to };
+        linkOf(to)?.click();
+      }
+      return true;
+    });
+    return () => setTabCommands(null);
+  });
 
   if (!shown) return null;
   return (
