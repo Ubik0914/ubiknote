@@ -16,7 +16,7 @@ import { articleMarkdown } from "@/lib/markdown/article";
 import { extractArticle } from "@/lib/markdown/article-extract";
 import { readFrontmatterKey, setFrontmatterKey } from "@/lib/markdown/frontmatter-key";
 import { fetchPublicHtml, fetchPublicImage } from "@/lib/net/fetch-page";
-import { parseSettings } from "@/lib/axisnote/config";
+import { DEFAULT_SETTINGS, parseSettings, type AppSettings } from "@/lib/axisnote/config";
 import { configPathCandidates } from "@/lib/workspace/config-dir";
 import { normalizeFolder, resolveFolder } from "@/lib/workspace/folders";
 import {
@@ -57,7 +57,10 @@ import {
   type MetaUpdate,
   type WorkspaceMeta,
 } from "@/lib/workspace/note-meta";
+import { noteTypes, typeSeed } from "@/lib/workspace/note-types";
 import { extractTags } from "@/lib/workspace/tags";
+import { isTemplatePath } from "@/lib/workspace/templates";
+import { workspaceGuide, type GuideType } from "@/lib/workspace/workspace-guide";
 import { scanWorkspaceTasks } from "@/lib/workspace/task-scan";
 import { toggleTaskLine } from "@/lib/workspace/tasks";
 import {
@@ -69,7 +72,7 @@ import {
 import { auditLog, type OutboundFetchAuditEntry } from "@/lib/security/audit";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
 import { checkBranchWritable, checkRepoConnected } from "@/lib/security/repo-access";
-import { workspaceInstructions } from "@/lib/mcp/instructions";
+import { withGuidePointer, workspaceInstructions } from "@/lib/mcp/instructions";
 import {
   listProtocolResources,
   protocolInstructions,
@@ -166,6 +169,13 @@ const REPLACE_MAX_PATTERN = 500;
  */
 const META_READ_BATCH = 50;
 
+/**
+ * Bounds on what the guide reads to say which keys a type's notes use. A few
+ * notes of a kind show its keys as well as all of them would.
+ */
+const GUIDE_NOTES_PER_TYPE = 10;
+const GUIDE_MAX_NOTES = 200;
+
 export type ToolContext = {
   grant: AccessGrant;
   ip: string | null;
@@ -175,6 +185,12 @@ export type ToolContext = {
 export type ToolResult = { ok: boolean; text: string };
 
 export const MCP_TOOLS = [
+  {
+    name: "get_workspace_guide",
+    description:
+      "How to write notes in this workspace: the frontmatter properties and the values each takes, the note types with the keys, statuses, folder and template each uses, the tags in use, the Markdown notation the app draws, and which tool to use for what. Generated from the workspace's current settings and notes. Call this once before you first create or change notes in a conversation. It changes nothing. The owner's own rules are in get_workspace_protocol.",
+    inputSchema: { type: "object" as const, properties: {} },
+  },
   {
     name: "list_notes",
     description:
@@ -211,7 +227,7 @@ export const MCP_TOOLS = [
   {
     name: "write_note",
     description:
-      "Create or overwrite one Markdown note with the given content. The path must end in .md. To edit an existing note, read it first and pass the version read_note gave you as expected_sha: the write is then refused if the note changed in the meantime, instead of replacing work you never saw. Without expected_sha this replaces whatever is there. To add to the end of a note, use append_note — it needs no version and does not send the whole note back. To change only the `---` block at the top, use set_note_meta, which leaves the body alone; that tool also lists the fields this app understands (title, icon, color, tags). A note written to `.workspace-md/template/<name>.md` becomes a template: the app offers it under the + button as a way to start a new note, and `{{date}}`, `{{time}}`, `{{datetime}}` (each taking a format, e.g. `{{date:YYYY/MM}}`) and `{{folder}}` in its text are filled in when one is started from it. Nothing else under `.workspace-md/` can be written — that is the app's own configuration.",
+      "Create or overwrite one Markdown note with the given content. The path must end in .md. To edit an existing note, read it first and pass the version read_note gave you as expected_sha: the write is then refused if the note changed in the meantime, instead of replacing work you never saw. Without expected_sha this replaces whatever is there. To add to the end of a note, use append_note — it needs no version and does not send the whole note back. To change only the `---` block at the top, use set_note_meta, which leaves the body alone; get_workspace_guide lists the fields and notation this workspace uses. A note written to `.workspace-md/template/<name>.md` becomes a template: the app offers it under the + button as a way to start a new note, and `{{date}}`, `{{time}}`, `{{datetime}}` (each taking a format, e.g. `{{date:YYYY/MM}}`) and `{{folder}}` in its text are filled in when one is started from it. Nothing else under `.workspace-md/` can be written — that is the app's own configuration.",
     inputSchema: {
       type: "object" as const,
       properties: {
@@ -275,7 +291,7 @@ export const MCP_TOOLS = [
   {
     name: "set_note_meta",
     description:
-      "Set or clear fields in a note's frontmatter (the `---` block at the top), leaving the note's body and every other field exactly as they are. Use this instead of read_note + write_note whenever you are only changing metadata: it needs no version, cannot lose a body edit somebody made while you were working, and keeps the note's text out of your context. The fields this app itself understands: `title` (the heading shown instead of the file name), `icon` (one emoji, shown beside the title), `color` (the note's colour on the notes board — one of red, orange, yellow, green, teal, blue, purple, pink, brown, gray, and nothing else; an unknown value is ignored), `tags` (a flow list like [alpha, beta]; `#hashtags` in the body count too). Any other key is written through untouched, since a workspace may carry its own. Clearing the last field removes the block.",
+      "Set or clear fields in a note's frontmatter (the `---` block at the top), leaving the note's body and every other field exactly as they are. Use this instead of read_note + write_note whenever you are only changing metadata: it needs no version, cannot lose a body edit somebody made while you were working, and keeps the note's text out of your context. The fields this app itself understands: `title` (the heading shown instead of the file name), `icon` (one emoji, shown beside the title), `color` (the note's colour on the notes board — one of red, orange, yellow, green, teal, blue, purple, pink, brown, gray, and nothing else; an unknown value is ignored), `tags` (a flow list like [alpha, beta]; `#hashtags` in the body count too), `aliases` (a flow list of other names a [[link]] may use), `type` (the kind of note) and `status`. get_workspace_guide lists these with the keys and choices this workspace added. Any other key is written through untouched, since a workspace may carry its own. Clearing the last field removes the block.",
     inputSchema: {
       type: "object" as const,
       properties: {
@@ -750,17 +766,15 @@ async function freshMeta(
 }
 
 /**
- * The workspace's own attachment folder, as its settings.json says, or "" when
- * it has none — which means "beside whatever note this is about", the same
- * reading the app gives an empty setting.
+ * The workspace's settings.json, or the defaults when it has none.
  *
  * Read per call rather than carried on the grant: a setting changed in the app
  * should hold for the next tool call, not the next connection.
  */
-async function attachmentFolder(
+async function workspaceSettings(
   ctx: ToolContext,
-  workspace: { owner: string; repo: string; branch: string },
-): Promise<string> {
+  workspace: OpenWorkspace,
+): Promise<AppSettings | null> {
   for (const path of configPathCandidates("settings.json")) {
     try {
       const text = await getFileContent(
@@ -770,12 +784,91 @@ async function attachmentFolder(
         path,
         workspace.branch,
       );
-      return parseSettings(text).attachmentFolder;
+      return parseSettings(text);
     } catch {
       // Not there, or not readable — try where it used to live, then give up.
     }
   }
-  return "";
+  return null;
+}
+
+/**
+ * The workspace's own attachment folder, as its settings.json says, or "" when
+ * it has none — which means "beside whatever note this is about", the same
+ * reading the app gives an empty setting.
+ */
+async function attachmentFolder(ctx: ToolContext, workspace: OpenWorkspace): Promise<string> {
+  return (await workspaceSettings(ctx, workspace))?.attachmentFolder ?? "";
+}
+
+/**
+ * The guide for get_workspace_guide (lib/workspace/workspace-guide.ts).
+ *
+ * Types, statuses and tags come from the metadata cache, brought up to date in
+ * memory the way find_notes does it; nothing is written. Which keys a type uses
+ * is not in the cache, so a few notes of each type are read for it.
+ */
+async function buildGuide(ctx: ToolContext, workspace: OpenWorkspace): Promise<string> {
+  const [settings, manifest, { meta: cached }] = await Promise.all([
+    workspaceSettings(ctx, workspace),
+    noteManifest(ctx, workspace),
+    readMeta(ctx, workspace),
+  ]);
+  const { meta } = await freshMeta(ctx, workspace, cached, manifest);
+  const templatePaths = manifest.map((m) => m.path).filter(isTemplatePath);
+  // Dot-folders (the archive, the templates) are not where notes live.
+  const live = Object.entries(meta.notes).filter(
+    ([path]) => !path.split("/").some((seg) => seg.startsWith(".")),
+  );
+  const notesMeta = { ...meta, notes: Object.fromEntries(live) };
+
+  const perType = new Map<string, number>();
+  const sample: string[] = [];
+  for (const [path, entry] of live) {
+    if (!entry.type || sample.length >= GUIDE_MAX_NOTES) continue;
+    const n = perType.get(entry.type) ?? 0;
+    if (n >= GUIDE_NOTES_PER_TYPE) continue;
+    perType.set(entry.type, n + 1);
+    sample.push(path);
+  }
+  const files = await readManyFiles(
+    ctx.grant.gh,
+    workspace.owner,
+    workspace.repo,
+    workspace.branch,
+    [...sample, ...templatePaths.slice(0, GUIDE_MAX_NOTES)],
+  ).catch(() => new Map<string, { content: string }>());
+
+  // A note that was not read still counts towards its type and its folder.
+  const typed = live.flatMap(([path, entry]) =>
+    entry.type ? [{ path, content: files.get(path)?.content ?? typeSeed(entry.type) }] : [],
+  );
+  const templates = templatePaths.map((path) => ({
+    path,
+    content: files.get(path)?.content ?? "",
+  }));
+  const types = noteTypes([...typed, ...templates]).map(
+    (t): GuideType => ({
+      name: t.name,
+      count: t.notes.length,
+      columns: t.columns,
+      folder: t.folder,
+      template: t.template,
+      statuses: fieldCounts(
+        { ...notesMeta, notes: Object.fromEntries(live.filter(([, e]) => e.type === t.name)) },
+        "status",
+      ).map((s) => s.value),
+    }),
+  );
+
+  return workspaceGuide({
+    settings: settings ?? DEFAULT_SETTINGS,
+    types,
+    // The vocabulary also remembers tags no note carries any more.
+    tags: tagCounts(notesMeta).filter((t) => t.count > 0),
+    templates: templates.map((t) => ({ path: t.path, type: readFrontmatterKey(t.content, "type") })),
+    unread: staleNotes(meta, manifest).length,
+  });
 }
 
 /**
@@ -795,12 +888,14 @@ export async function mcpInstructions(grant: AccessGrant): Promise<string | unde
     // (rules.md, AGENTS.md, CLAUDE.md) only when it has none, so the two can
     // never both be in front of the model saying different things.
     const fromProtocols = await protocolInstructions(protocolContext({ grant, ip: null, userAgent: null })).catch(() => undefined);
-    if (fromProtocols) return fromProtocols;
-    return await workspaceInstructions(
-      grant.gh,
-      workspace.owner,
-      workspace.repo,
-      workspace.branch,
+    return withGuidePointer(
+      fromProtocols ??
+        (await workspaceInstructions(
+          grant.gh,
+          workspace.owner,
+          workspace.repo,
+          workspace.branch,
+        )),
     );
   } catch {
     return undefined;
@@ -907,6 +1002,12 @@ async function runTool(
 ): Promise<ToolResult> {
   if (PROTOCOL_TOOL_NAMES.has(name)) return runProtocolTool(name, input, protocolContext(ctx));
   switch (name) {
+    case "get_workspace_guide": {
+      const workspace = await openWorkspace(ctx);
+      if (!workspace.ok) return workspace;
+      return { ok: true, text: await buildGuide(ctx, workspace) };
+    }
+
     case "list_notes": {
       const workspace = await openWorkspace(ctx);
       if (!workspace.ok) return workspace;

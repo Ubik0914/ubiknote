@@ -34,6 +34,9 @@ const TYPES: Record<string, readonly string[]> = {
   quote: ["cite"],
 };
 
+/** The canonical types, for a list of what can be written. */
+export const CALLOUT_TYPES: readonly string[] = Object.keys(TYPES);
+
 const CANONICAL = new Map<string, string>();
 for (const [type, aliases] of Object.entries(TYPES)) {
   CANONICAL.set(type, type);
