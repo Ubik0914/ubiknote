@@ -39,10 +39,26 @@ export function withTab(tabs: readonly string[], path: string, after: string | n
   return next;
 }
 
+/** The tabs with a closed one back where it was. */
+export function withTabAt(tabs: readonly string[], path: string, at: number): string[] {
+  return tabs.includes(path) ? [...tabs] : [...tabs.slice(0, at), path, ...tabs.slice(at)];
+}
+
 /** What to show once `path` is closed: the tab to its right, else to its left. */
 export function tabAfterClosing(tabs: readonly string[], path: string): string | null {
   const at = tabs.indexOf(path);
   return tabs[at + 1] ?? tabs[at - 1] ?? null;
+}
+
+/** The tab one along from `from`, round the ends; null when there is no other. */
+export function tabBeside(
+  tabs: readonly string[],
+  from: string | null,
+  step: 1 | -1,
+): string | null {
+  const at = from === null ? -1 : tabs.indexOf(from);
+  const next = at < 0 ? (step === 1 ? 0 : tabs.length - 1) : (at + step + tabs.length) % tabs.length;
+  return next === at ? null : (tabs[next] ?? null);
 }
 
 /** Renames and moves carried over, a folder's included. Removals are left to
@@ -107,6 +123,22 @@ export function subscribeTabs(listener: () => void): () => void {
     listeners.delete(listener);
     window.removeEventListener("storage", listener);
   };
+}
+
+// ── the keyboard's way in ──────────────────────────────────────────────────
+
+export type TabCommand = "previous" | "next" | "new" | "close" | "reopen";
+
+let commands: ((command: TabCommand) => boolean) | null = null;
+
+/** The strip on screen takes the commands; null when it goes. */
+export function setTabCommands(run: ((command: TabCommand) => boolean) | null): void {
+  commands = run;
+}
+
+/** False when this window has no tabs for it, and the key is someone else's. */
+export function runTabCommand(command: TabCommand): boolean {
+  return commands?.(command) ?? false;
 }
 
 // ── how far each was scrolled ──────────────────────────────────────────────

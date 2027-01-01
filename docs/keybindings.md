@@ -28,11 +28,17 @@ description: どの画面でも利用できるキーとその割り当ての変�
 | ワークスペース内検索 | `⌘⇧F` | `search-in-vault` |
 | 新しい Inbox ノート | `⌘N` | `new-note` |
 | サイドバーの開閉 | `⌘⇧D` | `toggle-sidebar` |
+| 左のタブに移動 | `⌘⌥←` | `previous-tab` |
+| 右のタブに移動 | `⌘⌥→` | `next-tab` |
+| ノートを選択して新しいタブで開く | `⌘T` | `new-tab` |
+| タブを閉じる | `⌘W` | `close-tab` |
+| 閉じたタブを元に戻す | `⌘⇧T` | `reopen-tab` |
 | ワークスペースの切り替え | `⌘⇧M` | `switch-profile` |
 | 設定を開く | `⌘,` / `⌘⇧,` | `open-settings` |
 | ショートカット一覧 | `?` | `shortcut-help` |
 
 - `⌘` は Windows・Linux では `Ctrl` です
+- [タブ](/docs/note-tabs)のキーはデスクトップにインストールしたアプリだけで動きます
 - `?` は文字を入力している間は利用できません
 
 ## `keybindings.json` の書き方

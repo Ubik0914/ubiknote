@@ -82,6 +82,40 @@ test.describe("installed", () => {
     await expect.poll(() => names(page)).toEqual(["A", "Renamed", "C"]);
   });
 
+  test("the keyboard moves between tabs and closes them", async ({ page }) => {
+    await page.keyboard.press("Control+Alt+ArrowLeft");
+    await expect(page).toHaveURL(/\/B\.md$/);
+    await page.keyboard.press("Control+Alt+ArrowRight");
+    await expect(page).toHaveURL(/\/C\.md$/);
+    await page.keyboard.press("Control+Alt+ArrowRight");
+    await expect(page).toHaveURL(/\/A\.md$/);
+    await page.keyboard.press("Control+w");
+    await expect(page).toHaveURL(/\/B\.md$/);
+    await expect.poll(() => names(page)).toEqual(["B", "C"]);
+
+    // ⌘⇧T brings them back where they were, the last closed first — from the
+    // home too, once every tab is closed.
+    await page.keyboard.press("Control+w");
+    await expect.poll(() => names(page)).toEqual(["C"]);
+    await page.keyboard.press("Control+w");
+    await expect(tabs(page)).toHaveCount(0);
+    await page.keyboard.press("Control+Shift+t");
+    await expect(page).toHaveURL(/\/C\.md$/);
+    await page.keyboard.press("Control+Shift+t");
+    await expect(page).toHaveURL(/\/B\.md$/);
+    await page.keyboard.press("Control+Shift+t");
+    await expect(page).toHaveURL(/\/A\.md$/);
+    await expect.poll(() => names(page)).toEqual(["A", "B", "C"]);
+
+    // ⌘T asks which note, and opens it beside this one.
+    await page.keyboard.press("Control+t");
+    const search = page.getByPlaceholder(/^Search names/);
+    await search.fill("Welcome");
+    await expect(page.getByText("Welcome.md", { exact: true }).last()).toBeVisible();
+    await search.press("Enter");
+    await expect.poll(() => names(page)).toEqual(["A", "Welcome", "B", "C"]);
+  });
+
   test("closing the note being edited saves it", async ({ page }) => {
     await page.keyboard.press("Escape");
     await page.goto("/local/note/C.md?edit=1");

@@ -296,7 +296,7 @@
    title bar above the page they are a bar of their own; without one they sit
    in the title-bar strip, whose height the rule below gives. */
 :root[data-note-tabs] {
-  --wsd-titlebar-h: 36px;
+  --wsd-titlebar-h: 28px;
 }
 @media (display-mode: window-controls-overlay) {
   :root,
@@ -338,13 +338,13 @@
   z-index: 50;
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: 1px;
   /* Some of the strip always stays free to hold the window by. */
   width: calc(
     env(titlebar-area-x, 0px) + env(titlebar-area-width, 100vw) - var(--tabs-left) - 4rem
   );
   height: var(--wsd-titlebar-h);
-  padding: 4px 8px 0;
+  padding: 2px 2px 0;
   /* The note scrolls under the strip; the shadow covers the free end. */
   background: var(--background);
   box-shadow: 4rem 0 0 var(--background);
@@ -354,11 +354,11 @@
 }
 .wsd-note-tab {
   display: flex;
-  flex: 0 1 180px;
+  flex: 0 1 160px;
   align-items: center;
-  min-width: 88px;
+  min-width: 64px;
   height: 100%;
-  border-radius: 8px 8px 0 0;
+  border-radius: 6px 6px 0 0;
   color: var(--wsd-ink-muted);
   font-size: 12px;
   app-region: no-drag;
@@ -374,9 +374,9 @@
 .wsd-note-tab a {
   flex: 1;
   min-width: 0;
-  padding-left: 10px;
+  padding-left: 6px;
   overflow: hidden;
-  line-height: 32px;
+  line-height: 26px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -385,10 +385,10 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  margin: 0 4px;
-  border-radius: 6px;
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  border-radius: 4px;
 }
 .wsd-note-tab button:hover {
   background: color-mix(in srgb, currentColor 14%, transparent);

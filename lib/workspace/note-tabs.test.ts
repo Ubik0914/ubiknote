@@ -5,8 +5,10 @@ import {
   moveTabs,
   parseTabs,
   tabAfterClosing,
+  tabBeside,
   visibleTabs,
   withTab,
+  withTabAt,
 } from "@/lib/workspace/note-tabs";
 
 describe("parseTabs", () => {
@@ -36,6 +38,29 @@ describe("tabAfterClosing", () => {
     expect(tabAfterClosing(["a", "b", "c"], "b")).toBe("c");
     expect(tabAfterClosing(["a", "b"], "b")).toBe("a");
     expect(tabAfterClosing(["a"], "a")).toBeNull();
+  });
+});
+
+describe("withTabAt", () => {
+  it("puts a closed tab back in its place, or at the end of a shorter strip", () => {
+    expect(withTabAt(["a", "c"], "b", 1)).toEqual(["a", "b", "c"]);
+    expect(withTabAt(["a"], "d", 3)).toEqual(["a", "d"]);
+    expect(withTabAt(["a", "b"], "a", 1)).toEqual(["a", "b"]);
+  });
+});
+
+describe("tabBeside", () => {
+  it("steps along and round the ends", () => {
+    expect(tabBeside(["a", "b", "c"], "c", 1)).toBe("a");
+    expect(tabBeside(["a", "b", "c"], "a", -1)).toBe("c");
+    expect(tabBeside(["a", "b", "c"], "a", 1)).toBe("b");
+  });
+
+  it("starts from an end with no tab open, and stays put with one tab", () => {
+    expect(tabBeside(["a", "b"], null, 1)).toBe("a");
+    expect(tabBeside(["a", "b"], null, -1)).toBe("b");
+    expect(tabBeside(["a"], "a", 1)).toBeNull();
+    expect(tabBeside([], null, 1)).toBeNull();
   });
 });
 
