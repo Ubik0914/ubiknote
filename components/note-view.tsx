@@ -12,7 +12,7 @@ import { NoteEditPane } from "@/components/note-view/edit-pane";
 import { useNoteContextMenu } from "@/components/note-context-menu";
 import { NoteMobileBar } from "@/components/note-view/mobile-bar";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useTransition, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { buildHref } from "@/components/command-palette";
 import { useT } from "@/components/i18n";
@@ -63,6 +63,7 @@ import type { ToolbarItem } from "@/components/toolbar-items-context";
 import { redirectToLoginExpired } from "@/lib/auth/callback-url";
 import { isBodyDirty } from "@/lib/markdown/dirty";
 import { reconcileBase, type NoteBase } from "@/lib/workspace/note-base";
+import { rememberTabScroll, tabScroll } from "@/lib/workspace/note-tabs";
 import { MAX_COMMITTED_TEXT, type CommittedInfo } from "@/lib/workspace/collab";
 import { saveChord } from "@/lib/workspace/save-chord";
 import { updateIndexedNote } from "@/lib/workspace/search-index";
@@ -291,7 +292,14 @@ export function NoteView({
   // to the note's height rather than scrolling inside itself. Reading has
   // always worked this way; the title used to stay pinned while editing.
   const editScrollRef = useRef<HTMLDivElement | null>(null);
-  const scrollRatioRef = useRef(0);
+  // A note with a tab opens where it was left (lib/workspace/note-tabs.ts),
+  // unless the address names a place in it.
+  const [openedAt] = useState(() =>
+    draftMode || searchParams.get("line") || (typeof window !== "undefined" && window.location.hash)
+      ? 0
+      : tabScroll(owner, repo, path),
+  );
+  const scrollRatioRef = useRef(openedAt);
   // Inbox drafts already have a final path, so they don't need naming.
   const [needsName, setNeedsName] = useState(draftMode && !inbox && !fixedName);
   // The frontmatter Properties panel is edit-only and collapsed by default;
@@ -1058,6 +1066,16 @@ export function NoteView({
   const exitFromPopRef = useRef(false);
   const lockedRef = useRef(locked);
   lockedRef.current = locked;
+
+  // Leaving: a layout effect, whose cleanup still finds the scroller mounted.
+  useLayoutEffect(
+    () => () => {
+      const el = lockedRef.current ? readScrollRef.current : editScrollRef.current;
+      const max = el ? el.scrollHeight - el.clientHeight : 0;
+      if (el) rememberTabScroll(owner, repo, path, max > 0 ? el.scrollTop / max : 0);
+    },
+    [owner, repo, path],
+  );
   const needsNameRef = useRef(needsName);
   needsNameRef.current = needsName;
 

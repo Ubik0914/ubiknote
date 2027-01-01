@@ -269,6 +269,8 @@ const en = {
   "settings.save.readOnly": "Read-only — appearance changes apply on this device only",
 
   // ── Shell chrome ─────────────────────────────────────────────────────────
+  "tabs.label": "Open notes",
+  "tabs.close": "Close the tab “{name}”",
   "shell.sidebar.open": "Open sidebar",
   "shell.sidebar.close": "Close sidebar",
   "shell.search": "Search notes",
@@ -1210,6 +1212,8 @@ const ja: Partial<Record<MessageKey, string>> = {
   "settings.save.dirty": "未保存の変更があります",
   "settings.save.readOnly": "読み取り専用 — 外観の変更はこの端末にのみ適用されます",
 
+  "tabs.label": "開いているノート",
+  "tabs.close": "「{name}」のタブを閉じる",
   "shell.sidebar.open": "サイドバーを開く",
   "shell.sidebar.close": "サイドバーを閉じる",
   "shell.search": "ノートを検索",
