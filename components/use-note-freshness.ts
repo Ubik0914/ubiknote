@@ -51,6 +51,7 @@ export function useNoteFreshness({
   onMoved,
   enabled = true,
   paused = false,
+  atOnce = false,
   everyMs = POLL_EVERY_MS,
 }: {
   /** Ask the remote what version of the open note it holds. */
@@ -61,6 +62,8 @@ export function useNoteFreshness({
   onMoved: () => void;
   enabled?: boolean;
   paused?: boolean;
+  /** Ask as soon as it is enabled: what is on screen was read a while ago. */
+  atOnce?: boolean;
   everyMs?: number;
 }) {
   // Through refs so the interval binds once. These change on most renders —
@@ -109,6 +112,7 @@ export function useNoteFreshness({
       }
     };
 
+    if (atOnce) void tick();
     const timer = setInterval(() => void tick(), everyMs);
     // A tab that comes back into view has usually been away longer than the
     // interval; `useRefreshOnFocus` handles the real returns, so this only
@@ -123,5 +127,5 @@ export function useNoteFreshness({
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [enabled, everyMs]);
+  }, [enabled, everyMs, atOnce]);
 }

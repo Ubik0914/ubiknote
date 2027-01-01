@@ -59,6 +59,9 @@ export type WorkspaceEvents = {
    * the same with "store-changed".
    */
   "workspace-write": { owner: string; repo: string; branch: string };
+  /** These notes were written, in either kind of workspace: a copy of one that
+   * is open out of sight (components/note-panes.tsx) is no longer current. */
+  "notes-written": { owner: string; repo: string; paths: readonly string[] | "all" };
 };
 
 export type WorkspaceEventName = keyof WorkspaceEvents;
@@ -80,6 +83,7 @@ function eventName(name: WorkspaceEventName): string {
 const IN_EVERY_PANE = new Set<WorkspaceEventName>([
   "store-changed",
   "workspace-write",
+  "notes-written",
   "custom-theme-saved",
   "reveal-line",
 ]);

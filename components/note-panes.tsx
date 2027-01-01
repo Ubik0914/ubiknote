@@ -15,11 +15,14 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { useT } from "@/components/i18n";
 import { NoteTabs } from "@/components/note-tabs";
+import { appear, enter, glide } from "@/components/pane-motion";
 import { useToast } from "@/components/toast";
 import { useInstalledDesktop } from "@/components/use-installed-desktop";
+import { usePaneFrames } from "@/components/use-pane-frames";
 import type { KeybindingActionId } from "@/lib/axisnote/keybindings";
 import { useWorkspaceEvent } from "@/lib/workspace/events";
 import {
@@ -50,9 +53,11 @@ import {
   readTabsRaw,
   scrolled,
   setTabsOn,
+  subscribeTabs,
   tabAfterClosing,
   updateTabs,
 } from "@/lib/workspace/note-tabs";
+import type { TabStrip } from "@/lib/workspace/pane-spares";
 import { applyToPaths, subscribeTreeChanges, treeListeners, type TreeChange } from "@/lib/workspace/optimistic-tree";
 import { frameName, leaveNote, paneFrame, paneOf, setPaneHost } from "@/lib/workspace/pane-window";
 import { noteHref, notePathFromHref, workspaceRootHref } from "@/lib/workspace/workspace-ref";
@@ -79,6 +84,16 @@ const tabsOf = (repo: string, pane: string) => (pane === MAIN_PANE ? repo : `${r
 
 const pathOnly = (href: string) => href.split(/[?#]/)[0];
 
+/** The tabs of each pane, out of the text they were read as. */
+function stripsFrom(rawTabs: string, shownKey: string, paths: readonly string[] | null): TabStrip[] {
+  const shown = JSON.parse(shownKey) as (string | null)[];
+  const known = paths && new Set(paths);
+  return (JSON.parse(rawTabs) as string[]).map((raw, i) => ({
+    tabs: parseTabs(raw).filter((p) => !known || known.has(p)),
+    shown: shown[i] ?? null,
+  }));
+}
+
 /**
  * The installed desktop app's tabs, and the panes the window splits into when
  * a tab is dropped on the side of one.
@@ -89,6 +104,9 @@ const pathOnly = (href: string) => href.split(/[?#]/)[0];
  * and this way every pane has one to itself. The window keeps the sidebar, the
  * tabs and the dialogs; its address is the active pane's, and an address it
  * goes to (a row of the tree, a search result) is opened in that pane.
+ *
+ * The frames are made before they are asked for (components/use-pane-frames.ts),
+ * so a split shows notes that are drawn already.
  */
 export function NotePanes(props: Props) {
   const installed = useInstalledDesktop();
@@ -145,7 +163,7 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
     if (ids.length === 1) return null;
     // The address is asked for now; the kept one is from before.
     const at = paneWith(kept, address) ?? kept.active;
-    return { ...kept, active: at, panes: { ...kept.panes, [at]: { src: address, href: address } } };
+    return { ...kept, active: at, panes: { ...kept.panes, [at]: { href: address, frame: at } } };
   });
   const current = useRef(layout);
   const setLayout = useCallback((change: (l: PaneLayout) => PaneLayout) => {
@@ -208,8 +226,74 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
 
   // ── the frames ───────────────────────────────────────────────────────────
 
-  const frames = useRef(new Map<string, HTMLIFrameElement>());
+  const dragging = useSyncExternalStore(subscribeNoteDrag, noteDrag, () => null);
+  const open = useMemo(() => (layout ? paneIds(layout.root) : [MAIN_PANE]), [layout]);
+  const openKey = open.join("\n");
+  const rawTabs = useSyncExternalStore(
+    subscribeTabs,
+    () => JSON.stringify(openKey.split("\n").map((id) => readTabsRaw(owner, tabsOf(repo, id)))),
+    () => "[]",
+  );
+  const shownKey = JSON.stringify(open.map((id) => pathIn(layout ? layout.panes[id].href : pathname)));
+  const strips = useMemo(() => stripsFrom(rawTabs, shownKey, paths), [rawTabs, shownKey, paths]);
+  const {
+    stock,
+    framesRef,
+    isSpare,
+    ready,
+    at: frameAt,
+    take,
+    wake,
+    retire,
+  } = usePaneFrames({
+    owner,
+    repo,
+    layout,
+    layoutRef: current,
+    strips,
+    onPage: layout === null,
+    dragged: dragging?.path ?? null,
+  });
   const titles = useRef(new Map<string, string>());
+  /** The frame a pane shows its page in. */
+  const frameOf = useCallback(
+    (id: string) => framesRef.current.get(current.current?.panes[id]?.frame ?? ""),
+    [framesRef],
+  );
+  const paneWithFrame = useCallback((key: string) => {
+    const l = current.current;
+    return l ? (Object.keys(l.panes).find((id) => l.panes[id].frame === key) ?? null) : null;
+  }, []);
+
+  // ── how they move ────────────────────────────────────────────────────────
+
+  const sections = useRef(new Map<string, HTMLElement>());
+  const places = useRef(new Map<string, Box>());
+  /** Set by what changes the layout in one step. A dragged border, or the
+   * window itself, is followed as it goes. */
+  const moving = useRef<{ key?: string; side?: Side; page?: string } | null>(null);
+  /** Where a closed pane was, while it fades. */
+  const [gone, setGone] = useState<Record<string, Box>>({});
+  useLayoutEffect(() => {
+    const now = new Map<string, Box>();
+    for (const [id, pane] of Object.entries(layout?.panes ?? {})) {
+      const box = boxes.get(id);
+      if (box) now.set(pane.frame, box);
+    }
+    const before = places.current;
+    places.current = now;
+    const how = moving.current;
+    moving.current = null;
+    if (!how) return;
+    for (const [key, box] of now) {
+      const el = sections.current.get(key);
+      if (!el) continue;
+      const was = key === how.page ? { x: 0, y: 0, w: area.w, h: area.h } : before.get(key);
+      if (key === how.key && how.side) enter(el, how.side, box);
+      else if (was) glide(el, was, box);
+      else appear(el);
+    }
+  }, [boxes, layout?.panes, area]);
 
   // Addresses this put on the window itself, until the router says them back:
   // those are not somewhere to go.
@@ -220,12 +304,13 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
     window.history.replaceState(null, "", href);
   }, []);
   const markActive = useCallback(() => {
-    for (const [id, frame] of frames.current) {
+    const l = current.current;
+    for (const [key, frame] of framesRef.current) {
       try {
-        frame.contentDocument?.documentElement.toggleAttribute("data-pane-active", id === current.current?.active);
+        frame.contentDocument?.documentElement.toggleAttribute("data-pane-active", key === l?.panes[l.active].frame);
       } catch {}
     }
-  }, []);
+  }, [framesRef]);
   const activate = useCallback(
     (id: string, focus = false) => {
       const l = current.current;
@@ -234,19 +319,19 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
         setLayout((now) => ({ ...now, active: id }));
         markActive();
         show(l.panes[id].href);
-        const title = titles.current.get(id);
+        const title = titles.current.get(l.panes[id].frame);
         if (title) document.title = title;
       }
-      if (focus) frames.current.get(id)?.contentWindow?.focus();
+      if (focus) frameOf(id)?.contentWindow?.focus();
     },
-    [setLayout, markActive, show],
+    [setLayout, markActive, show, frameOf],
   );
   const go = useCallback((id: string, href: string, replace = false) => {
-    const el = frames.current.get(id);
+    const el = frameOf(id);
     const frame = paneFrame(el);
     if (frame) frame.go(href, replace);
     else el?.contentWindow?.location.replace(href);
-  }, []);
+  }, [frameOf]);
 
   // Somewhere the window was sent: a row of the tree, a search result, Back.
   // It goes to the pane that has that note already, or to the active one.
@@ -280,21 +365,22 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
       const before = paneIds(l.root);
       const next = before[before.indexOf(id) + 1] ?? before[before.indexOf(id) - 1];
       if (l.active === id) activate(next, true);
-      setLayout((now) => ({ ...now, root }));
+      moving.current = {};
+      const { frame } = l.panes[id];
+      const box = places.current.get(frame);
+      setLayout((now) => {
+        const panes = { ...now.panes };
+        delete panes[id];
+        return { ...now, root, panes };
+      });
       if (id === MAIN_PANE) updateTabs(owner, repo, () => []);
       else dropTabs(owner, tabsOf(repo, id));
-      setTimeout(() => {
-        frames.current.delete(id);
-        titles.current.delete(id);
-        setLayout((now) => {
-          if (paneIds(now.root).includes(id)) return now;
-          const panes = { ...now.panes };
-          delete panes[id];
-          return { ...now, panes };
-        });
-      }, LINGER_MS);
+      // Unless its page went on to another pane.
+      if (!isSpare(frame)) return;
+      if (box) setGone((g) => ({ ...g, [frame]: box }));
+      retire(frame, LINGER_MS);
     },
-    [owner, repo, activate, setLayout],
+    [owner, repo, activate, setLayout, isSpare, retire],
   );
 
   // Each call finds what it needs in refs, so the panes are handed one host.
@@ -305,15 +391,16 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
   useEffect(() => {
     const listening = new WeakSet<Document>();
     setPaneHost({
-      report(id, href) {
-        const l = current.current;
-        if (!l?.panes[id]) return;
-        const doc = frames.current.get(id)?.contentDocument;
+      report(key, href) {
+        frameAt(key, href);
+        const doc = framesRef.current.get(key)?.contentDocument;
         if (doc && !listening.has(doc)) {
           listening.add(doc);
           doc.addEventListener(
             "pointerdown",
             () => {
+              const id = paneWithFrame(key);
+              if (id === null) return;
               activate(id);
               // A menu open in the window closes on a press anywhere.
               document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
@@ -321,21 +408,31 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
             true,
           );
         }
+        const id = paneWithFrame(key);
+        const l = current.current;
+        if (!l || id === null) return;
         if (l.panes[id].href !== href) {
           setLayout((now) => ({ ...now, panes: { ...now.panes, [id]: { ...now.panes[id], href } } }));
         }
         markActive();
         if (l.active === id) show(href);
       },
-      title(id, title) {
-        titles.current.set(id, title);
-        if (current.current?.active === id) document.title = title;
+      ready,
+      spare: isSpare,
+      title(key, title) {
+        titles.current.set(key, title);
+        const l = current.current;
+        if (l && l.panes[l.active].frame === key) document.title = title;
       },
-      run(id, action) {
+      run(key, action) {
+        const id = paneWithFrame(key);
+        if (id === null) return false;
         activate(id);
         return runShortcut.current(action);
       },
-      compose(id) {
+      compose(key) {
+        const id = paneWithFrame(key);
+        if (id === null) return;
         activate(id);
         compose.current();
       },
@@ -343,7 +440,7 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
       treeListeners,
     });
     return () => setPaneHost(null);
-  }, [activate, markActive, runShortcut, setLayout, show]);
+  }, [activate, markActive, runShortcut, setLayout, show, frameAt, framesRef, isSpare, paneWithFrame, ready]);
 
   // A note shown in a pane nobody is looking at, moved or deleted from the
   // tree. The active pane's is followed by the tree itself.
@@ -391,10 +488,9 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
 
   // The window's look, as Settings changes it.
   useEffect(() => {
-    if (!splitNow) return;
     const root = document.documentElement;
     const copy = () => {
-      for (const frame of frames.current.values()) {
+      for (const frame of framesRef.current.values()) {
         const to = frame.contentDocument?.documentElement;
         if (!to) continue;
         if (to.className !== root.className) to.className = root.className;
@@ -404,141 +500,208 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
     const observer = new MutationObserver(copy);
     observer.observe(root, { attributes: true, attributeFilter: ["class", "style"] });
     return () => observer.disconnect();
-  }, [splitNow]);
+  }, [framesRef]);
 
   // ── dropping ─────────────────────────────────────────────────────────────
 
+  /** The mark of a drop that waits for its note, and then gives way to the pane. */
+  const [landing, setLanding] = useState<{ mark: Box; done: boolean } | null>(null);
+  const busy = useRef(false);
   async function drop(drag: NoteDrag, target: Target) {
-    const { path, from } = drag;
-    const to = target.pane;
-    const slot = tabsOf(repo, to);
-    if (target.kind === "strip" && from === to) {
-      updateTabs(owner, slot, (list) => placeTab(list, path, target.index));
-      return;
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      if (target.kind === "side") await splitOff(drag, target);
+      else await moveTo(drag, target);
+    } finally {
+      busy.current = false;
     }
-    if (!current.current && target.kind !== "side") {
-      // Still one page: dropped on it from the tree.
-      if (target.kind === "strip") updateTabs(owner, slot, (list) => placeTab(list, path, target.index));
-      router.push(noteHref(owner, repo, path));
-      return;
-    }
-    // What is on screen is saved first: it is read again where it goes.
-    const source = from ?? (current.current ? paneWith(current.current, noteHref(owner, repo, path)) : null);
-    const shownIn = (id: string) => {
-      const l = current.current;
-      return pathIn(l ? l.panes[id].href : address) === path;
-    };
-    const wasShown = source !== null && shownIn(source);
-    let editing = false;
-    if (!current.current || wasShown) {
-      const frame = current.current && source !== null ? paneFrame(frames.current.get(source)) : null;
-      const left = await (frame ? frame.leave() : leaveNote());
-      if (!left.ok) {
-        toast?.toast("info", t("panes.saveFirst"));
-        return;
-      }
-      editing = left.editing;
-    }
+  }
+
+  /** Saved first: a note is read again where it goes. Null when it cannot be. */
+  async function leave(frame: HTMLIFrameElement | null | undefined): Promise<{ editing: boolean } | null> {
+    const left = await (paneFrame(frame)?.leave() ?? leaveNote());
+    if (left.ok) return left;
+    toast?.toast("info", t("panes.saveFirst"));
+    return null;
+  }
+
+  async function splitOff({ path, from }: NoteDrag, target: Extract<Target, { kind: "side" }>) {
     const href = noteHref(owner, repo, path);
-    if (!current.current) {
+    const id = `p${Math.random().toString(36).slice(2, 9)}`;
+    const before = current.current;
+    const source = from ?? (before ? paneWith(before, href) : null);
+    const wasShown = source !== null && pathIn(before ? before.panes[source].href : address) === path;
+    const next = source === null ? null : tabAfterClosing(parseTabs(readTabsRaw(owner, tabsOf(repo, source))), path);
+
+    setLanding({ mark: target.mark, done: false });
+    // What was typed after the drop would be typed into a page that is leaving.
+    if (!before && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    let page: { href: string; frame: string } | null = null;
+    let added: { href: string; frame: string };
+    let instead: { href: string; frame: string } | null = null;
+    const get = async (to: string) => ({ href: to, frame: await take(to) });
+    if (!before) {
+      const left = await leave(null);
+      if (!left) return setLanding(null);
       // The page becomes the first pane, editing if it was.
-      const src = editing ? `${pathname}?edit=1` : address;
-      current.current = { root: MAIN_PANE, active: MAIN_PANE, panes: { [MAIN_PANE]: { src, href: src } } };
+      const rest = wasShown
+        ? next === null ? base : noteHref(owner, repo, next)
+        : left.editing ? `${pathname}?edit=1` : pathIn(pathname) === null ? address : pathname;
+      [page, added] = await Promise.all([get(rest), get(wasShown && left.editing ? `${href}?edit=1` : href)]);
+    } else if (wasShown) {
+      // Its frame goes along, with all that is in it.
+      added = { ...before.panes[source] };
+      if (next !== null) instead = await get(noteHref(owner, repo, next));
+    } else added = await get(href);
+
+    // Gone while this waited.
+    if (before && (!current.current || !paneIds(current.current.root).includes(target.pane))) {
+      return setLanding(null);
     }
-    const moved = wasShown && editing ? `${href}?edit=1` : href;
-    let id = to;
-    if (target.kind === "side") {
-      id = `p${Math.random().toString(36).slice(2, 9)}`;
+    flushSync(() => {
+      moving.current = { key: added.frame, side: target.side, page: page && !wasShown ? page.frame : undefined };
+      if (page) current.current = { root: MAIN_PANE, active: MAIN_PANE, panes: { [MAIN_PANE]: page } };
       updateTabs(owner, tabsOf(repo, id), () => [path]);
       setLayout((l) => ({
         ...l,
-        root: splitPane(l.root, to, target.side, id),
-        panes: { ...l.panes, [id]: { src: moved, href: moved } },
+        root: splitPane(l.root, target.pane, target.side, id),
+        panes: {
+          ...l.panes,
+          ...(instead && source !== null ? { [source]: instead } : {}),
+          [id]: added,
+        },
       }));
-    } else {
-      updateTabs(owner, slot, (list) => placeTab(list, path, target.kind === "strip" ? target.index : list.length));
+      if (source !== null) {
+        updateTabs(owner, tabsOf(repo, source), (list) => list.filter((p) => p !== path));
+        if (before && wasShown && next === null) {
+          const how = moving.current;
+          remove(source);
+          moving.current = how;
+        }
+      }
+      activate(id);
+      setLanding({ mark: target.mark, done: true });
+    });
+    for (const shown of [page, instead, added]) if (shown) wake(shown.frame);
+    markActive();
+    frameOf(id)?.contentWindow?.focus();
+    setTimeout(() => setLanding((l) => (l?.done ? null : l)), 400);
+  }
+
+  async function moveTo({ path, from }: NoteDrag, target: Exclude<Target, { kind: "side" }>) {
+    const to = target.pane;
+    const slot = tabsOf(repo, to);
+    const href = noteHref(owner, repo, path);
+    const place = (list: string[]) => placeTab(list, path, target.kind === "strip" ? target.index : list.length);
+    if (target.kind === "strip" && from === to) {
+      updateTabs(owner, slot, place);
+      return;
     }
-    if (source !== null && source !== id) {
+    const l = current.current;
+    if (!l) {
+      // Still one page: dropped on it from the tree.
+      if (target.kind === "strip") updateTabs(owner, slot, place);
+      router.push(href);
+      return;
+    }
+    const source = from ?? paneWith(l, href);
+    const wasShown = source !== null && pathIn(l.panes[source].href) === path;
+    let moved = href;
+    if (wasShown) {
+      const left = await leave(frameOf(source));
+      if (!left) return;
+      if (left.editing) moved = `${href}?edit=1`;
+    }
+    updateTabs(owner, slot, place);
+    if (source !== null && source !== to) {
       const fromSlot = tabsOf(repo, source);
       const next = tabAfterClosing(parseTabs(readTabsRaw(owner, fromSlot)), path);
       updateTabs(owner, fromSlot, (list) => list.filter((p) => p !== path));
       if (wasShown) {
         if (next === null) remove(source);
-        else if (frames.current.has(source)) go(source, noteHref(owner, repo, next), true);
-        else {
-          // Its frame is not made yet: it starts there.
-          const src = noteHref(owner, repo, next);
-          setLayout((l) => ({ ...l, panes: { ...l.panes, [source]: { src, href: src } } }));
-        }
+        else go(source, noteHref(owner, repo, next), true);
       }
     }
-    activate(id, true);
-    if (target.kind !== "side") go(id, moved);
+    activate(to, true);
+    go(to, moved);
   }
 
-  const ids = layout ? Object.keys(layout.panes) : [MAIN_PANE];
-  const alone = layout ? paneIds(layout.root).length === 1 : true;
+  const alone = open.length === 1;
+  const stripOf = (id: string) => (
+    <NoteTabs
+      owner={owner}
+      repo={repo}
+      activePath={pathIn(layout ? layout.panes[id].href : pathname)}
+      paths={paths}
+      left={left}
+      onNavigate={onNavigate}
+      pane={
+        layout && {
+          id,
+          slot: tabsOf(repo, id),
+          active: layout.active === id,
+          follow: (path) => {
+            activate(id, true);
+            go(id, path === null ? base : noteHref(owner, repo, path));
+          },
+          // The last pane stays, with the home in it.
+          close: alone ? null : () => remove(id),
+        }
+      }
+    />
+  );
   return (
     <div
       ref={areaRef}
       data-note-panes=""
-      className={`absolute inset-0 z-40 ${layout ? "bg-background" : "pointer-events-none"}`}
+      className={`absolute inset-0 z-40 ${layout ? "overflow-clip bg-background" : "pointer-events-none"}`}
     >
-      {ids.map((id) => {
-        const box = boxes.get(id);
-        const active = !layout || layout.active === id;
-        const strip = (
-          <NoteTabs
-            owner={owner}
-            repo={repo}
-            activePath={pathIn(layout ? layout.panes[id].href : pathname)}
-            paths={paths}
-            left={left}
-            onNavigate={onNavigate}
-            pane={
-              layout && {
-                id,
-                slot: tabsOf(repo, id),
-                active,
-                follow: (path) => {
-                  activate(id, true);
-                  go(id, path === null ? base : noteHref(owner, repo, path));
-                },
-                // The last pane stays, with the home in it.
-                close: alone ? null : () => remove(id),
-              }
-            }
-          />
-        );
-        if (!layout) return <div key={id}>{strip}</div>;
+      {!layout && stripOf(MAIN_PANE)}
+      {stock.map(({ key, src }) => {
+        const id = layout ? (open.find((p) => layout.panes[p].frame === key) ?? null) : null;
+        const shown = id === null ? undefined : boxes.get(id);
+        // Out of sight a frame has the room a pane would: its text is set.
+        const box = shown ?? gone[key] ?? { x: 0, y: 0, w: area.w, h: area.h };
         return (
           <section
-            key={id}
+            key={key}
+            ref={(el) => {
+              if (el) sections.current.set(key, el);
+              else sections.current.delete(key);
+            }}
             aria-label={t("panes.label")}
             className="wsd-pane"
-            data-active={active || undefined}
-            data-top={box?.y === 0 || undefined}
-            hidden={!box}
+            data-active={(id !== null && layout?.active === id) || undefined}
+            data-top={box.y === 0 || undefined}
+            data-away={shown ? undefined : gone[key] ? "gone" : "spare"}
+            inert={!shown}
             style={
-              box && ({
+              {
                 left: box.x,
                 top: box.y,
                 width: box.w,
                 height: box.h,
                 "--pane-left": `${area.left + box.x}px`,
                 "--pane-right": `${area.left + box.x + box.w}px`,
-              } as CSSProperties)
+              } as CSSProperties
             }
           >
-            <div className="wsd-pane-strip" data-strip={id} onPointerDown={() => activate(id)}>
-              {strip}
+            <div
+              className="wsd-pane-strip"
+              data-strip={id ?? undefined}
+              onPointerDown={() => {
+                if (id !== null) activate(id);
+              }}
+            >
+              {id !== null && shown && stripOf(id)}
             </div>
             <iframe
               ref={(el) => {
-                if (el) frames.current.set(id, el);
+                if (el) framesRef.current.set(key, el);
               }}
-              name={frameName(id)}
-              src={layout.panes[id].src}
+              name={frameName(key)}
+              src={src}
               title={t("panes.label")}
             />
           </section>
@@ -552,7 +715,10 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
             origin={areaRef}
             label={t("panes.resize")}
             onMove={(from, pos) => setLayout((l) => ({ ...l, root: moveDivider(l.root, from, pos) }))}
-            onEven={() => setLayout((l) => ({ ...l, root: evenOut(l.root, d) }))}
+            onEven={() => {
+              moving.current = {};
+              setLayout((l) => ({ ...l, root: evenOut(l.root, d) }));
+            }}
           />
         ))}
       <DropLayer
@@ -560,6 +726,13 @@ function Panes({ owner, repo, paths, left, onNavigate, onSplit, runShortcut, onC
         tabCount={(pane) => parseTabs(readTabsRaw(owner, tabsOf(repo, pane))).length}
         onDrop={(drag, target) => void drop(drag, target)}
       />
+      {landing && (
+        <div
+          className="wsd-drop-area z-[60]"
+          data-landing={landing.done ? "done" : "waiting"}
+          style={{ left: landing.mark.x, top: landing.mark.y, width: landing.mark.w, height: landing.mark.h }}
+        />
+      )}
     </div>
   );
 }
@@ -701,11 +874,12 @@ function DropLayer({
     >
       {target && (
         <div
+          key={target.kind === "strip" ? "line" : "area"}
           className={target.kind === "strip" ? "wsd-drop-line" : "wsd-drop-area"}
           style={{ left: target.mark.x, top: target.mark.y, width: target.mark.w, height: target.mark.h }}
         >
-          {target.kind === "side" && <span>{t(SIDE_LABEL[target.side])}</span>}
-          {target.kind === "into" && <span>{t("panes.into")}</span>}
+          {target.kind === "side" && <span key={target.side}>{t(SIDE_LABEL[target.side])}</span>}
+          {target.kind === "into" && <span key="into">{t("panes.into")}</span>}
         </div>
       )}
     </div>

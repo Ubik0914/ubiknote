@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-import { leaveNote, paneHost, paneOf, setPaneFrame } from "@/lib/workspace/pane-window";
+import { leaveNote, paneHost, paneOf, setPaneFrame, wakePane } from "@/lib/workspace/pane-window";
 
 /**
  * A pane's end of the line to its window (lib/workspace/pane-window.ts): says
@@ -28,6 +28,7 @@ export function PaneBridge() {
         linkRef.current?.click();
       },
       leave: leaveNote,
+      wake: wakePane,
     });
     // Out of the workspace — the docs, the list of workspaces — is the whole
     // window's to go.
@@ -49,7 +50,10 @@ export function PaneBridge() {
 
   useEffect(() => {
     const pane = paneOf();
-    if (pane !== null) paneHost()?.report(pane, pathname);
+    if (pane === null) return;
+    paneHost()?.report(pane, pathname);
+    // A note says so itself, once it is drawn (components/note-view.tsx).
+    if (!pathname.includes("/note/")) paneHost()?.ready(pane);
   }, [pathname]);
 
   return to && <Link ref={linkRef} href={to.href} replace={to.replace} prefetch={false} hidden tabIndex={-1} />;

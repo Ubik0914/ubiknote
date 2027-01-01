@@ -184,10 +184,10 @@ export function halfOf(b: Box, side: Side): Box {
 // ── where it is kept ───────────────────────────────────────────────────────
 
 export type Pane = {
-  /** The address its frame was made with. Changing it would load it again. */
-  src: string;
   /** What it shows now. */
   href: string;
+  /** Which of the window's frames it shows that in (components/note-panes.tsx). */
+  frame: string;
 };
 export type PaneLayout = { root: PaneNode; active: string; panes: Record<string, Pane> };
 
@@ -221,7 +221,7 @@ export function parseLayout(raw: string | null, base: string): PaneLayout | null
     for (const id of ids) {
       const href = v.hrefs?.[id];
       const ok = typeof href === "string" && (href === base || href.startsWith(`${base}/`));
-      panes[id] = { src: ok ? href : base, href: ok ? href : base };
+      panes[id] = { href: ok ? href : base, frame: id };
     }
     const active = typeof v.active === "string" && ids.includes(v.active) ? v.active : ids[0];
     return { root: v.root, active, panes };

@@ -8,10 +8,15 @@ import type { TreeListener } from "@/lib/workspace/optimistic-tree";
 
 const NAME = "wsd-pane:";
 
-/** What the window does for its panes. */
+/** What the window does for its panes. `pane` is the frame's own name here,
+ * which it keeps whichever pane it is shown in. */
 export type PaneHost = {
   /** A pane's page is up in this frame, and again whenever its address changes. */
   report(pane: string, href: string): void;
+  /** The note is drawn, or the page is one without a note. */
+  ready(pane: string): void;
+  /** Open out of sight, for when it is asked for. */
+  spare(pane: string): boolean;
   title(pane: string, title: string): void;
   /** A keyboard shortcut of the app's pressed in a pane. */
   run(pane: string, action: KeybindingActionId): boolean | void;
@@ -25,6 +30,8 @@ export type PaneHost = {
 export type PaneFrame = {
   go(href: string, replace: boolean): void;
   leave(): Promise<NoteLeft>;
+  /** It is shown from now on. */
+  wake(): void;
 };
 
 /** `ok` is false when what is written cannot be saved without being asked. */
@@ -63,6 +70,32 @@ export function paneFrame(frame: HTMLIFrameElement | null | undefined): PaneFram
 
 export function setPaneFrame(frame: PaneFrame | null): void {
   (window as PaneWindow).__wsdPaneFrame = frame ?? undefined;
+}
+
+// ── open out of sight ──────────────────────────────────────────────────────
+
+let awake: boolean | null = null;
+const wakeListeners = new Set<() => void>();
+
+/** Is this window's page one that somebody can see? */
+export function paneAwake(): boolean {
+  if (typeof window === "undefined") return true;
+  if (awake === null) {
+    const pane = paneOf();
+    awake = pane === null || !(paneHost()?.spare(pane) ?? false);
+  }
+  return awake;
+}
+
+export function wakePane(): void {
+  if (paneAwake()) return;
+  awake = true;
+  for (const l of [...wakeListeners]) l();
+}
+
+export function onPaneWake(listener: () => void): () => void {
+  wakeListeners.add(listener);
+  return () => void wakeListeners.delete(listener);
 }
 
 /** Read the panes again, once what is written in them is saved: after a change

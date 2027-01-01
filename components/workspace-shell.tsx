@@ -1853,8 +1853,8 @@ function WorkspaceShellInner({
     if (saveState === "saved") settingsSavedRef.current = true;
     if (settingsOpen || !settingsSavedRef.current) return;
     settingsSavedRef.current = false;
-    if (split) reloadPanes();
-  }, [saveState, settingsOpen, split]);
+    reloadPanes();
+  }, [saveState, settingsOpen]);
 
   const saveSettingsToWorkspace = async () => {
     if (saveTimerRef.current) {

@@ -10,7 +10,7 @@
 // there are. What the others keep is how far they were scrolled, in memory.
 
 import { storageKey } from "@/lib/branding";
-import { paneHost } from "@/lib/workspace/pane-window";
+import { paneAwake, paneHost } from "@/lib/workspace/pane-window";
 import { applyToPaths, type TreeChange } from "@/lib/workspace/optimistic-tree";
 
 /** More than anybody reads from a strip; the oldest go first. */
@@ -172,6 +172,8 @@ export function setTabsOn(on: boolean): void {
 
 /** Keep a note's position, 0 to 1, for as long as it has a tab. */
 export function rememberTabScroll(owner: string, repo: string, path: string, ratio: number): void {
+  // Never seen, so never scrolled.
+  if (!paneAwake()) return;
   const key = scrollKey(owner, repo, path);
   const host = paneHost();
   if (host) {
