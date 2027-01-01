@@ -2585,6 +2585,8 @@ export function NoteView({
         />
       ) : (
         <NoteEditPane
+          owner={owner}
+          repo={repo}
           t={t}
           onContextMenu={contextMenu.onContextMenu}
           headerSlotCtx={headerSlotCtx}

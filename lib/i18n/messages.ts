@@ -269,6 +269,10 @@ const en = {
   "settings.save.readOnly": "Read-only — appearance changes apply on this device only",
 
   // ── Shell chrome ─────────────────────────────────────────────────────────
+  "crumbs.label": "Folders of this note",
+  "crumbs.hidden": "Folders not shown",
+  "crumbs.back": "Back to the folder above",
+  "crumbs.reveal": "Show in the file tree",
   "tabs.label": "Open notes",
   "tabs.close": "Close the tab “{name}”",
   "shell.sidebar.open": "Open sidebar",
@@ -1212,6 +1216,10 @@ const ja: Partial<Record<MessageKey, string>> = {
   "settings.save.dirty": "未保存の変更があります",
   "settings.save.readOnly": "読み取り専用 — 外観の変更はこの端末にのみ適用されます",
 
+  "crumbs.label": "ノートのフォルダ",
+  "crumbs.hidden": "省略したフォルダ",
+  "crumbs.back": "上のフォルダに戻る",
+  "crumbs.reveal": "ファイルツリーで表示",
   "tabs.label": "開いているノート",
   "tabs.close": "「{name}」のタブを閉じる",
   "shell.sidebar.open": "サイドバーを開く",

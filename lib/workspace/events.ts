@@ -11,7 +11,7 @@
 //
 // Three costs, all of them silent:
 //
-//  - A typo emits into the void. `workspace:reveal-folder` currently has a
+//  - A typo emits into the void. `workspace:reveal-folder` long had a
 //    listener in workspace-shell and no emitter anywhere in the source; nothing
 //    said so.
 //  - The payload is a `CustomEvent<T>` cast at the listener, so a change at the
@@ -36,13 +36,7 @@ export type WorkspaceEvents = {
   "open-palette": void;
   /** Scroll the open note to a source line and put the cursor on it. */
   "reveal-line": { path: string; line: number };
-  /**
-   * Open the file tree and scroll a folder into view.
-   *
-   * Note: nothing in the app emits this today — only the shell listens. Left in
-   * place rather than removed, since an external caller could be dispatching
-   * it, but it is dead as far as this repository is concerned.
-   */
+  /** Open the file tree with a folder expanded in it. */
   "reveal-folder": string;
   /** The local workspace's store changed; re-read the tree. */
   "store-changed": void;
