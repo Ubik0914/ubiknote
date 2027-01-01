@@ -24,6 +24,8 @@
 
 import { useEffect } from "react";
 
+import { otherPaneWindows, paneOf } from "@/lib/workspace/pane-window";
+
 /**
  * Every app event, with the payload it carries. `void` means the event is a
  * bare signal with no detail.
@@ -72,6 +74,17 @@ function eventName(name: WorkspaceEventName): string {
   return `${PREFIX}${name}`;
 }
 
+// Split into panes (components/note-panes.tsx), the app is several windows in
+// one. What was written is news in all of them, and a line may be in any; the
+// palette and the file tree are only in the outer one.
+const IN_EVERY_PANE = new Set<WorkspaceEventName>([
+  "store-changed",
+  "workspace-write",
+  "custom-theme-saved",
+  "reveal-line",
+]);
+const IN_THE_WINDOW = new Set<WorkspaceEventName>(["open-palette", "reveal-folder"]);
+
 /**
  * Fires an app event. A no-op during SSR, so a caller doesn't have to guard.
  *
@@ -84,7 +97,13 @@ export function emit<K extends WorkspaceEventName>(
     : [name: K, detail: WorkspaceEvents[K]]
 ): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(eventName(name), { detail }));
+  const fire = (w: Window) => w.dispatchEvent(new CustomEvent(eventName(name), { detail }));
+  if (IN_THE_WINDOW.has(name) && paneOf() !== null) {
+    fire(window.parent);
+    return;
+  }
+  fire(window);
+  if (IN_EVERY_PANE.has(name)) for (const w of otherPaneWindows()) fire(w);
 }
 
 /**

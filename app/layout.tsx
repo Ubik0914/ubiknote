@@ -162,7 +162,7 @@ export default async function RootLayout({
             not read the rename as a change made elsewhere. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var e=document.documentElement;var pn=location.pathname;var dk=pn==='/docs'||pn.indexOf('/docs/')===0;var t=localStorage.getItem('${storageKey("theme")}');var d=t?t==='dark':(dk||window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)e.classList.add('dark');var v=pn.indexOf('/workspace/')===0||pn==='/local'||pn.indexOf('/local/')===0;var rn=${JSON.stringify(
+            __html: `(function(){var e=document.documentElement;if(window.parent!==window&&window.name.indexOf('wsd-pane:')===0)e.setAttribute('data-note-pane','');var pn=location.pathname;var dk=pn==='/docs'||pn.indexOf('/docs/')===0;var t=localStorage.getItem('${storageKey("theme")}');var d=t?t==='dark':(dk||window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)e.classList.add('dark');var v=pn.indexOf('/workspace/')===0||pn==='/local'||pn.indexOf('/local/')===0;var rn=${JSON.stringify(
               RENAMED_THEMES,
             )};var ks=['${storageKey("cssTheme")}','${storageKey("cssTheme:base")}'];for(var j=0;j<ks.length;j++){var o=localStorage.getItem(ks[j]);var n=o&&rn[o.toLowerCase()];if(n)localStorage.setItem(ks[j],n)}var c=localStorage.getItem('${storageKey("cssTheme")}');c=c===null?${JSON.stringify(
               defaultThemeSlug,

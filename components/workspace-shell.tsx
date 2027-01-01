@@ -44,7 +44,8 @@ import {
 } from "@/lib/workspace/workspace-fonts";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import type { SaveState, SettingsCategory, User } from "@/components/settings/settings-meta";
-import { NoteTabs } from "@/components/note-tabs";
+import { NotePanes } from "@/components/note-panes";
+import { PaneBridge } from "@/components/pane-bridge";
 import { PluginProvider } from "@/components/plugins";
 import { ReminderScheduler } from "@/components/reminder-scheduler";
 import { SEARCH_SORT_VALUES } from "@/components/settings/options";
@@ -59,6 +60,7 @@ import { usePullToDismiss } from "@/components/use-pull-to-dismiss";
 import { useGitlabBackup } from "@/components/use-gitlab-backup";
 import { useRefreshOnFocus } from "@/components/use-refresh-on-focus";
 import { markWorkspaceReady } from "@/components/cached-workspace-overlay";
+import { paneHost, paneOf, reloadPanes } from "@/lib/workspace/pane-window";
 import { markdownPaths, writeLastView } from "@/lib/workspace/last-view";
 import { useBottomEdgeBounce } from "@/components/use-edge-bounce";
 import { useSidebarResize } from "@/components/use-sidebar-resize";
@@ -890,6 +892,12 @@ function WorkspaceShellInner({
     [],
   );
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // In a pane, the palette and the creation sheet are the window's.
+  const pane = paneOf();
+  const openPalette = useCallback(() => {
+    if (pane === null) setPaletteOpen(true);
+    else void paneHost()?.run(pane, "search");
+  }, [pane]);
   const [profilesOpen, setProfilesOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
   const [operationMessage, setOperationMessage] = useState<string | null>(null);
@@ -931,8 +939,9 @@ function WorkspaceShellInner({
       const name = workspaceNameRef.current;
       const next = pageTitleRef.current ? `${pageTitleRef.current} · ${name}` : name;
       if (document.title !== next) document.title = next;
+      if (pane !== null) paneHost()?.title(pane, next);
     };
-  }, []);
+  }, [pane]);
 
   // Stable identity so consumer effects don't re-run every render and re-set
   // the header nodes, which would otherwise loop indefinitely.
@@ -948,7 +957,7 @@ function WorkspaceShellInner({
       setContentToolbarVisible,
       setContentToolbarPresent,
       setFabAction,
-      openSearch: () => setPaletteOpen(true),
+      openSearch: openPalette,
       openHome: () => router.push(workspaceRootHref(owner, repo)),
       // A beta feature: with beta off there is no way to the graph.
       openGraph: beta ? () => router.push(graphHref(owner, repo)) : undefined,
@@ -1014,6 +1023,7 @@ function WorkspaceShellInner({
       owner,
       repo,
       router,
+      openPalette,
     ],
   );
   const wasOperating = useRef(false);
@@ -1024,6 +1034,8 @@ function WorkspaceShellInner({
   const treeControlsRef = useRef<TreeControls | null>(null);
   const [anyDirOpen, setAnyDirOpen] = useState(false);
   const pathname = usePathname();
+  // The notes are in panes, and this page draws none (components/note-panes.tsx).
+  const [split, setSplit] = useState(false);
 
   // Sidebar gesture logic lives in dedicated hooks (#168): desktop resize,
   // mobile swipe-to-toggle, and pull-to-search on the file list.
@@ -1109,7 +1121,7 @@ function WorkspaceShellInner({
   // from here because opening the workspace is the trigger, and because the
   // credential is a cookie on this very request. The server decides whether
   // today's copy is already done; this only reports that a workspace opened.
-  useGitlabBackup({ owner, repo, enabled: capabilities.sharing && !readOnly });
+  useGitlabBackup({ owner, repo, enabled: capabilities.sharing && !readOnly && pane === null });
   const workspaceBase = workspaceRootHref(owner, repo);
   // The workspace root (no note path) opens onto a page-search view rather than a
   // blank canvas. Links are built with encodeURIComponent, so compare encoded.
@@ -1138,11 +1150,12 @@ function WorkspaceShellInner({
   // Remember the open workspace (and note, if one is open) so "/" — and the
   // local workspace's own root — can redirect straight back into it next time.
   useEffect(() => {
+    if (pane !== null) return;
     writeLastWorkspace(
       { owner, repo, notePath: activeNotePath ?? undefined },
       local ? "local" : "github",
     );
-  }, [owner, repo, activeNotePath, local]);
+  }, [owner, repo, activeNotePath, local, pane]);
 
   // The typed settings are kept raw so the fields stay comfortable to edit; what
   // the rest of the app uses is the normalized form, recomputed on every
@@ -1269,7 +1282,7 @@ function WorkspaceShellInner({
   useOutboxFlush(
     owner,
     repo,
-    !readOnly && !offline && !capabilitiesFor(owner, repo).offline,
+    pane === null && !readOnly && !offline && !capabilitiesFor(owner, repo).offline,
     () => router.refresh(),
   );
 
@@ -1552,7 +1565,7 @@ function WorkspaceShellInner({
     };
   }, []);
 
-  useWorkspaceShortcuts({
+  const runShortcut = useWorkspaceShortcuts({
     owner,
     repo,
     keybindings,
@@ -1832,6 +1845,16 @@ function WorkspaceShellInner({
     // A change after a save is unsaved again, not "saved".
     setSaveState((v) => (v === "saved" ? "idle" : v));
   };
+
+  // The panes read the settings as they open: again, once Settings is shut on
+  // something saved.
+  const settingsSavedRef = useRef(false);
+  useEffect(() => {
+    if (saveState === "saved") settingsSavedRef.current = true;
+    if (settingsOpen || !settingsSavedRef.current) return;
+    settingsSavedRef.current = false;
+    if (split) reloadPanes();
+  }, [saveState, settingsOpen, split]);
 
   const saveSettingsToWorkspace = async () => {
     if (saveTimerRef.current) {
@@ -2155,7 +2178,8 @@ function WorkspaceShellInner({
   useEffect(() => {
     changeHistoryLayoutRef.current = changeHistoryLayout;
     changeCssThemeRef.current = changeCssTheme;
-    openComposeRef.current = () => openCompose();
+    openComposeRef.current = () =>
+      pane === null ? openCompose() : void paneHost()?.compose(pane);
   });
 
   const toggleReadAfterSave = (val: boolean) => {
@@ -2565,7 +2589,7 @@ function WorkspaceShellInner({
       icon: <SearchIcon />,
       label: t("shell.search"),
       hint: "⌘K",
-      onSelect: () => setPaletteOpen(true),
+      onSelect: openPalette,
     },
     ...(readOnly
       ? []
@@ -2608,7 +2632,7 @@ function WorkspaceShellInner({
             blur is not being worked out behind every frame of the note. */}
         <div
           ref={drawerScrimRef}
-          className={`wsd-glass-scrim fixed inset-0 z-40 transition-[opacity,visibility] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] md:hidden ${
+          className={`wsd-outside-panes wsd-glass-scrim fixed inset-0 z-40 transition-[opacity,visibility] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] md:hidden ${
             sidebarOpen ? "visible opacity-100" : "pointer-events-none invisible opacity-0"
           }`}
           onClick={() => setSidebarOpen(false)}
@@ -2626,6 +2650,7 @@ function WorkspaceShellInner({
             // to clear it), and 90% wide — nearly the whole screen for the
             // tree, while the remaining strip keeps the backdrop reachable so a
             // tap beside the drawer dismisses it. It slides in and out.
+            "wsd-outside-panes",
             "fixed inset-y-0 left-0 z-50 flex w-[90%] flex-col transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
             // Glass, not a flat panel: on a phone this is a drawer over the
             // note, and the blur is what lets it be translucent without the
@@ -2820,18 +2845,6 @@ function WorkspaceShellInner({
           </div>
         </aside>
 
-        {/* After the sidebar, which has the same z-index, so it draws over it;
-            before every dialog, so it dims with the rest of the page. */}
-        <NoteTabs
-          owner={owner}
-          repo={repo}
-          activePath={activeNotePath}
-          // An empty or cut-short list cannot say that a note is gone.
-          paths={treeIncomplete || treeFilePaths.length === 0 ? null : treeFilePaths}
-          left={sidebarOpen ? sidebarWidth : 0}
-          onNavigate={handleNavigate}
-        />
-
         {/* Desktop sidebar resize handle */}
         {sidebarOpen && (
           <div
@@ -2848,7 +2861,7 @@ function WorkspaceShellInner({
             aria-orientation="vertical"
             aria-label={t("shell.resizeSidebar")}
             data-lit={edgeLit || undefined}
-            className={`hidden md:block relative -ml-px w-1 shrink-0 cursor-col-resize transition-colors duration-150 ${
+            className={`wsd-outside-panes hidden md:block relative -ml-px w-1 shrink-0 cursor-col-resize transition-colors duration-150 ${
               edgeLit ? "bg-blue-400/60" : "bg-transparent"
             }`}
           />
@@ -2912,7 +2925,7 @@ function WorkspaceShellInner({
             // `justify-end`: at the top right, clear of the editor's
             // formatting bar, which starts at the column's left. The sidebar's
             // toggle is not in here: it sits on the sidebar's edge (below).
-            className="pointer-events-none absolute inset-x-4 z-30 hidden items-start justify-end gap-2 transition-[transform,opacity] duration-200 ease-out md:flex"
+            className="wsd-pane-chrome pointer-events-none absolute inset-x-4 z-30 hidden items-start justify-end gap-2 transition-[transform,opacity] duration-200 ease-out md:flex"
             >
               {/* Where to go — Home, Search, New note, Today — in its own
                   stadium at the head of the cluster, drawn by the same
@@ -2985,7 +2998,7 @@ function WorkspaceShellInner({
                     and stays instant via `default: "none"`. */}
                   {/* With beta off, the graph's address shows the home board
                       instead: the graph is a beta feature. */}
-                  {atRoot || (atGraph && !beta) ? (
+                  {split ? null : atRoot || (atGraph && !beta) ? (
                     // The workspace home is the notes list (一覧), the same board
                     // the /notes route renders — not a blank "create a note"
                     // prompt. Rendered the same way /notes renders it (a direct
@@ -3009,6 +3022,21 @@ function WorkspaceShellInner({
                   )}
             </HeaderSlotContext.Provider>
           </div>
+          {/* The installed desktop app's tabs and panes. After the sidebar,
+              which has the same z-index as the tabs, so they draw over it;
+              before every dialog, so they dim with the rest of the page. */}
+          <NotePanes
+            owner={owner}
+            repo={repo}
+            // An empty or cut-short list cannot say that a note is gone.
+            paths={treeIncomplete || treeFilePaths.length === 0 ? null : treeFilePaths}
+            left={sidebarOpen ? sidebarWidth : 0}
+            onNavigate={handleNavigate}
+            onSplit={setSplit}
+            runShortcut={runShortcut}
+            onCompose={openCompose}
+          />
+          <PaneBridge />
         </div>
         {/* The desktop's sidebar toggle: a pull on the sidebar's edge —
             pressed or dragged (components/sidebar-edge-tab.tsx). */}
@@ -3050,7 +3078,7 @@ function WorkspaceShellInner({
         />
       )}
 
-      <ReminderScheduler owner={owner} repo={repo} gitRef={gitRef} />
+      {pane === null && <ReminderScheduler owner={owner} repo={repo} gitRef={gitRef} />}
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
@@ -3216,7 +3244,7 @@ function WorkspaceShellInner({
           above a bar that isn't there. That is also why the raised value is a
           class and not an inline style — an inline `bottom` would win over
           the breakpoint. */}
-      {!readOnly && (
+      {!readOnly && !split && (
         // The scale lives on this wrapper rather than on the button, because a
         // transform on the same element as a backdrop-filter cancels the
         // filter in Chromium. Moving it to an ancestor does *not* make it
@@ -3245,7 +3273,7 @@ function WorkspaceShellInner({
           // the FAB had to sit above it. They are a floating stadium beside it
           // now, on this same inset, so there is nothing left to clear — only
           // the home indicator, which no button sits on.
-          className="fixed bottom-[calc(1.5rem+var(--wsd-safe-bottom))] right-6 z-40 transition-transform duration-200 ease-out"
+          className="wsd-pane-chrome fixed bottom-[calc(1.5rem+var(--wsd-safe-bottom))] right-6 z-40 transition-transform duration-200 ease-out"
         >
           <button
             type="button"

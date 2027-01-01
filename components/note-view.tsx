@@ -64,6 +64,7 @@ import { redirectToLoginExpired } from "@/lib/auth/callback-url";
 import { isBodyDirty } from "@/lib/markdown/dirty";
 import { reconcileBase, type NoteBase } from "@/lib/workspace/note-base";
 import { rememberTabScroll, tabScroll } from "@/lib/workspace/note-tabs";
+import { paneOf, setNoteLeaver } from "@/lib/workspace/pane-window";
 import { MAX_COMMITTED_TEXT, type CommittedInfo } from "@/lib/workspace/collab";
 import { saveChord } from "@/lib/workspace/save-chord";
 import { updateIndexedNote } from "@/lib/workspace/search-index";
@@ -663,20 +664,21 @@ export function NoteView({
   // per product intent, leaving is allowed the moment the save request is sent,
   // even before its response returns. `keepalive` lets the request outlive a
   // real page unload (tab close / reload); it's a no-op for client navigation.
+  const leavingSaveRef = useRef<Promise<void> | null>(null);
   function beginLeave(keepalive = false): boolean {
     // A pending rename takes priority: commitSave always sends the current
     // draft body too, so this also covers a simultaneous body edit.
     // Not a draft's, though: a draft's first save — the one that creates it —
     // is only ever the Save the person presses, never an automatic one.
     if (titleDirty && !draftMode) {
-      void commitSave(pathForName(titleDraft.trim()), { autosave: true, keepalive });
+      leavingSaveRef.current = commitSave(pathForName(titleDraft.trim()), { autosave: true, keepalive });
       return true;
     }
     if ((!autosaveEligible && !taskCommitPending) || renamedAwayRef.current) return false;
     // Co-editing with another tab that commits: the edits are in the room
     // already, and it will commit them.
     if (collabDefers) return true;
-    void commitSave(path, { autosave: true, keepalive });
+    leavingSaveRef.current = commitSave(path, { autosave: true, keepalive });
     return true;
   }
   // Refreshed every render (like `saveRef`) so the leave listeners below — whose
@@ -776,6 +778,34 @@ export function NoteView({
           }
         : null;
   });
+
+  // Drawn again in a pane (components/note-panes.tsx), or in another one: what
+  // is written is saved first, and waited for, since it is read back there.
+  const leaveStateRef = useRef({ unsaved: false, editing: false });
+  useEffect(() => {
+    leaveStateRef.current = { unsaved: editingDirty || taskCommitPending, editing: !locked && !draftMode };
+  });
+  useEffect(() => {
+    setNoteLeaver(async () => {
+      const { unsaved, editing } = leaveStateRef.current;
+      if (unsaved) {
+        leavingSaveRef.current = null;
+        if (!beginLeaveRef.current()) return { ok: false, editing };
+        await leavingSaveRef.current;
+      }
+      return { ok: true, editing };
+    });
+    // A pane can be closed from outside it, which no unload event announces
+    // in time. Attention going to another one is when it is saved.
+    const onBlur = () => {
+      if (paneOf() !== null && leaveStateRef.current.unsaved) beginLeaveRef.current();
+    };
+    window.addEventListener("blur", onBlur);
+    return () => {
+      setNoteLeaver(null);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
 
   // On tab close / reload with uncommitted edits, best-effort save on the way
   // out (keepalive, so the request survives the unload) and let the page go.
@@ -1227,7 +1257,9 @@ export function NoteView({
   }, [path, jumpToSection]);
 
   useEffect(() => {
-    if (draftMode) return;
+    // Nor in a pane: Back there is the whole window's, and taking this entry
+    // off could take another pane's page with it.
+    if (draftMode || paneOf() !== null) return;
     if (!locked && !editHistoryPushedRef.current) {
       editHistoryPushedRef.current = true;
       window.history.pushState({ wsdEdit: Date.now() }, "");
@@ -1244,6 +1276,7 @@ export function NoteView({
     }
   }, [locked, draftMode]);
   useEffect(() => {
+    if (paneOf() !== null) return;
     function onPopState(e: PopStateEvent) {
       if (lockedRef.current) return; // not editing → allow the navigation
       // Something stacked on top of edit mode was dismissed, not edit mode

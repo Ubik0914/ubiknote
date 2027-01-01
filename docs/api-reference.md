@@ -123,9 +123,9 @@ description: UbikNote の画面が利用するサーバー API の一覧です�
 
 | ヘッダー | 値 |
 | --- | --- |
-| `Content-Security-Policy` | `default-src 'self'`・`frame-ancestors 'none'`・`object-src 'none'`・`frame-src` は埋め込みの許可リストのみ |
+| `Content-Security-Policy` | `default-src 'self'`・`frame-ancestors 'none'`（`/local` と `/workspace` の画面は `'self'`）・`object-src 'none'`・`frame-src` は埋め込みの許可リストのみ |
 | `Strict-Transport-Security` | 1 年・サブドメイン含む |
-| `X-Frame-Options` | `DENY` |
+| `X-Frame-Options` | `DENY`（`/local` と `/workspace` の画面は `SAMEORIGIN`） |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | カメラ・マイク・位置情報はいずれも不許可 |

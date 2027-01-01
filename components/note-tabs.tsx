@@ -14,12 +14,12 @@ import { flushSync } from "react-dom";
 import { useT } from "@/components/i18n";
 import { useInstalledDesktop } from "@/components/use-installed-desktop";
 import { CloseIcon } from "@/components/workspace-icons";
+import { MAIN_PANE, setNoteDrag } from "@/lib/workspace/note-panes";
 import {
   moveTabs,
   parseTabs,
   readTabsRaw,
   setTabCommands,
-  setTabsOn,
   subscribeTabs,
   tabAfterClosing,
   tabBeside,
@@ -43,7 +43,23 @@ type Props = {
   left: number;
   /** A tab was followed — the same signal a row of the file tree gives. */
   onNavigate: () => void;
+  /** The pane these are the tabs of, once the window is split
+   * (components/note-panes.tsx); null while the note is the page. */
+  pane?: {
+    id: string;
+    /** What stands for the repo's name in the record of its tabs. */
+    slot: string;
+    active: boolean;
+    /** Show a note there, or the home for null. */
+    follow: (path: string | null) => void;
+    /** Close the pane; null for the only one. */
+    close: (() => void) | null;
+  } | null;
 };
+
+// Closed tabs and where they stood, the latest last, for as long as the window
+// is open: by workspace, so what was closed in one is not reopened in another.
+const closedIn = new Map<string, { path: string; at: number }[]>();
 
 /**
  * The open notes as tabs along the top of the window, in the installed desktop
@@ -52,15 +68,23 @@ type Props = {
  * ordinary title bar: see .wsd-note-tabs in app/globals.css.
  */
 export function NoteTabs(props: Props) {
-  // Keyed: what was closed in one workspace is not reopened in another.
-  return useInstalledDesktop() ? <Tabs key={`${props.owner}/${props.repo}`} {...props} /> : null;
+  const installed = useInstalledDesktop();
+  // Keyed: each list of tabs has a strip of its own.
+  const key = `${props.owner}/${props.pane?.slot ?? props.repo}`;
+  return installed || props.pane ? <Tabs key={key} {...props} /> : null;
 }
 
-function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
+function Tabs({ owner, repo, activePath, paths, left, onNavigate, pane = null }: Props) {
   const t = useT();
+  const slot = pane?.slot ?? repo;
+  const closed = (): { path: string; at: number }[] => {
+    const key = `${owner}/${repo}`;
+    if (!closedIn.has(key)) closedIn.set(key, []);
+    return closedIn.get(key)!;
+  };
   const raw = useSyncExternalStore(
     subscribeTabs,
-    () => readTabsRaw(owner, repo),
+    () => readTabsRaw(owner, slot),
     () => "",
   );
   const known = useMemo(() => (paths === null ? null : new Set(paths)), [paths]);
@@ -69,34 +93,30 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
     [raw, known, activePath],
   );
 
-  useEffect(() => {
-    setTabsOn(true);
-    return () => setTabsOn(false);
-  }, []);
-
   // The tab being closed while its note is on screen, and where that leads. It
   // goes once the address has changed: a note with edits that cannot be saved
   // asks first, and staying there keeps its tab.
   const closing = useRef<{ path: string; to: string | null } | null>(null);
   const previous = useRef<string | null>(null);
-  // Closed tabs and where they stood, the latest last, for as long as the
-  // window is open.
-  const closedTabs = useRef<{ path: string; at: number }[]>([]);
   const remove = (list: string[], path: string) => {
     const at = list.indexOf(path);
     if (at < 0) return list;
-    closedTabs.current.push({ path, at });
+    closed().push({ path, at });
     return list.filter((p) => p !== path);
   };
   useEffect(() => {
-    const closed = closing.current;
+    const left = closing.current;
     closing.current = null;
-    updateTabs(owner, repo, (list) => {
+    updateTabs(owner, slot, (list) => {
       const next = activePath === null ? list : withTab(list, activePath, previous.current);
-      return closed && closed.to === activePath ? remove(next, closed.path) : next;
+      return left && left.to === activePath ? remove(next, left.path) : next;
     });
     previous.current = activePath;
-  }, [owner, repo, activePath]);
+    // The last tab of a pane takes the pane with it.
+    if (left && left.to === null && activePath === null) pane?.close?.();
+    // `pane` and `remove` are new on every render; only the address asks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owner, slot, activePath]);
 
   // A note or folder moved takes its tab along; a move that failed comes back.
   useEffect(() => {
@@ -106,11 +126,11 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
         if (change.owner !== owner || change.repo !== repo) return;
         if (!change.changes.some((c) => c.kind === "move")) return;
         moves.set(change.id, change.changes);
-        updateTabs(owner, repo, (list) => moveTabs(list, change.changes));
-        closedTabs.current = closedTabs.current.map(({ path, at }) => ({
-          path: moveTabs([path], change.changes)[0],
-          at,
-        }));
+        updateTabs(owner, slot, (list) => moveTabs(list, change.changes));
+        // Once for all the strips there are: a second time changes nothing.
+        for (const tab of closedIn.get(`${owner}/${repo}`) ?? []) {
+          tab.path = moveTabs([tab.path], change.changes)[0];
+        }
       },
       landed: (id) => void moves.delete(id),
       failed: (id) => {
@@ -118,18 +138,19 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
           .flatMap((c) => (c.kind === "move" ? [{ kind: "move" as const, from: c.to, to: c.from }] : []))
           .reverse();
         moves.delete(id);
-        updateTabs(owner, repo, (list) => moveTabs(list, back));
+        updateTabs(owner, slot, (list) => moveTabs(list, back));
       },
     });
-  }, [owner, repo]);
+  }, [owner, repo, slot]);
 
   // The strip's height is the page's top inset (--wsd-titlebar-h).
   const shown = tabs.length > 0;
+  const inPane = pane !== null;
   useLayoutEffect(() => {
-    if (!shown) return;
+    if (!shown || inPane) return;
     document.documentElement.setAttribute("data-note-tabs", "");
     return () => document.documentElement.removeAttribute("data-note-tabs");
-  }, [shown]);
+  }, [shown, inPane]);
 
   const stripRef = useRef<HTMLElement | null>(null);
   const homeRef = useRef<HTMLAnchorElement | null>(null);
@@ -147,27 +168,32 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
       ?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [activePath, activeShown, left]);
 
+  // Followed as a link, not pushed: the note view watches for links to save
+  // what is being written before it is left (components/note-view.tsx).
+  function follow(path: string | null) {
+    if (pane) pane.follow(path);
+    else (path === null ? homeRef.current : linkOf(path))?.click();
+  }
+
   function close(path: string) {
     if (path !== activePath) {
-      updateTabs(owner, repo, (list) => remove(list, path));
+      updateTabs(owner, slot, (list) => remove(list, path));
       return;
     }
-    // Followed as a link, not pushed: the note view watches for links to save
-    // what is being written before it is left (components/note-view.tsx).
     const to = tabAfterClosing(tabs, path);
     closing.current = { path, to };
-    (to === null ? homeRef.current : linkOf(to))?.click();
+    follow(to);
   }
 
   function reopen() {
-    for (let last = closedTabs.current.pop(); last; last = closedTabs.current.pop()) {
+    for (let last = closed().pop(); last; last = closed().pop()) {
       const { path, at } = last;
       // Opened again since, or its note is gone: the one closed before it.
       if (tabs.includes(path) || (known !== null && !known.has(path))) continue;
       closing.current = null;
       // Drawn now, so that there is a link to follow.
-      flushSync(() => updateTabs(owner, repo, (list) => withTabAt(list, path, at)));
-      linkOf(path)?.click();
+      flushSync(() => updateTabs(owner, slot, (list) => withTabAt(list, path, at)));
+      follow(path);
       return;
     }
   }
@@ -178,11 +204,17 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
   useEffect(() => {
     heading.current = null;
   }, [activePath]);
+  const commands = pane?.active ?? true;
   useEffect(() => {
+    if (!commands) return;
     setTabCommands((command) => {
       if (command === "new") return true;
       if (command === "reopen") {
         reopen();
+        return true;
+      }
+      if (command === "close" && tabs.length === 0 && pane?.close) {
+        pane.close();
         return true;
       }
       if (!shown) return false;
@@ -196,7 +228,7 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
       if (to !== null) {
         closing.current = null;
         heading.current = { to };
-        linkOf(to)?.click();
+        follow(to);
       }
       return true;
     });
@@ -205,7 +237,7 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
 
   if (!shown) return null;
   return (
-    <nav ref={stripRef} aria-label={t("tabs.label")} className="wsd-note-tabs" style={{ "--tabs-from": `${left}px` } as CSSProperties}>
+    <nav ref={stripRef} aria-label={t("tabs.label")} className="wsd-note-tabs" data-strip={pane ? undefined : MAIN_PANE} data-in-pane={pane ? "" : undefined} style={{ "--tabs-from": `${left}px` } as CSSProperties}>
       <Link ref={homeRef} href={workspaceRootHref(owner, repo)} onClick={onNavigate} hidden tabIndex={-1} />
       {tabs.map((path) => {
         const active = path === activePath;
@@ -215,6 +247,14 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
             key={path}
             className="wsd-note-tab"
             data-active={active || undefined}
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = "move";
+              // Shown a moment later: the page changing under the pointer
+              // as it starts calls the drag off.
+              setTimeout(() => setNoteDrag({ path, from: pane?.id ?? MAIN_PANE }), 0);
+            }}
+            onDragEnd={() => setTimeout(() => setNoteDrag(null), 0)}
             // The middle button closes, as it does in a browser.
             onMouseDown={(e) => {
               if (e.button === 1) e.preventDefault();
@@ -229,13 +269,17 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate }: Props) {
               data-tab={path}
               href={noteHref(owner, repo, path)}
               prefetch={false}
-              draggable={false}
               title={path}
               aria-current={active ? "page" : undefined}
               onClick={(e) => {
                 // Chosen by hand, so an earlier close that was called off at
                 // the question about unsaved edits no longer stands.
                 if (e.nativeEvent.isTrusted) closing.current = null;
+                if (pane && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                  e.preventDefault();
+                  pane.follow(path);
+                  return;
+                }
                 // A modified click opens a window of its own; this one stays.
                 if (!active && !e.metaKey && !e.ctrlKey && !e.shiftKey) onNavigate();
               }}

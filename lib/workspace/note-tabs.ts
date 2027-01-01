@@ -10,6 +10,7 @@
 // there are. What the others keep is how far they were scrolled, in memory.
 
 import { storageKey } from "@/lib/branding";
+import { paneHost } from "@/lib/workspace/pane-window";
 import { applyToPaths, type TreeChange } from "@/lib/workspace/optimistic-tree";
 
 /** More than anybody reads from a strip; the oldest go first. */
@@ -37,6 +38,12 @@ export function withTab(tabs: readonly string[], path: string, after: string | n
   const next = at < 0 ? [...tabs, path] : [...tabs.slice(0, at + 1), path, ...tabs.slice(at + 1)];
   while (next.length > MAX_NOTE_TABS) next.splice(next[0] === path ? 1 : 0, 1);
   return next;
+}
+
+/** The tabs with `path` put before the one at `at`, whether it was among them or not. */
+export function placeTab(tabs: readonly string[], path: string, at: number): string[] {
+  const before = tabs.slice(0, at).filter((p) => p !== path);
+  return [...before, path, ...tabs.slice(at).filter((p) => p !== path)];
 }
 
 /** The tabs with a closed one back where it was. */
@@ -116,6 +123,14 @@ export function updateTabs(
   for (const l of listeners) l();
 }
 
+/** A pane that is gone leaves no list behind. */
+export function dropTabs(owner: string, repo: string): void {
+  fallback.delete(keyFor(owner, repo));
+  try {
+    localStorage.removeItem(keyFor(owner, repo));
+  } catch {}
+}
+
 export function subscribeTabs(listener: () => void): () => void {
   listeners.add(listener);
   window.addEventListener("storage", listener);
@@ -146,7 +161,8 @@ export function runTabCommand(command: TabCommand): boolean {
 // Whether this window is showing tabs (components/note-tabs.tsx says). Without
 // them a note opens at its top, as it always has.
 let tabsOn = false;
-const scrolled = new Map<string, number>();
+/** Shared with the panes, which have the notes (lib/workspace/pane-window.ts). */
+export const scrolled = new Map<string, number>();
 const scrollKey = (owner: string, repo: string, path: string) => `${owner}/${repo}:${path}`;
 
 export function setTabsOn(on: boolean): void {
@@ -157,10 +173,15 @@ export function setTabsOn(on: boolean): void {
 /** Keep a note's position, 0 to 1, for as long as it has a tab. */
 export function rememberTabScroll(owner: string, repo: string, path: string, ratio: number): void {
   const key = scrollKey(owner, repo, path);
+  const host = paneHost();
+  if (host) {
+    host.scrolled.set(key, ratio);
+    return;
+  }
   if (tabsOn && parseTabs(readTabsRaw(owner, repo)).includes(path)) scrolled.set(key, ratio);
   else scrolled.delete(key);
 }
 
 export function tabScroll(owner: string, repo: string, path: string): number {
-  return scrolled.get(scrollKey(owner, repo, path)) ?? 0;
+  return (paneHost()?.scrolled ?? scrolled).get(scrollKey(owner, repo, path)) ?? 0;
 }
