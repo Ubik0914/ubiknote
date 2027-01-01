@@ -1,5 +1,6 @@
 "use client";
 
+import { setNoteDrag } from "@/lib/workspace/note-panes";
 import { loadableUrl } from "@/lib/workspace/local-media";
 import Link from "next/link";
 import { useSyncExternalStore, useRef } from "react";
@@ -572,8 +573,11 @@ export function TreeItem({
         onDragStart={() => {
           setDraggedPath(node.path);
           setDraggedIsDir(false);
+          // …or to a pane of the window (components/note-panes.tsx).
+          setTimeout(() => setNoteDrag({ path: node.path, from: null }), 0);
         }}
         onDragEnd={() => {
+          setTimeout(() => setNoteDrag(null), 0);
           setDraggedPath(null);
           setDropTargetPath(null);
         }}

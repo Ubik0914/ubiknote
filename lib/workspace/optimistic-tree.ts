@@ -16,6 +16,7 @@
 // Only paths change here. What a file holds is the note view's business, and
 // it has its own optimistic save (lib/workspace/note-base.ts).
 
+import { paneHost, paneOf } from "@/lib/workspace/pane-window";
 import type { TreeNode } from "@/lib/workspace/tree";
 import { buildFileTree } from "@/lib/workspace/tree";
 
@@ -133,16 +134,21 @@ export type PendingChange = {
   changes: TreeChange[];
 };
 
-type Listener = {
+export type TreeListener = {
   begin(change: PendingChange): void;
   landed(id: number): void;
   failed(id: number): void;
 };
 
-const listeners = new Set<Listener>();
-let nextId = 1;
+const listeners = new Set<TreeListener>();
+// Numbers of its own for each window: one hears the changes made in its panes
+// too (lib/workspace/pane-window.ts).
+let nextId = paneOf() === null ? 1 : Math.floor(Math.random() * 1e9) * 1000;
 
-export function subscribeTreeChanges(listener: Listener): () => void {
+/** For the window to hand to its panes. */
+export const treeListeners = listeners;
+
+export function subscribeTreeChanges(listener: TreeListener): () => void {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 }
@@ -157,15 +163,16 @@ export async function trackTreeChange<T>(
   changes: TreeChange[],
   write: () => Promise<T>,
 ): Promise<T> {
-  if (changes.length === 0 || listeners.size === 0) return write();
+  const told = [...listeners, ...(paneHost()?.treeListeners ?? [])];
+  if (changes.length === 0 || told.length === 0) return write();
   const change: PendingChange = { id: nextId++, owner, repo, changes };
-  for (const l of listeners) l.begin(change);
+  for (const l of told) l.begin(change);
   try {
     const result = await write();
-    for (const l of listeners) l.landed(change.id);
+    for (const l of told) l.landed(change.id);
     return result;
   } catch (e) {
-    for (const l of listeners) l.failed(change.id);
+    for (const l of told) l.failed(change.id);
     throw e;
   }
 }

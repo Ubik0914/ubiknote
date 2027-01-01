@@ -13,6 +13,7 @@ import {
   type AppKeybindings,
 } from "@/lib/axisnote/keybindings";
 import { runTabCommand } from "@/lib/workspace/note-tabs";
+import { paneHost, paneOf } from "@/lib/workspace/pane-window";
 import { workspaceRootHref } from "@/lib/workspace/workspace-ref";
 
 type Toggle = Dispatch<SetStateAction<boolean>>;
@@ -66,6 +67,7 @@ export function useWorkspaceShortcuts({
   captureFolder: string;
 }) {
   const router = useRouter();
+  const runRef = useRef<(action: KeybindingActionId) => void | boolean>(() => false);
 
   // This callback closes over the shell's sidebar state and changes every
   // render; route it through a ref so the listener effect doesn't re-subscribe.
@@ -90,7 +92,7 @@ export function useWorkspaceShortcuts({
 
   useEffect(() => {
     // `false` means there was nothing to do here: the key is left alone.
-    const handlers: Record<KeybindingActionId, () => void | boolean> = {
+    const own: Record<KeybindingActionId, () => void | boolean> = {
       search: () => setPaletteOpen((v) => !v),
       // ⌘⇧F / Ctrl+⇧F: open the sidebar's Search view (read-only, never
       // touches editor/dirty state). ⌘F stays note-local find.
@@ -126,6 +128,19 @@ export function useWorkspaceShortcuts({
       "open-settings": () => setSettingsOpen((v) => !v),
       "shortcut-help": () => tabHandlersRef.current.onShowShortcuts(),
     };
+    // Pressed in a pane, a shortcut is the window's: the palette, the sidebar
+    // and the tabs are out there (components/note-panes.tsx).
+    const pane = paneOf();
+    const handlers =
+      pane === null
+        ? own
+        : (Object.fromEntries(
+            Object.keys(own).map((a) => {
+              const action = a as KeybindingActionId;
+              return [action, () => paneHost()?.run(pane, action)];
+            }),
+          ) as typeof own);
+    runRef.current = (action) => own[action]();
 
     // Pre-parse the configured chords once per bindings change.
     const bound: { action: KeybindingActionId; chord: Chord }[] = [];
@@ -188,4 +203,7 @@ export function useWorkspaceShortcuts({
     setAccountMenuOpen,
     setProfilesOpen,
   ]);
+
+  /** Runs one as if its key had been pressed here. */
+  return runRef;
 }

@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 
 import { SpinnerIcon } from "@/components/note-view-icons";
 import { reloginAction } from "@/lib/auth/actions";
+import { paneOf } from "@/lib/workspace/pane-window";
 
 /**
  * Shown on the workspace screen when the session (or GitHub token) has lapsed.
@@ -24,6 +25,11 @@ export function WorkspaceRelogin() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the current location on mount to return here after sign-in
     setCallbackUrl(window.location.pathname + window.location.search);
+    // GitHub's sign-in cannot be shown in a pane: the window does it.
+    if (paneOf() !== null) {
+      window.parent.location.reload();
+      return;
+    }
     if (autoSubmitted.current) return;
     autoSubmitted.current = true;
     // Fire on the next frame so the hidden input reflects the callbackUrl set

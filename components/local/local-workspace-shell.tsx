@@ -28,6 +28,7 @@ import {
 } from "@/lib/workspace/local-config";
 import type { ResolvedWorkspaceConfig } from "@/lib/axisnote/workspace-config";
 import type { ThemeOption } from "@/lib/workspace/settings-types";
+import { paneOf } from "@/lib/workspace/pane-window";
 import { readLastWorkspace } from "@/lib/workspace/last-workspace";
 
 // Client wrapper that drives the real <WorkspaceShell> from the local store. It
@@ -104,7 +105,8 @@ function LocalWorkspaceShellInner({
     if (!chosen) return;
     if (checkedInitialRedirect.current) return;
     checkedInitialRedirect.current = true;
-    if (pathname !== "/local") return;
+    // A pane says which page it is for: the home, here.
+    if (pathname !== "/local" || paneOf() !== null) return;
     const last = readLastWorkspace();
     // Only when the last workspace was this one.
     if (last?.owner === LOCAL_OWNER && last.repo === LOCAL_REPO && last.notePath) {

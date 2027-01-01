@@ -18,7 +18,7 @@ import { EMBED_FRAME_ORIGINS } from "./lib/markdown/link-embed";
 // images (GitHub raw/attachments, avatars); restricting to a host list would
 // break them. That means a note can still reveal a reader's IP to an external
 // image host, which is inherent to rendering external images at all.
-const cspWith = (formAction: string) => [
+const cspWith = (formAction: string, framedBy = "'none'") => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   // KaTeX/CodeMirror/styled-jsx set element styles and inject <style> tags.
@@ -45,10 +45,14 @@ const cspWith = (formAction: string) => [
   "object-src 'none'",
   "base-uri 'self'",
   `form-action ${formAction}`,
-  "frame-ancestors 'none'",
+  `frame-ancestors ${framedBy}`,
 ].join("; ");
 
 const csp = cspWith("'self'");
+
+// A workspace split into panes shows its own pages in frames of its own
+// (components/note-panes.tsx). Only these pages, and only for this origin.
+const workspaceCsp = cspWith("'self'", "'self'");
 
 // The OAuth consent screen is the one page that must hand the browser off to
 // another origin. Its form posts same-origin (to /oauth/authorize/decision),
@@ -83,6 +87,38 @@ const csp = cspWith("'self'");
 const consentCsp = cspWith(
   "'self' https: http://127.0.0.1:* http://[::1]:* http://localhost:*",
 );
+
+/** What every page is sent with. */
+const pageHeaders = (policy: string, frameOptions: "DENY" | "SAMEORIGIN") => [
+  // Ask for the one client hint this app uses: the OS light/dark
+  // setting, so app/manifest.ts can hand an installed app a splash
+  // screen in the right colour instead of white at every launch.
+  // `Critical-CH` makes the browser retry the first navigation with
+  // the hint attached, so it is right from the very first visit
+  // rather than from the second.
+  { key: "Accept-CH", value: "Sec-CH-Prefers-Color-Scheme" },
+  { key: "Critical-CH", value: "Sec-CH-Prefers-Color-Scheme" },
+  // Full CSP (see `csp` above). X-Frame-Options doubles the
+  // frame-ancestors directive for older-browser coverage.
+  { key: "Content-Security-Policy", value: policy },
+  { key: "X-Frame-Options", value: frameOptions },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Pin browsers to HTTPS. Ignored on plain-HTTP responses (local
+  // dev), so it's safe to send unconditionally.
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=31536000; includeSubDomains",
+  },
+  // Nothing here asks for a device. The camera was open to this origin
+  // for the book-barcode scanner; that feature is gone, so the policy
+  // goes back to denying all three — `camera=()` denies it to the page
+  // itself, not merely to embeds.
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+];
 
 /** The release this build is: package.json's version (see docs/changelog.md). */
 const APP_VERSION: string = (() => {
@@ -307,38 +343,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:path((?!oauth/authorize$|api/github/asset$).*)",
-        headers: [
-          // Ask for the one client hint this app uses: the OS light/dark
-          // setting, so app/manifest.ts can hand an installed app a splash
-          // screen in the right colour instead of white at every launch.
-          // `Critical-CH` makes the browser retry the first navigation with
-          // the hint attached, so it is right from the very first visit
-          // rather than from the second.
-          { key: "Accept-CH", value: "Sec-CH-Prefers-Color-Scheme" },
-          { key: "Critical-CH", value: "Sec-CH-Prefers-Color-Scheme" },
-          // Full CSP (see `csp` above). X-Frame-Options doubles the
-          // frame-ancestors directive for older-browser coverage.
-          { key: "Content-Security-Policy", value: csp },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // Pin browsers to HTTPS. Ignored on plain-HTTP responses (local
-          // dev), so it's safe to send unconditionally.
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=31536000; includeSubDomains",
-          },
-          // Nothing here asks for a device. The camera was open to this origin
-          // for the book-barcode scanner; that feature is gone, so the policy
-          // goes back to denying all three — `camera=()` denies it to the page
-          // itself, not merely to embeds.
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-        ],
+        source: "/:path((?!oauth/authorize$|api/github/asset$|local$|local/|workspace$|workspace/).*)",
+        headers: pageHeaders(csp, "DENY"),
       },
+      ...["/local/:path*", "/workspace/:path*"].map((source) => ({
+        source,
+        headers: pageHeaders(workspaceCsp, "SAMEORIGIN"),
+      })),
       {
         // The service worker must always be revalidated so clients pick up a
         // new version promptly instead of running a stale cached copy.

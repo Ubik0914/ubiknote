@@ -331,6 +331,8 @@
 
 .wsd-note-tabs {
   position: fixed;
+  /* The layer it is in lets the page beneath it be pressed. */
+  pointer-events: auto;
   top: env(titlebar-area-y, 0px);
   /* Over the note's column, clear of the window's buttons on the left. */
   --tabs-left: max(env(titlebar-area-x, 0px), var(--tabs-from, 0px));
@@ -400,6 +402,138 @@
 .wsd-note-tab :is(a, button):focus-visible {
   outline: 2px solid var(--color-blue-500);
   outline-offset: -2px;
+}
+
+/* A tab being dragged: the title bar's strip takes the drop, not the window. */
+:root[data-note-drag] .wsd-titlebar-drag {
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
+/* The window split into panes (components/note-panes.tsx). Each has its tabs
+   and, under them, a frame; those along the top have theirs in the title bar,
+   like the tabs of an unsplit window. */
+.wsd-pane {
+  --strip-h: 28px;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+}
+.wsd-pane[hidden] {
+  display: none;
+}
+.wsd-pane[data-top] {
+  --strip-h: max(28px, var(--wsd-titlebar-h));
+}
+.wsd-pane iframe {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+}
+.wsd-pane-strip {
+  position: relative;
+  flex: none;
+  height: var(--strip-h);
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+/* Clear of the window's own buttons, on either side, and with some of the
+   strip left to hold the window by. */
+.wsd-pane[data-top] .wsd-pane-strip {
+  padding-left: max(0px, env(titlebar-area-x, 0px) - var(--pane-left));
+  padding-right: max(
+    0px,
+    var(--pane-right) - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)
+  );
+}
+@media (display-mode: window-controls-overlay) {
+  .wsd-pane[data-top] .wsd-note-tabs {
+    width: calc(100% - 3rem);
+  }
+}
+.wsd-pane[data-active] .wsd-pane-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 2px;
+  background: var(--color-blue-500);
+  pointer-events: none;
+}
+.wsd-note-tabs[data-in-pane] {
+  position: static;
+  width: 100%;
+  height: 100%;
+  background: none;
+  box-shadow: none;
+}
+.wsd-pane:not([data-active]) .wsd-note-tab[data-active] {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: var(--wsd-ink-muted);
+}
+.wsd-pane-border {
+  position: absolute;
+  z-index: 10;
+  touch-action: none;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+.wsd-pane-border[data-dir="row"] {
+  width: 9px;
+  margin-left: -4px;
+  cursor: col-resize;
+}
+.wsd-pane-border[data-dir="column"] {
+  height: 9px;
+  margin-top: -4px;
+  cursor: row-resize;
+}
+.wsd-pane-border::before {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+.wsd-pane-border[data-dir="column"]::before {
+  inset: 4px 0;
+}
+.wsd-pane-border:is(:hover, :active)::before {
+  background: var(--color-blue-500);
+}
+.wsd-drop-area {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-blue-500);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-blue-500) 22%, transparent);
+  pointer-events: none;
+}
+.wsd-drop-area span {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--color-blue-600);
+  color: white;
+  font-size: 12px;
+}
+.wsd-drop-line {
+  position: absolute;
+  background: var(--color-blue-500);
+  pointer-events: none;
+}
+
+/* In a pane: the page alone. What the window has is not drawn again, and only
+   the active pane has its buttons. Set before the first paint (app/layout.tsx). */
+:root[data-note-pane] {
+  --wsd-titlebar-h: 0px !important;
+}
+:root[data-note-pane] :is(.wsd-outside-panes, .wsd-titlebar-drag, .wsd-edge-tab-rail) {
+  display: none !important;
+}
+:root[data-note-pane]:not([data-pane-active]) .wsd-pane-chrome {
+  visibility: hidden;
 }
 
 /* The docs site's typography (lib/docs/appearance.ts puts this class on <html>

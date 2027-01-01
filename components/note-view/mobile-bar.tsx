@@ -93,7 +93,7 @@ export function NoteMobileBar(props: NoteMobileBarProps) {
           // A full-width row, `h-14` tall, with the pill absolutely placed
           // inside it. The row is wider than the pill, so it passes taps
           // through and only the pill itself takes them.
-          className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+var(--wsd-safe-bottom))] z-40 h-14 md:hidden"
+          className="wsd-pane-chrome pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+var(--wsd-safe-bottom))] z-40 h-14 md:hidden"
         >
         {/* Reading, this is one centred pill of three buttons. Editing, it
             becomes Save alone at the left edge, mirroring the FAB's switch back
