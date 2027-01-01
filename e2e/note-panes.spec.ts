@@ -17,10 +17,24 @@ const pane = (page: Page, name: string) =>
 const active = (page: Page) => page.locator(".wsd-pane[data-active] [aria-current]");
 const tab = (page: Page, name: string) => page.locator(".wsd-note-tab", { hasText: new RegExp(`^${name}$`) });
 const body = (p: Locator) => p.locator("iframe").contentFrame();
+/** Every pane's tabs, the panes from left to right and then down. */
+const strips = (page: Page) =>
+  panes(page).evaluateAll((all) =>
+    all
+      .map((el) => ({ r: el.getBoundingClientRect(), tabs: Array.from(el.querySelectorAll(".wsd-note-tab"), (t) => t.textContent) }))
+      .sort((a, b) => a.r.left - b.r.left || a.r.top - b.r.top)
+      .map((p) => p.tabs.join(" ")),
+  );
+/** The panes have stopped moving. */
+const settled = (page: Page) =>
+  expect
+    .poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.id === "wsd-pane").length))
+    .toBe(0);
 const SIDES = { left: [0.05, 0.5], right: [0.95, 0.5], top: [0.5, 0.12], bottom: [0.5, 0.95], middle: [0.5, 0.5] };
 
 /** Drag to a place in `to`, given as shares of its box. */
 async function drag(page: Page, what: Locator, to: Locator, at: keyof typeof SIDES) {
+  await settled(page);
   const a = (await what.boundingBox())!;
   const b = (await to.boundingBox())!;
   const x = b.x + b.width * SIDES[at][0];
@@ -61,6 +75,7 @@ test("a tab dropped on a side splits the window, as often as there is room", asy
 
   await drop(page, tab(page, "B"), pane(page, "C"), "bottom");
   await expect(panes(page)).toHaveCount(3);
+  await settled(page);
   const c = (await pane(page, "C").boundingBox())!;
   const b = (await pane(page, "B").boundingBox())!;
   expect(Math.abs(c.height - b.height)).toBeLessThan(2);
@@ -96,7 +111,7 @@ test("the pane last pressed is the one the tree and the keys act on", async ({ p
   // One open elsewhere is shown where it is.
   await tree.getByRole("link", { name: "A" }).click();
   await expect(active(page)).toHaveText("A");
-  await expect(panes(page).locator(".wsd-note-tab")).toHaveText(["B", "D", "C", "A"]);
+  await expect.poll(() => strips(page)).toEqual(["B D C", "A"]);
 
   // The last tab closes the pane.
   await page.keyboard.press("Control+w");
@@ -115,7 +130,7 @@ test("tabs are put in order, and moved to another pane", async ({ page }) => {
   await expect(panes(page)).toHaveCount(2);
   await drop(page, tab(page, "B"), pane(page, "A"), "middle");
   await expect(active(page)).toHaveText("B");
-  await expect(panes(page).nth(1).locator(".wsd-note-tab")).toHaveText(["A", "B"]);
+  await expect.poll(() => strips(page)).toEqual(["C", "A B"]);
   // The last one leaving takes its pane with it.
   await drop(page, tab(page, "C"), tab(page, "A"), "left");
   await expect(panes(page)).toHaveCount(1);
@@ -136,6 +151,7 @@ test("the border moves, keeps both readable, and evens out", async ({ page }) =>
   await expect(panes(page)).toHaveCount(2);
   const width = async (name: string) => (await pane(page, name).boundingBox())!.width;
   const border = page.getByRole("separator", { name: "Resize panes" });
+  await settled(page);
   const b = (await border.boundingBox())!;
   const even = await width("C");
   await page.mouse.move(b.x + b.width / 2, 400);
@@ -174,7 +190,7 @@ test("search and renaming from inside a pane reach the window", async ({ page })
   await expect(page.getByText("Welcome.md", { exact: true }).last()).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(active(page)).toHaveText("Welcome");
-  await expect(panes(page).first().locator(".wsd-note-tab")).toHaveText(["B", "C", "Welcome"]);
+  await expect.poll(() => strips(page)).toEqual(["B C Welcome", "A"]);
 
   // The title, in the pane's own editor.
   const d = body(pane(page, "Welcome"));
@@ -190,12 +206,12 @@ test("search and renaming from inside a pane reach the window", async ({ page })
 
   // A pane left on the home opens there again.
   await page.keyboard.press("Escape");
-  await panes(page).first().locator("iframe").contentFrame().getByRole("button", { name: "Home" }).first().click();
+  await body(pane(page, "Renamed")).getByRole("button", { name: "Home" }).first().click();
   await expect(page).toHaveURL(/\/local$/);
-  await body(panes(page).nth(1)).getByText("Text of A").click();
+  await body(pane(page, "A")).getByText("Text of A").click();
   await page.reload();
-  await expect(body(panes(page).nth(1)).getByText("Text of A")).toBeVisible();
-  await expect(panes(page).first().locator("[aria-current]")).toHaveCount(0);
+  await expect(body(pane(page, "A")).getByText("Text of A")).toBeVisible();
+  await expect(panes(page).locator("[aria-current]")).toHaveText(["A"]);
 });
 
 test("only a workspace's own pages may be framed, and only by this site", async ({ request }) => {
@@ -204,4 +220,66 @@ test("only a workspace's own pages may be framed, and only by this site", async 
   expect(await policy("/local")).toContain("frame-ancestors 'self'");
   expect(await policy("/docs")).toContain("frame-ancestors 'none'");
   expect(await policy("/login")).toContain("frame-ancestors 'none'");
+});
+
+/** The frames kept out of sight, by the note each has drawn. */
+const spares = (page: Page) =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLIFrameElement>('[data-away="spare"] iframe'), (f) => {
+      const text = f.contentDocument?.querySelector("article.websidian-prose")?.textContent ?? "";
+      return /Text of (\w)/.exec(text)?.[1] ?? "";
+    }).sort(),
+  );
+
+test("the open tabs are ready out of sight, and a split shows them without loading", async ({ page }) => {
+  await expect.poll(() => spares(page), { timeout: 30_000 }).toEqual(["A", "B", "C"]);
+  // Nobody has looked at them: what was viewed last is still the page's note.
+  const views = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.includes("homeViews"))!;
+    return Object.entries(JSON.parse(localStorage.getItem(key)!) as Record<string, number>).sort((a, b) => b[1] - a[1])[0][0];
+  });
+  expect(views).toBe("C.md");
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("IFRAME");
+
+  // Marked, so that one loaded again would be told apart.
+  await page.evaluate(() => {
+    for (const f of document.querySelectorAll("iframe")) (f.contentWindow as Window & { kept?: boolean }).kept = true;
+  });
+  await drop(page, tab(page, "A"), content(page), "right");
+  await expect(panes(page)).toHaveCount(2);
+  await expect(body(pane(page, "A")).getByText("Text of A")).toBeVisible();
+  const kept = () =>
+    page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLIFrameElement>(".wsd-pane:not([data-away]) iframe"),
+        (f) => (f.contentWindow as Window & { kept?: boolean }).kept === true,
+      ),
+    );
+  expect(await kept()).toEqual([true, true]);
+
+  // The note on screen split off takes its frame along; the next one was ready.
+  await drop(page, tab(page, "C"), pane(page, "C"), "bottom");
+  await expect(panes(page)).toHaveCount(3);
+  await expect(body(pane(page, "B")).getByText("Text of B")).toBeVisible();
+  expect(await kept()).toEqual([true, true, true]);
+});
+
+test("a note written since it was made ready is shown as it is now", async ({ page }) => {
+  await expect.poll(() => spares(page), { timeout: 30_000 }).toEqual(["A", "B", "C"]);
+  await page.goto("/local/note/C.md?edit=1");
+  await expect.poll(() => spares(page), { timeout: 30_000 }).toEqual(["A", "B", "C"]);
+  await page.locator(".cm-content").getByText("Text of C").click();
+  await page.keyboard.type("newer ");
+  await page.keyboard.press("Escape");
+  await drop(page, tab(page, "A"), content(page), "right");
+  await expect(panes(page)).toHaveCount(2);
+  await expect(body(pane(page, "C")).getByText("newer")).toBeVisible();
+  await expectFile(page, "C.md", (t) => t?.includes("newer") ?? false);
+});
+
+test("a closed tab is not kept ready", async ({ page }) => {
+  await expect.poll(() => spares(page), { timeout: 30_000 }).toEqual(["A", "B", "C"]);
+  await tab(page, "B").hover();
+  await tab(page, "B").getByRole("button").click();
+  await expect.poll(() => spares(page), { timeout: 15_000 }).toEqual(["A", "C"]);
 });

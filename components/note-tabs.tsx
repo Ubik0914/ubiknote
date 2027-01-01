@@ -12,9 +12,10 @@ import {
 import { flushSync } from "react-dom";
 
 import { useT } from "@/components/i18n";
+import { shiftTab } from "@/components/pane-motion";
 import { useInstalledDesktop } from "@/components/use-installed-desktop";
 import { CloseIcon } from "@/components/workspace-icons";
-import { MAIN_PANE, setNoteDrag } from "@/lib/workspace/note-panes";
+import { MAIN_PANE, noteDrag, setNoteDrag, subscribeNoteDrag } from "@/lib/workspace/note-panes";
 import {
   moveTabs,
   parseTabs,
@@ -168,6 +169,22 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate, pane = null }:
       ?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [activePath, activeShown, left]);
 
+  // One opened, closed or put elsewhere: the others make room, or close up.
+  const stood = useRef<Map<string, number> | null>(null);
+  useLayoutEffect(() => {
+    const before = stood.current;
+    const now = new Map<string, number>();
+    for (const a of stripRef.current?.querySelectorAll<HTMLElement>("a[data-tab]") ?? []) {
+      const el = a.parentElement!;
+      const path = a.dataset.tab!;
+      now.set(path, el.offsetLeft);
+      const was = before?.get(path);
+      if (before && was !== el.offsetLeft) shiftTab(el, was === undefined ? null : was - el.offsetLeft);
+    }
+    stood.current = now;
+  }, [tabs]);
+  const dragging = useSyncExternalStore(subscribeNoteDrag, noteDrag, () => null);
+
   // Followed as a link, not pushed: the note view watches for links to save
   // what is being written before it is left (components/note-view.tsx).
   function follow(path: string | null) {
@@ -247,6 +264,7 @@ function Tabs({ owner, repo, activePath, paths, left, onNavigate, pane = null }:
             key={path}
             className="wsd-note-tab"
             data-active={active || undefined}
+            data-dragging={(dragging?.path === path && dragging.from === (pane?.id ?? MAIN_PANE)) || undefined}
             draggable
             onDragStart={(e) => {
               e.dataTransfer.effectAllowed = "move";

@@ -1,12 +1,13 @@
 "use client";
 
 import { typeSeed } from "@/lib/workspace/note-types";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { NoteAside } from "@/components/note-aside";
 import { NoteMissing } from "@/components/note-missing";
 import { NoteView } from "@/components/note-view";
 import { NoteSkeleton } from "@/components/skeletons";
+import { usePaneAwake } from "@/components/use-pane-awake";
 import { buildOutline } from "@/lib/markdown/outline";
 import {
   LOCAL_BRANCH,
@@ -103,6 +104,24 @@ export function LocalNote({ path, isDraft = false, inbox = false, template, seed
     };
   }, [path, isDraft, template, seedType]);
 
+  // Opened out of sight and now shown: read again if it was written meanwhile,
+  // by another window or in the folder itself.
+  const awake = usePaneAwake();
+  const openedAsleep = useRef(!awake);
+  const [reading, setReading] = useState(0);
+  useEffect(() => {
+    if (!awake || !openedAsleep.current) return;
+    openedAsleep.current = false;
+    // Not read yet, so about to be; or opened for writing, which is only done
+    // for a split and read for it. Drawing that again would lose what is typed.
+    if (content === null || window.location.search.includes("edit=1")) return;
+    void getFile(path).then((now) => {
+      if (now === null || now === content) return;
+      setContent(now);
+      setReading((n) => n + 1);
+    });
+  }, [awake, path, content]);
+
   const body = useMemo(() => stripFrontmatter(content ?? ""), [content]);
   const outline = useMemo(() => buildOutline(body), [body]);
   const stats = useMemo(() => {
@@ -130,6 +149,7 @@ export function LocalNote({ path, isDraft = false, inbox = false, template, seed
     <>
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <NoteView
+          key={reading}
           owner={LOCAL_OWNER}
           repo={LOCAL_REPO}
           path={path}

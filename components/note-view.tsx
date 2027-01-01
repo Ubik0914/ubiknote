@@ -48,6 +48,7 @@ import { useWorkspaceNotes } from "@/components/use-workspace-notes";
 import { aliasesByPath, aliasMap } from "@/lib/workspace/aliases";
 import { type NoteEmbedScope } from "@/components/note-embed";
 import { usePresence } from "@/components/use-presence";
+import { usePaneAwake } from "@/components/use-pane-awake";
 import { useCollab } from "@/components/use-collab";
 import {
   ConflictPrompt,
@@ -64,7 +65,7 @@ import { redirectToLoginExpired } from "@/lib/auth/callback-url";
 import { isBodyDirty } from "@/lib/markdown/dirty";
 import { reconcileBase, type NoteBase } from "@/lib/workspace/note-base";
 import { rememberTabScroll, tabScroll } from "@/lib/workspace/note-tabs";
-import { paneOf, setNoteLeaver } from "@/lib/workspace/pane-window";
+import { onPaneWake, paneHost, paneOf, setNoteLeaver } from "@/lib/workspace/pane-window";
 import { MAX_COMMITTED_TEXT, type CommittedInfo } from "@/lib/workspace/collab";
 import { saveChord } from "@/lib/workspace/save-chord";
 import { updateIndexedNote } from "@/lib/workspace/search-index";
@@ -182,11 +183,19 @@ export function NoteView({
   const path = createdPath ?? routePath;
   const draftMode = routeDraft && !createdPath;
 
+  // Opened before anybody asked for it (components/note-panes.tsx).
+  const awake = usePaneAwake();
+  const [openedAsleep] = useState(!awake);
+  useEffect(() => {
+    const pane = paneOf();
+    if (pane !== null) paneHost()?.ready(pane);
+  }, [path]);
+
   // The home's "recently viewed" and "past notes" (components/home): when this
   // note was last opened on this device. A draft is not a note yet.
   useEffect(() => {
-    if (!draftMode) recordView(owner, repo, path);
-  }, [owner, repo, path, draftMode]);
+    if (!draftMode && awake) recordView(owner, repo, path);
+  }, [owner, repo, path, draftMode, awake]);
   // The note is always an editable surface (Notion-like): there is no separate
   // read-only view mode. Existing notes autosave; new notes (drafts) still take
   // an explicit name-and-save.
@@ -515,7 +524,7 @@ export function NoteView({
     sha: effectiveSha ?? null,
     login: presenceLogin,
     enabled:
-      !draftMode && !readOnly && !!presenceLogin && capabilitiesFor(owner, repo).sharing,
+      awake && !draftMode && !readOnly && !!presenceLogin && capabilitiesFor(owner, repo).sharing,
     onVersionNews: () => {
       if (saveInFlightRef.current) return;
       const mine = effectiveShaRef.current;
@@ -542,6 +551,7 @@ export function NoteView({
     login: presenceLogin,
     editing: !locked,
     enabled:
+      awake &&
       !draftMode &&
       !readOnly &&
       !!presenceLogin &&
@@ -610,8 +620,9 @@ export function NoteView({
     readVersion: () => apiReadVersion(owner, repo, branch, path),
     currentVersion: effectiveSha ?? null,
     onMoved: () => router.refresh(),
-    enabled: !draftMode && capabilitiesFor(owner, repo).sharing,
+    enabled: awake && !draftMode && capabilitiesFor(owner, repo).sharing,
     paused: saving,
+    atOnce: openedAsleep,
   });
 
   // Starting to edit a note somebody else is already editing says so first.
@@ -782,11 +793,13 @@ export function NoteView({
   // Drawn again in a pane (components/note-panes.tsx), or in another one: what
   // is written is saved first, and waited for, since it is read back there.
   const leaveStateRef = useRef({ unsaved: false, editing: false });
+  const rememberScrollRef = useRef(() => {});
   useEffect(() => {
     leaveStateRef.current = { unsaved: editingDirty || taskCommitPending, editing: !locked && !draftMode };
   });
   useEffect(() => {
     setNoteLeaver(async () => {
+      rememberScrollRef.current();
       const { unsaved, editing } = leaveStateRef.current;
       if (unsaved) {
         leavingSaveRef.current = null;
@@ -1098,12 +1111,31 @@ export function NoteView({
   lockedRef.current = locked;
 
   // Leaving: a layout effect, whose cleanup still finds the scroller mounted.
-  useLayoutEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    const remember = () => {
       const el = lockedRef.current ? readScrollRef.current : editScrollRef.current;
       const max = el ? el.scrollHeight - el.clientHeight : 0;
       if (el) rememberTabScroll(owner, repo, path, max > 0 ? el.scrollTop / max : 0);
-    },
+    };
+    rememberScrollRef.current = remember;
+    return remember;
+  }, [owner, repo, path]);
+  // Shown after all: where it was being read, in the size it has now.
+  useEffect(
+    () =>
+      onPaneWake(() => {
+        const ratio = tabScroll(owner, repo, path);
+        scrollRatioRef.current = ratio;
+        const scroll = () => {
+          const el = lockedRef.current ? readScrollRef.current : editScrollRef.current;
+          if (el) el.scrollTop = ratio * (el.scrollHeight - el.clientHeight);
+        };
+        scroll();
+        requestAnimationFrame(() => {
+          scroll();
+          if (!lockedRef.current) editorRef.current?.focus();
+        });
+      }),
     [owner, repo, path],
   );
   const needsNameRef = useRef(needsName);

@@ -43,6 +43,7 @@ import {
   type StoredFolder,
 } from "@/lib/workspace/local-store-fs";
 import { emit } from "@/lib/workspace/events";
+import { LOCAL_OWNER, LOCAL_REPO } from "@/lib/workspace/workspace-ref";
 import {
   currentFolder,
   recentFirst,
@@ -69,6 +70,12 @@ function isBrowser(): boolean {
  */
 function notifyChange(): void {
   emit("store-changed");
+}
+
+/** The same, after notes were written: those that are open elsewhere are read again. */
+function notifyWritten(paths: readonly string[] | "all"): void {
+  notifyChange();
+  emit("notes-written", { owner: LOCAL_OWNER, repo: LOCAL_REPO, paths });
 }
 
 export type { LocalBackendKind, RememberedFolder } from "@/lib/workspace/local-store-choice";
@@ -542,7 +549,7 @@ export async function putFile(path: string, content: string): Promise<void> {
     }
     if (paths && !paths.includes(path)) pathsSnap = [...paths, path];
   });
-  notifyChange();
+  notifyWritten([path]);
 }
 
 export async function fileExists(path: string): Promise<boolean> {
@@ -571,7 +578,7 @@ export async function moveDir(
 ): Promise<Array<[string, string]>> {
   const moved = await active.moveDir(oldDir, newDir);
   dropSnapshot();
-  notifyChange();
+  notifyWritten("all");
   return moved;
 }
 
@@ -586,7 +593,7 @@ export async function renameFile(oldPath: string, newPath: string): Promise<void
     }
     if (paths) pathsSnap = [...paths.filter((p) => p !== oldPath && p !== newPath), newPath];
   });
-  notifyChange();
+  notifyWritten([oldPath, newPath]);
 }
 
 /**

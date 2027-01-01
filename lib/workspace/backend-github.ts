@@ -37,6 +37,7 @@ async function failure(res: Response, fallback: string): Promise<BatchApiError> 
 function afterWrite(owner: string, repo: string, branch: string, paths: string[] | "all"): void {
   notifyPublishTouched(owner, repo, branch, paths);
   emit("workspace-write", { owner, repo, branch });
+  emit("notes-written", { owner, repo, paths });
 }
 
 function fileQuery(owner: string, repo: string, ref: string, path: string): string {

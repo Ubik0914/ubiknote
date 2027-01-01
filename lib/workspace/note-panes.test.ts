@@ -77,11 +77,11 @@ describe("parseLayout", () => {
     const root = splitPane("a", "a", "right", "b");
     const l = raw({ root, active: "b", hrefs: { a: "/local/note/A.md", b: "/local" } })!;
     expect(l.active).toBe("b");
-    expect(l.panes.a).toEqual({ src: "/local/note/A.md", href: "/local/note/A.md" });
+    expect(l.panes.a).toEqual({ href: "/local/note/A.md", frame: "a" });
   });
   it("opens no address from outside the workspace, and refuses what it cannot draw", () => {
-    expect(raw({ root: "a", active: "a", hrefs: { a: "javascript:alert(1)" } })!.panes.a.src).toBe("/local");
-    expect(raw({ root: "a", active: "x", hrefs: { a: "/localhost" } })!.panes.a.src).toBe("/local");
+    expect(raw({ root: "a", active: "a", hrefs: { a: "javascript:alert(1)" } })!.panes.a.href).toBe("/local");
+    expect(raw({ root: "a", active: "x", hrefs: { a: "/localhost" } })!.panes.a.href).toBe("/local");
     expect(raw({ root: { dir: "row", parts: ["a", "a"], sizes: [0.5, 0.5] } })).toBeNull();
     expect(raw({ root: { dir: "row", parts: ["a"], sizes: [1] } })).toBeNull();
     expect(parseLayout("{", "/local")).toBeNull();

@@ -363,8 +363,15 @@
   border-radius: 6px 6px 0 0;
   color: var(--wsd-ink-muted);
   font-size: 12px;
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out,
+    opacity 140ms ease-out;
   app-region: no-drag;
   -webkit-app-region: no-drag;
+}
+.wsd-note-tab[data-dragging] {
+  opacity: 0.4;
 }
 .wsd-note-tab:hover {
   background: color-mix(in srgb, currentColor 8%, transparent);
@@ -418,10 +425,21 @@
   position: absolute;
   display: flex;
   flex-direction: column;
+  z-index: 1;
   background: var(--background);
 }
-.wsd-pane[hidden] {
-  display: none;
+/* Notes open out of sight, and a pane just closed, which fades under those
+   that take its room. Not display: none, so that they are laid out. */
+.wsd-pane[data-away] {
+  z-index: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.wsd-pane[data-away="gone"] {
+  opacity: 0;
+  transition:
+    opacity 180ms ease-out,
+    visibility 0s 180ms;
 }
 .wsd-pane[data-top] {
   --strip-h: max(28px, var(--wsd-titlebar-h));
@@ -452,14 +470,23 @@
     width: calc(100% - 3rem);
   }
 }
-.wsd-pane[data-active] .wsd-pane-strip::before {
+.wsd-pane-strip::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
   height: 2px;
   background: var(--color-blue-500);
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform 260ms var(--wsd-ease-out),
+    opacity 160ms ease-out;
   pointer-events: none;
+}
+.wsd-pane[data-active] .wsd-pane-strip::before {
+  transform: none;
+  opacity: 1;
 }
 .wsd-note-tabs[data-in-pane] {
   position: static;
@@ -494,12 +521,19 @@
   position: absolute;
   inset: 0 4px;
   background: color-mix(in srgb, var(--foreground) 16%, transparent);
+  transition:
+    background-color 140ms ease-out,
+    transform 140ms ease-out;
 }
 .wsd-pane-border[data-dir="column"]::before {
   inset: 4px 0;
 }
 .wsd-pane-border:is(:hover, :active)::before {
   background: var(--color-blue-500);
+  transform: scaleX(3);
+}
+.wsd-pane-border[data-dir="column"]:is(:hover, :active)::before {
+  transform: scaleY(3);
 }
 .wsd-drop-area {
   position: absolute;
@@ -520,8 +554,59 @@
 }
 .wsd-drop-line {
   position: absolute;
+  border-radius: 1px;
   background: var(--color-blue-500);
   pointer-events: none;
+}
+@keyframes wsdDropIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes wsdDropWait {
+  50% {
+    opacity: 0.55;
+  }
+}
+/* A drop's mark glides from one place to the next, and is what the new pane
+   comes in over. Nobody who asks for less motion gets any of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .wsd-drop-area,
+  .wsd-drop-line {
+    transition:
+      left 200ms var(--wsd-ease-out),
+      top 200ms var(--wsd-ease-out),
+      width 200ms var(--wsd-ease-out),
+      height 200ms var(--wsd-ease-out);
+    animation: wsdDropIn 160ms var(--wsd-ease-out);
+  }
+  .wsd-drop-area span {
+    animation: wsdDropIn 180ms var(--wsd-ease-out);
+  }
+  .wsd-drop-area[data-landing="waiting"] {
+    animation: wsdDropWait 900ms ease-in-out 200ms infinite;
+  }
+  .wsd-drop-area[data-landing="done"] {
+    animation: none;
+  }
+  .wsd-pane-border {
+    animation: wsdDropFade 200ms 120ms both ease-out;
+  }
+}
+@keyframes wsdDropFade {
+  from {
+    opacity: 0;
+  }
+}
+.wsd-drop-area[data-landing="done"] {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.wsd-pane, .wsd-pane-strip::before, .wsd-pane-border::before, .wsd-note-tab, .wsd-drop-area) {
+    transition: none !important;
+  }
 }
 
 /* In a pane: the page alone. What the window has is not drawn again, and only

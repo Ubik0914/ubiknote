@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { SpinnerIcon } from "@/components/note-view-icons";
+import { usePaneAwake } from "@/components/use-pane-awake";
 import { reloginAction } from "@/lib/auth/actions";
 import { paneOf } from "@/lib/workspace/pane-window";
 
@@ -21,13 +22,15 @@ export function WorkspaceRelogin() {
   const [callbackUrl, setCallbackUrl] = useState("/");
   const formRef = useRef<HTMLFormElement>(null);
   const autoSubmitted = useRef(false);
+  const awake = usePaneAwake();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the current location on mount to return here after sign-in
     setCallbackUrl(window.location.pathname + window.location.search);
     // GitHub's sign-in cannot be shown in a pane: the window does it.
+    // Not for a note nobody has asked to see yet.
     if (paneOf() !== null) {
-      window.parent.location.reload();
+      if (awake) window.parent.location.reload();
       return;
     }
     if (autoSubmitted.current) return;
@@ -35,7 +38,7 @@ export function WorkspaceRelogin() {
     // Fire on the next frame so the hidden input reflects the callbackUrl set
     // above before the form submits.
     requestAnimationFrame(() => formRef.current?.requestSubmit());
-  }, []);
+  }, [awake]);
 
   return (
     <main className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-8">
